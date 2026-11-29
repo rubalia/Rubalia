@@ -1,4 +1,3 @@
-
 package com.rubalia.network;
 
 import android.app.AlertDialog;
@@ -15,6 +14,8 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.provider.Settings;
 import android.widget.Toast;
+
+import androidx.activity.OnBackPressedCallback;
 
 import com.getcapacitor.BridgeActivity;
 
@@ -46,6 +47,7 @@ public class MainActivity extends BridgeActivity {
     private boolean updateDialogShown = false;
     private boolean awaitingUnknownSources = false;
     private boolean installerLaunched = false;
+    private boolean exitDialogShown = false;
 
     private final BroadcastReceiver downloadReceiver =
         new BroadcastReceiver() {
@@ -71,6 +73,33 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        // Android Back Button এবং Back Swipe
+        // নিয়ন্ত্রণ করার ব্যবস্থা
+        getOnBackPressedDispatcher().addCallback(
+            this,
+            new OnBackPressedCallback(true) {
+
+                @Override
+                public void handleOnBackPressed() {
+
+                    if (
+                        bridge != null &&
+                        bridge.getWebView() != null &&
+                        bridge.getWebView().canGoBack()
+                    ) {
+
+                        // আগের পেজে ফিরে যাবে
+                        bridge.getWebView().goBack();
+
+                    } else {
+
+                        // Home/root পেজে Exit Confirmation
+                        showExitConfirmation();
+                    }
+                }
+            }
+        );
+
         downloadManager = (DownloadManager)
             getSystemService(DOWNLOAD_SERVICE);
 
@@ -92,6 +121,54 @@ public class MainActivity extends BridgeActivity {
             this::checkForUpdate, 2500
         );
     }
+
+    // =====================================
+    // EXIT CONFIRMATION
+    // =====================================
+
+    private void showExitConfirmation() {
+
+        if (isFinishing() || exitDialogShown) {
+            return;
+        }
+
+        exitDialogShown = true;
+
+        new AlertDialog.Builder(this)
+
+            .setTitle("RUBALIA NETWORK")
+
+            .setMessage(
+                "আপনি কি অ্যাপ থেকে বের হতে চান?"
+            )
+
+            .setCancelable(true)
+
+            .setNegativeButton(
+                "CANCEL",
+                (dialog, which) -> {
+                    exitDialogShown = false;
+                }
+            )
+
+            .setPositiveButton(
+                "EXIT",
+                (dialog, which) -> {
+                    exitDialogShown = false;
+                    finish();
+                }
+            )
+
+            .setOnCancelListener(
+                dialog -> exitDialogShown = false
+            )
+
+            .show();
+    }
+
+    // =====================================
+    // AUTO UPDATE SYSTEM
+    // =====================================
 
     private void checkForUpdate() {
 
