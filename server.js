@@ -1,4 +1,3 @@
-
 "use strict";
 
 require("dotenv").config();
@@ -112,10 +111,35 @@ app.set("trust proxy", 1);
 // CORS CONFIGURATION
 // =====================================================
 
+// FRONTEND_URL may contain a GitHub Pages path, for example:
+// https://rubalia.github.io/Rubalia
+// Browser Origin contains only the origin:
+// https://rubalia.github.io
+// Keep FRONTEND_URL unchanged in the environment because
+// referral links use the full path; normalize only for CORS.
+function getAllowedOrigin(value) {
+  try {
+    return new URL(value).origin;
+  } catch (error) {
+    console.warn("Invalid FRONTEND_URL entry ignored:", value);
+    return null;
+  }
+}
+
 const allowedOrigins = (process.env.FRONTEND_URL || "")
   .split(",")
   .map(origin => origin.trim())
+  .filter(Boolean)
+  .map(getAllowedOrigin)
   .filter(Boolean);
+
+// Ensure the production GitHub Pages origin remains allowed
+// even when FRONTEND_URL contains its repository sub-path.
+const productionFrontendOrigin = "https://rubalia.github.io";
+
+if (!allowedOrigins.includes(productionFrontendOrigin)) {
+  allowedOrigins.push(productionFrontendOrigin);
+}
 
 const capacitorOrigins = [
   "https://localhost",
