@@ -1,4 +1,3 @@
-
 name: RUBALIA NETWORK Android APK
 
 on:
@@ -39,6 +38,9 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
+
+      - name: Setup Gradle and Cache Dependencies
+        uses: gradle/actions/setup-gradle@v4
 
       - name: Install Dependencies
         run: npm install --no-audit --no-fund
@@ -86,7 +88,24 @@ jobs:
         working-directory: android-app/android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon --max-workers=2
+
+          for attempt in 1 2 3; do
+            echo "Starting Android APK build (attempt ${attempt}/3)..."
+
+            if ./gradlew assembleDebug --no-daemon --max-workers=2; then
+              echo "APK build completed successfully."
+              exit 0
+            fi
+
+            if [ "$attempt" -lt 3 ]; then
+              wait_time=$((attempt * 30))
+              echo "Build failed. Waiting ${wait_time} seconds before retry..."
+              sleep "$wait_time"
+            fi
+          done
+
+          echo "APK build failed after 3 attempts."
+          exit 1
 
       - name: Prepare APK
         working-directory: android-app
