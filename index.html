@@ -18,16 +18,9 @@
   --white:#ffffff;
 }
 
-*{
-  margin:0;
-  padding:0;
-  box-sizing:border-box;
-}
+*{margin:0;padding:0;box-sizing:border-box}
 
-html,body{
-  width:100%;
-  min-height:100%;
-}
+html,body{width:100%;min-height:100%}
 
 body{
   font-family:Arial,Helvetica,sans-serif;
@@ -36,7 +29,6 @@ body{
 }
 
 /* SPLASH SCREEN */
-
 .splash{
   position:fixed;
   inset:0;
@@ -48,7 +40,7 @@ body{
   background:
     radial-gradient(circle at 50% 35%,rgba(255,190,50,.22),transparent 38%),
     linear-gradient(145deg,#390005,#85000e 48%,#490006);
-  transition:opacity .7s ease,visibility .7s ease;
+  transition:opacity .35s ease,visibility .35s ease;
 }
 
 .splash.hide{
@@ -68,10 +60,7 @@ body{
   animation:ringPulse 4s ease-in-out infinite;
 }
 
-.splash::before{
-  width:260px;
-  height:260px;
-}
+.splash::before{width:260px;height:260px}
 
 .splash::after{
   width:390px;
@@ -80,14 +69,8 @@ body{
 }
 
 @keyframes ringPulse{
-  0%,100%{
-    transform:scale(.9);
-    opacity:.25;
-  }
-  50%{
-    transform:scale(1.12);
-    opacity:.75;
-  }
+  0%,100%{transform:scale(.9);opacity:.25}
+  50%{transform:scale(1.12);opacity:.75}
 }
 
 .splash-content{
@@ -97,18 +80,12 @@ body{
   max-width:420px;
   padding:25px;
   text-align:center;
-  animation:contentEnter 1s ease both;
+  animation:contentEnter .7s ease both;
 }
 
 @keyframes contentEnter{
-  from{
-    opacity:0;
-    transform:translateY(25px) scale(.94);
-  }
-  to{
-    opacity:1;
-    transform:translateY(0) scale(1);
-  }
+  from{opacity:0;transform:translateY(25px) scale(.94)}
+  to{opacity:1;transform:translateY(0) scale(1)}
 }
 
 .logo-emblem{
@@ -135,8 +112,8 @@ body{
 }
 
 @keyframes emblemFloat{
-  0%,100%{transform:translateY(0) perspective(500px) rotateY(-8deg);}
-  50%{transform:translateY(-9px) perspective(500px) rotateY(8deg);}
+  0%,100%{transform:translateY(0) perspective(500px) rotateY(-8deg)}
+  50%{transform:translateY(-9px) perspective(500px) rotateY(8deg)}
 }
 
 .brand-name{
@@ -203,12 +180,13 @@ body{
   border-radius:10px;
   background:linear-gradient(90deg,#f5bd35,#fff3b8,#f5bd35);
   box-shadow:0 0 12px rgba(255,220,120,.8);
-  animation:progress 5s linear forwards;
+  animation:progress 1.5s ease-in-out infinite;
 }
 
 @keyframes progress{
-  from{width:0;}
-  to{width:100%;}
+  0%{width:0}
+  70%{width:85%}
+  100%{width:100%}
 }
 
 .copyright{
@@ -221,8 +199,6 @@ body{
   font-size:10px;
   letter-spacing:1px;
 }
-
-/* REDUCED MOTION */
 
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{
@@ -237,37 +213,23 @@ body{
 <body>
 
 <div class="splash" id="splash">
-
   <div class="splash-content">
 
     <div class="logo-emblem">
       <span>🛍</span>
     </div>
 
-    <div class="brand-name">
-      RUBALIA
-    </div>
-
-    <div class="brand-subtitle">
-      NETWORK
-    </div>
-
+    <div class="brand-name">RUBALIA</div>
+    <div class="brand-subtitle">NETWORK</div>
     <div class="brand-line"></div>
 
-    <div class="slogan">
-      SHOP SMART. EARN TOGETHER.
-    </div>
+    <div class="slogan">SHOP SMART. EARN TOGETHER.</div>
 
     <div class="loading-area">
-
-      <div class="loading-text">
-        WELCOME TO RUBALIA
-      </div>
-
+      <div class="loading-text">WELCOME TO RUBALIA</div>
       <div class="progress-track">
         <div class="progress-bar"></div>
       </div>
-
     </div>
 
   </div>
@@ -275,43 +237,61 @@ body{
   <div class="copyright">
     © <span id="year"></span> RUBALIA NETWORK
   </div>
-
 </div>
 
 <script>
 "use strict";
 
 const API_BASE = "https://rubalia.onrender.com/api";
-const SPLASH_DURATION = 5000;
+const MIN_SPLASH_DURATION = 500;
+const AUTH_TIMEOUT = 8000;
 
 const splash = document.getElementById("splash");
 
 document.getElementById("year").textContent =
   new Date().getFullYear();
 
-/*
-  STEP 1:
-  Display splash screen for exactly 5 seconds.
-*/
-
-function waitForSplash(){
-  return new Promise(function(resolve){
-    window.setTimeout(resolve,SPLASH_DURATION);
-  });
+function getSavedToken(){
+  return (
+    sessionStorage.getItem("rubalia_token") ||
+    localStorage.getItem("rubalia_token") ||
+    ""
+  );
 }
 
-/*
-  STEP 2:
-  Verify existing session with backend.
-*/
+function saveVerifiedUser(user){
+  const value = JSON.stringify(user);
+
+  try{
+    sessionStorage.setItem("rubalia_user",value);
+    localStorage.setItem("rubalia_user",value);
+  }catch(error){
+    console.warn("Could not save user information.");
+  }
+}
+
+function clearInvalidSession(){
+  try{
+    sessionStorage.removeItem("rubalia_token");
+    sessionStorage.removeItem("rubalia_user");
+    localStorage.removeItem("rubalia_token");
+    localStorage.removeItem("rubalia_user");
+  }catch(error){}
+}
+
+/* VERIFY SESSION */
 
 async function verifyExistingSession(){
 
-  const token = sessionStorage.getItem("rubalia_token");
+  const token = getSavedToken();
 
-  if(!token){
-    return null;
-  }
+  if(!token)return null;
+
+  const controller = new AbortController();
+
+  const timeout = setTimeout(function(){
+    controller.abort();
+  },AUTH_TIMEOUT);
 
   try{
 
@@ -320,7 +300,9 @@ async function verifyExistingSession(){
       headers:{
         "Authorization":"Bearer " + token,
         "Accept":"application/json"
-      }
+      },
+      cache:"no-store",
+      signal:controller.signal
     });
 
     const data = await response.json().catch(function(){
@@ -328,38 +310,33 @@ async function verifyExistingSession(){
     });
 
     if(!response.ok || !data.success || !data.user){
-
-      sessionStorage.removeItem("rubalia_token");
-      sessionStorage.removeItem("rubalia_user");
-
+      clearInvalidSession();
       return null;
     }
 
-    sessionStorage.setItem(
-      "rubalia_user",
-      JSON.stringify(data.user)
-    );
+    saveVerifiedUser(data.user);
 
     return data.user;
 
   }catch(error){
 
+    console.warn("Session verification failed:",error.message);
+
     /*
-      If the backend cannot be reached,
-      do not trust cached user role.
-      Continue to login page.
+      Do not trust cached role when backend
+      verification is unsuccessful.
     */
 
     return null;
 
-  }
+  }finally{
 
+    clearTimeout(timeout);
+
+  }
 }
 
-/*
-  STEP 3:
-  Redirect according to verified role.
-*/
+/* REDIRECT */
 
 function redirectUser(user){
 
@@ -368,7 +345,9 @@ function redirectUser(user){
     return;
   }
 
-  const role = String(user.role || "").trim().toLowerCase();
+  const role = String(user.role || "")
+    .trim()
+    .toLowerCase();
 
   if(role === "admin"){
     window.location.replace("admin-dashboard.html");
@@ -376,32 +355,51 @@ function redirectUser(user){
   }
 
   window.location.replace("dashboard.html");
-
 }
 
-/*
-  START APPLICATION
-*/
+/* START APPLICATION */
+
+function wait(milliseconds){
+  return new Promise(function(resolve){
+    setTimeout(resolve,milliseconds);
+  });
+}
 
 async function startApplication(){
 
-  const splashTimer = waitForSplash();
+  const startTime = Date.now();
 
-  const userPromise = verifyExistingSession();
+  try{
 
-  const results = await Promise.all([
-    splashTimer,
-    userPromise
-  ]);
+    const user = await verifyExistingSession();
 
-  const user = results[1];
+    const elapsed = Date.now() - startTime;
+    const remaining = Math.max(
+      0,
+      MIN_SPLASH_DURATION - elapsed
+    );
 
-  splash.classList.add("hide");
+    if(remaining > 0){
+      await wait(remaining);
+    }
 
-  window.setTimeout(function(){
-    redirectUser(user);
-  },350);
+    splash.classList.add("hide");
 
+    setTimeout(function(){
+      redirectUser(user);
+    },350);
+
+  }catch(error){
+
+    console.error("Application startup error:",error);
+
+    splash.classList.add("hide");
+
+    setTimeout(function(){
+      redirectUser(null);
+    },350);
+
+  }
 }
 
 startApplication();
