@@ -1,20 +1,19 @@
+
 package com.rubalia.network;
 
-import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.DownloadManager;
 import android.content.BroadcastReceiver;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.PackageInfo;
+import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.provider.Settings;
-import android.database.Cursor;
 import android.widget.Toast;
 
 import com.getcapacitor.BridgeActivity;
@@ -31,21 +30,36 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class MainActivity extends BridgeActivity {
+
     private static final String RELEASE_API =
         "https://api.github.com/repos/rubalia/Rubalia/releases/latest";
+
     private static final String APK_NAME = "Rubalia.apk";
 
-    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+    private final ExecutorService executor =
+        Executors.newSingleThreadExecutor();
+
     private DownloadManager downloadManager;
     private long downloadId = -1L;
     private String pendingApkUrl = null;
-    private boolean updateDialogShown = false;
 
-    private final BroadcastReceiver downloadReceiver = new BroadcastReceiver() {
+    private boolean updateDialogShown = false;
+    private boolean awaitingUnknownSources = false;
+    private boolean installerLaunched = false;
+
+    private final BroadcastReceiver downloadReceiver =
+        new BroadcastReceiver() {
+
         @Override
         public void onReceive(Context context, Intent intent) {
-            if (DownloadManager.ACTION_DOWNLOAD_COMPLETE.equals(intent.getAction())) {
-                long completedId = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1L);
+
+            if (DownloadManager.ACTION_DOWNLOAD_COMPLETE.equals(
+                    intent.getAction())) {
+
+                long completedId = intent.getLongExtra(
+                    DownloadManager.EXTRA_DOWNLOAD_ID, -1L
+                );
+
                 if (completedId == downloadId) {
                     installDownloadedApk();
                 }
@@ -56,201 +70,500 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        downloadManager = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
 
-        IntentFilter filter = new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE);
+        downloadManager = (DownloadManager)
+            getSystemService(DOWNLOAD_SERVICE);
+
+        IntentFilter filter = new IntentFilter(
+            DownloadManager.ACTION_DOWNLOAD_COMPLETE
+        );
+
         if (Build.VERSION.SDK_INT >= 33) {
-            registerReceiver(downloadReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
+            registerReceiver(
+                downloadReceiver,
+                filter,
+                Context.RECEIVER_NOT_EXPORTED
+            );
         } else {
             registerReceiver(downloadReceiver, filter);
         }
 
-        getWindow().getDecorView().postDelayed(this::checkForUpdate, 2500);
+        getWindow().getDecorView().postDelayed(
+            this::checkForUpdate, 2500
+        );
     }
 
     private void checkForUpdate() {
+
         if (isFinishing() || updateDialogShown) return;
 
         executor.execute(() -> {
+
             HttpURLConnection connection = null;
+
             try {
+
                 URL url = new URL(RELEASE_API);
-                connection = (HttpURLConnection) url.openConnection();
+
+                connection = (HttpURLConnection)
+                    url.openConnection();
+
                 connection.setRequestMethod("GET");
                 connection.setConnectTimeout(12000);
                 connection.setReadTimeout(12000);
-                connection.setRequestProperty("Accept", "application/vnd.github+json");
-                connection.setRequestProperty("User-Agent", "Rubalia-Android-Updater");
 
-                if (connection.getResponseCode() != 200) return;
+                connection.setRequestProperty(
+                    "Accept",
+                    "application/vnd.github+json"
+                );
 
-                StringBuilder body = new StringBuilder();
-                try (InputStream input = connection.getInputStream();
-                     BufferedReader reader = new BufferedReader(new InputStreamReader(input))) {
-                    String line;
-                    while ((line = reader.readLine()) != null) body.append(line);
+                connection.setRequestProperty(
+                    "User-Agent",
+                    "Rubalia-Android-Updater"
+                );
+
+                if (connection.getResponseCode() != 200) {
+                    return;
                 }
 
-                JSONObject release = new JSONObject(body.toString());
-                String tag = release.optString("tag_name", "");
-                String latestVersion = tag.replaceFirst("^android-v", "").trim();
-                String currentVersion = getCurrentVersion();
-                if (latestVersion.isEmpty() || compareVersions(latestVersion, currentVersion) <= 0) return;
+                StringBuilder body = new StringBuilder();
 
-                JSONArray assets = release.optJSONArray("assets");
+                try (
+                    InputStream input = connection.getInputStream();
+                    BufferedReader reader =
+                        new BufferedReader(
+                            new InputStreamReader(input)
+                        )
+                ) {
+
+                    String line;
+
+                    while ((line = reader.readLine()) != null) {
+                        body.append(line);
+                    }
+                }
+
+                JSONObject release =
+                    new JSONObject(body.toString());
+
+                String tag = release.optString(
+                    "tag_name", ""
+                );
+
+                String latestVersion = tag
+                    .replaceFirst("^android-v", "")
+                    .trim();
+
+                String currentVersion = getCurrentVersion();
+
+                if (
+                    latestVersion.isEmpty() ||
+                    compareVersions(
+                        latestVersion,
+                        currentVersion
+                    ) <= 0
+                ) {
+                    return;
+                }
+
+                JSONArray assets =
+                    release.optJSONArray("assets");
+
                 if (assets == null) return;
 
                 String apkUrl = null;
+
                 for (int i = 0; i < assets.length(); i++) {
-                    JSONObject asset = assets.optJSONObject(i);
-                    if (asset != null && APK_NAME.equals(asset.optString("name"))) {
-                        apkUrl = asset.optString("browser_download_url", null);
+
+                    JSONObject asset =
+                        assets.optJSONObject(i);
+
+                    if (
+                        asset != null &&
+                        APK_NAME.equals(
+                            asset.optString("name")
+                        )
+                    ) {
+
+                        apkUrl = asset.optString(
+                            "browser_download_url",
+                            null
+                        );
+
                         break;
                     }
                 }
-                if (apkUrl == null || !apkUrl.startsWith("https://")) return;
+
+                if (
+                    apkUrl == null ||
+                    !apkUrl.startsWith("https://")
+                ) {
+                    return;
+                }
 
                 final String finalApkUrl = apkUrl;
                 final String finalVersion = latestVersion;
-                runOnUiThread(() -> showUpdateDialog(finalVersion, finalApkUrl));
+
+                runOnUiThread(() ->
+                    showUpdateDialog(
+                        finalVersion,
+                        finalApkUrl
+                    )
+                );
+
             } catch (Exception ignored) {
-                // Update checks are optional; app remains usable if GitHub is unavailable.
+
+                // Update check failure will not block the app.
+
             } finally {
-                if (connection != null) connection.disconnect();
+
+                if (connection != null) {
+                    connection.disconnect();
+                }
             }
         });
     }
 
     private String getCurrentVersion() {
+
         try {
-            PackageInfo info = getPackageManager().getPackageInfo(getPackageName(), 0);
-            if (Build.VERSION.SDK_INT >= 28) return info.getLongVersionCode() + ":" + info.versionName;
-            return info.versionCode + ":" + info.versionName;
+
+            PackageInfo info =
+                getPackageManager().getPackageInfo(
+                    getPackageName(), 0
+                );
+
+            if (Build.VERSION.SDK_INT >= 28) {
+
+                return info.getLongVersionCode()
+                    + ":" + info.versionName;
+
+            }
+
+            return info.versionCode
+                + ":" + info.versionName;
+
         } catch (Exception e) {
+
             return "0.0.0";
         }
     }
 
-    private int compareVersions(String latest, String currentRaw) {
+    private int compareVersions(
+        String latest,
+        String currentRaw
+    ) {
+
         String current = currentRaw.contains(":")
-            ? currentRaw.substring(currentRaw.indexOf(':') + 1) : currentRaw;
+            ? currentRaw.substring(
+                currentRaw.indexOf(':') + 1
+            )
+            : currentRaw;
+
         String[] a = latest.split("\\.");
         String[] b = current.split("\\.");
-        for (int i = 0; i < Math.max(a.length, b.length); i++) {
-            int x = i < a.length ? parsePart(a[i]) : 0;
-            int y = i < b.length ? parsePart(b[i]) : 0;
-            if (x != y) return Integer.compare(x, y);
+
+        for (
+            int i = 0;
+            i < Math.max(a.length, b.length);
+            i++
+        ) {
+
+            int x = i < a.length
+                ? parsePart(a[i]) : 0;
+
+            int y = i < b.length
+                ? parsePart(b[i]) : 0;
+
+            if (x != y) {
+                return Integer.compare(x, y);
+            }
         }
+
         return 0;
     }
 
     private int parsePart(String value) {
+
         try {
-            String digits = value.replaceAll("[^0-9].*$", "");
-            return digits.isEmpty() ? 0 : Integer.parseInt(digits);
+
+            String digits =
+                value.replaceAll("[^0-9].*$", "");
+
+            return digits.isEmpty()
+                ? 0
+                : Integer.parseInt(digits);
+
         } catch (Exception e) {
+
             return 0;
         }
     }
 
-    private void showUpdateDialog(String version, String apkUrl) {
-        if (isFinishing() || updateDialogShown) return;
+    private void showUpdateDialog(
+        String version,
+        String apkUrl
+    ) {
+
+        if (isFinishing() || updateDialogShown) {
+            return;
+        }
+
         updateDialogShown = true;
         pendingApkUrl = apkUrl;
 
         new AlertDialog.Builder(this)
+
             .setTitle("RUBALIA NETWORK Update")
-            .setMessage("নতুন Version " + version + " পাওয়া গেছে। এখন APK ডাউনলোড ও ইনস্টল করবেন?")
+
+            .setMessage(
+                "নতুন Version " + version +
+                " পাওয়া গেছে। এখন APK ডাউনলোড ও ইনস্টল করবেন?"
+            )
+
             .setCancelable(true)
-            .setNegativeButton("পরে", (dialog, which) -> updateDialogShown = false)
-            .setPositiveButton("Update Now", (dialog, which) -> startApkDownload())
-            .setOnCancelListener(dialog -> updateDialogShown = false)
+
+            .setNegativeButton(
+                "পরে",
+                (dialog, which) -> {
+                    updateDialogShown = false;
+                }
+            )
+
+            .setPositiveButton(
+                "Update Now",
+                (dialog, which) -> {
+                    startApkDownload();
+                }
+            )
+
+            .setOnCancelListener(
+                dialog -> updateDialogShown = false
+            )
+
             .show();
     }
 
     private void startApkDownload() {
-        if (pendingApkUrl == null || downloadManager == null) {
+
+        if (
+            pendingApkUrl == null ||
+            downloadManager == null
+        ) {
+
             updateDialogShown = false;
             return;
         }
+
         try {
-            DownloadManager.Request request = new DownloadManager.Request(Uri.parse(pendingApkUrl));
-            request.setTitle("RUBALIA NETWORK Update");
-            request.setDescription("Downloading the latest Rubalia APK");
-            request.setMimeType("application/vnd.android.package-archive");
+
+            DownloadManager.Request request =
+                new DownloadManager.Request(
+                    Uri.parse(pendingApkUrl)
+                );
+
+            request.setTitle(
+                "RUBALIA NETWORK Update"
+            );
+
+            request.setDescription(
+                "Downloading the latest Rubalia APK"
+            );
+
+            request.setMimeType(
+                "application/vnd.android.package-archive"
+            );
+
             request.setNotificationVisibility(
-                DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED
+                DownloadManager.Request
+                    .VISIBILITY_VISIBLE_NOTIFY_COMPLETED
             );
+
             request.setDestinationInExternalFilesDir(
-                this, Environment.DIRECTORY_DOWNLOADS, APK_NAME
+                this,
+                Environment.DIRECTORY_DOWNLOADS,
+                APK_NAME
             );
+
+            installerLaunched = false;
+            awaitingUnknownSources = false;
+
             downloadId = downloadManager.enqueue(request);
-            Toast.makeText(this, "APK ডাউনলোড শুরু হয়েছে", Toast.LENGTH_LONG).show();
+
+            Toast.makeText(
+                this,
+                "APK ডাউনলোড শুরু হয়েছে",
+                Toast.LENGTH_LONG
+            ).show();
+
         } catch (Exception e) {
+
             updateDialogShown = false;
-            Toast.makeText(this, "ডাউনলোড শুরু করা যায়নি", Toast.LENGTH_LONG).show();
+
+            Toast.makeText(
+                this,
+                "ডাউনলোড শুরু করা যায়নি",
+                Toast.LENGTH_LONG
+            ).show();
         }
     }
 
     private void installDownloadedApk() {
-        if (downloadId < 0) return;
 
-        DownloadManager.Query query = new DownloadManager.Query().setFilterById(downloadId);
-        Cursor cursor = downloadManager.query(query);
+        if (
+            downloadId < 0 ||
+            installerLaunched
+        ) {
+            return;
+        }
+
+        DownloadManager.Query query =
+            new DownloadManager.Query()
+                .setFilterById(downloadId);
+
+        Cursor cursor =
+            downloadManager.query(query);
+
         if (cursor == null) return;
 
         try {
+
             if (!cursor.moveToFirst()) return;
-            int status = cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS));
-            if (status != DownloadManager.STATUS_SUCCESSFUL) {
-                Toast.makeText(this, "APK ডাউনলোড ব্যর্থ হয়েছে। আবার চেষ্টা করুন।", Toast.LENGTH_LONG).show();
+
+            int status = cursor.getInt(
+                cursor.getColumnIndexOrThrow(
+                    DownloadManager.COLUMN_STATUS
+                )
+            );
+
+            if (
+                status != DownloadManager.STATUS_SUCCESSFUL
+            ) {
+
+                Toast.makeText(
+                    this,
+                    "APK ডাউনলোড ব্যর্থ হয়েছে। আবার চেষ্টা করুন।",
+                    Toast.LENGTH_LONG
+                ).show();
+
                 updateDialogShown = false;
                 return;
             }
+
         } finally {
+
             cursor.close();
         }
 
-        if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
+        if (
+            Build.VERSION.SDK_INT >= 26 &&
+            !getPackageManager().canRequestPackageInstalls()
+        ) {
+
+            if (awaitingUnknownSources) return;
+
+            awaitingUnknownSources = true;
+
             Intent settings = new Intent(
                 Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                 Uri.parse("package:" + getPackageName())
             );
+
             startActivity(settings);
-            Toast.makeText(this, "Rubalia-এর জন্য Install unknown apps অনুমতি দিন, তারপর APK ইনস্টল করুন।", Toast.LENGTH_LONG).show();
+
+            Toast.makeText(
+                this,
+                "Rubalia-এর জন্য Install unknown apps অনুমতি দিন।",
+                Toast.LENGTH_LONG
+            ).show();
+
             return;
         }
 
-        Uri apkUri = downloadManager.getUriForDownloadedFile(downloadId);
+        openApkInstaller();
+    }
+
+    private void openApkInstaller() {
+
+        if (installerLaunched) return;
+
+        Uri apkUri =
+            downloadManager.getUriForDownloadedFile(
+                downloadId
+            );
+
         if (apkUri == null) {
-            Toast.makeText(this, "ডাউনলোড করা APK পাওয়া যায়নি।", Toast.LENGTH_LONG).show();
+
+            Toast.makeText(
+                this,
+                "ডাউনলোড করা APK পাওয়া যায়নি।",
+                Toast.LENGTH_LONG
+            ).show();
+
             return;
         }
 
         Intent install = new Intent(Intent.ACTION_VIEW);
-        install.setDataAndType(apkUri, "application/vnd.android.package-archive");
-        install.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+
+        install.setDataAndType(
+            apkUri,
+            "application/vnd.android.package-archive"
+        );
+
+        install.addFlags(
+            Intent.FLAG_GRANT_READ_URI_PERMISSION |
+            Intent.FLAG_ACTIVITY_NEW_TASK
+        );
+
         try {
+
             startActivity(install);
+
+            installerLaunched = true;
+            awaitingUnknownSources = false;
+
         } catch (Exception e) {
-            Toast.makeText(this, "APK Installer খোলা যায়নি।", Toast.LENGTH_LONG).show();
+
+            Toast.makeText(
+                this,
+                "APK Installer খোলা যায়নি।",
+                Toast.LENGTH_LONG
+            ).show();
         }
     }
 
     @Override
-    protected void onResume() {
+    public void onResume() {
+
         super.onResume();
-        if (downloadId > 0) {
-            getWindow().getDecorView().postDelayed(this::installDownloadedApk, 500);
+
+        if (
+            awaitingUnknownSources &&
+            Build.VERSION.SDK_INT >= 26 &&
+            getPackageManager().canRequestPackageInstalls()
+        ) {
+
+            awaitingUnknownSources = false;
+
+            getWindow().getDecorView().postDelayed(
+                this::installDownloadedApk,
+                500
+            );
         }
     }
 
     @Override
-    protected void onDestroy() {
+    public void onDestroy() {
+
         try {
+
             unregisterReceiver(downloadReceiver);
-        } catch (Exception ignored) {}
+
+        } catch (Exception ignored) {
+        }
+
         executor.shutdownNow();
+
         super.onDestroy();
     }
 }
