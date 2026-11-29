@@ -991,11 +991,15 @@ async function loadWallet(){
   }
 }
 
-/* BUILD REFERRAL LINK */
+/* BUILD CANONICAL REFERRAL LINK */
+const FRONTEND_BASE_URL = "https://rubalia.github.io/Rubalia/";
+
 function makeReferralLink(code){
-  const url = new URL("register.html",location.href);
-  url.search = "";
-  url.searchParams.set("ref",code);
+  const cleanCode = String(code || "").trim();
+  if(!cleanCode) return "";
+
+  const url = new URL("register.html",FRONTEND_BASE_URL);
+  url.searchParams.set("ref",cleanCode);
   return url.toString();
 }
 
@@ -1019,15 +1023,9 @@ async function loadReferral(){
 
     $("referralCode").textContent = code || "Not available";
 
-    /* Prefer the backend referral URL */
-    const backendLink =
-      me.referralLink ||
-      me.referral_link ||
-      me.member?.referralLink ||
-      me.member?.referral_link ||
-      "";
-
-    currentReferralLink = backendLink || (code ? makeReferralLink(code) : "");
+    /* Always use the public RUBALIA website URL.
+       This prevents an incorrect API/backend URL from being shared. */
+    currentReferralLink = code ? makeReferralLink(code) : "";
 
     $("referralLink").textContent =
       currentReferralLink || "Not available";
