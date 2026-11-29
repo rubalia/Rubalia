@@ -1,9 +1,8 @@
-
 {
   "name": "rubalia-android-app",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
-  "description": "Rubalia Android App with Firebase Push Notifications",
+  "description": "Rubalia Android App with Firebase Push Notifications and in-app APK updates",
   "dependencies": {
     "@capacitor/android": "^7.4.3",
     "@capacitor/core": "^7.4.3",
