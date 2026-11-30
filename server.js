@@ -57,6 +57,11 @@ const {
   runAdminSettingsMigration
 } = require("./database/admin-settings-migration");
 
+// EMAIL MANAGEMENT MIGRATION
+const {
+  runEmailManagementMigration
+} = require("./database/email-management-migration");
+
 // =====================================================
 // ROUTES
 // =====================================================
@@ -97,6 +102,10 @@ const adminSettingsRoutes =
 // SYSTEM NOTIFICATIONS ROUTE
 const systemNotificationRoutes =
   require("./routes/admin-system-notifications.routes");
+
+// EMAIL MANAGEMENT ROUTE
+const emailManagementRoutes =
+  require("./routes/email-management.routes");
 
 // API Request Logger
 const apiLogger = require("./middleware/apiLogger");
@@ -390,6 +399,18 @@ app.use(
 );
 
 // =====================================================
+// EMAIL MANAGEMENT API
+// =====================================================
+
+// Admin Email Management
+// PostgreSQL + Resend Email Service
+
+app.use(
+  "/api/email-management",
+  emailManagementRoutes
+);
+
+// =====================================================
 // OTHER EXISTING ROUTES
 // =====================================================
 
@@ -541,6 +562,14 @@ async function startServer() {
     console.log("API management migration completed.");
 
     // -----------------------------------------------
+    // EMAIL MANAGEMENT DATABASE MIGRATION
+    // -----------------------------------------------
+
+    await runEmailManagementMigration();
+
+    console.log("Email management migration completed.");
+
+    // -----------------------------------------------
     // START COMMISSION WORKER
     // -----------------------------------------------
 
@@ -554,7 +583,7 @@ async function startServer() {
 
     startMonthlyFinancialReportWorker(pool);
 
-    console.log("Monthly financial report worker started.");
+    console.log("Monthly Financial Report worker started.");
 
     // -----------------------------------------------
     // START EXPRESS SERVER
@@ -602,6 +631,15 @@ async function startServer() {
       console.log("API request logger enabled.");
       console.log("API management database enabled.");
       console.log("Admin API management routes registered.");
+
+      // EMAIL MANAGEMENT
+      console.log("Email management API registered.");
+      console.log("PostgreSQL email management database enabled.");
+      console.log(
+        process.env.RESEND_API_KEY && process.env.EMAIL_FROM
+          ? "Resend email provider configuration detected."
+          : "Resend email provider is not configured."
+      );
 
     });
 
