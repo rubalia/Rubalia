@@ -9,6 +9,17 @@
 <title>Orders Management | RUBALIA NETWORK</title>
 
 <style>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071a35">
+<meta name="description" content="Rubalia Network Admin Orders Management">
+<title>Orders Management | RUBALIA NETWORK</title>
+
+<style>
 :root{
  --navy:#071a35;
  --navy2:#102b50;
@@ -337,6 +348,77 @@ td strong{color:var(--navy)}
  margin-top:10px;font-size:10px;
  line-height:1.6;color:var(--muted)
 }
+
+/* ORDER GPS LOCATION */
+.location-box{
+ background:#f7f9fc;
+ border:1px solid var(--border);
+ border-radius:9px;
+ padding:13px;
+}
+.location-status{
+ display:inline-block;
+ padding:5px 9px;
+ border-radius:20px;
+ background:#fff2dc;
+ color:#946313;
+ font-size:9px;
+ font-weight:bold;
+ margin-bottom:10px;
+}
+.location-status.available{
+ background:#e7f7ef;
+ color:#16845b;
+}
+.location-status.missing{
+ background:#eef2f7;
+ color:#66758a;
+}
+.location-grid{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:9px;
+ margin-bottom:12px;
+}
+.location-item{
+ background:white;
+ border:1px solid var(--border);
+ border-radius:7px;
+ padding:10px;
+ min-width:0;
+}
+.location-item small{
+ display:block;
+ color:var(--muted);
+ font-size:9px;
+ margin-bottom:6px;
+}
+.location-item strong{
+ display:block;
+ color:var(--navy);
+ font-size:11px;
+ overflow-wrap:anywhere;
+}
+.map-link{
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ gap:7px;
+ padding:10px 13px;
+ border-radius:7px;
+ background:var(--navy);
+ color:white;
+ font-size:10px;
+ font-weight:bold;
+}
+.map-link:hover{background:var(--navy2)}
+.location-note{
+ margin-top:9px;
+ color:var(--muted);
+ font-size:9px;
+ line-height:1.6;
+}
+
 .footer{
  text-align:center;padding:18px;color:#9aa5b5;font-size:9px
 }
@@ -373,17 +455,17 @@ td strong{color:var(--navy)}
  .modal-card{margin:8px auto}
  .modal-body{padding:11px}
  .panel-head{padding:11px}
+ .location-grid{grid-template-columns:1fr 1fr}
 }
 @media(max-width:350px){
  .stat strong{font-size:18px}
- .detail-grid{grid-template-columns:1fr}
+ .detail-grid,.location-grid{grid-template-columns:1fr}
 }
 </style>
 </head>
 
 <body>
 
-<!-- LOADING -->
 <div class="loading-screen" id="loadingScreen">
  <div class="loading-box">
   <div class="spinner"></div>
@@ -392,7 +474,6 @@ td strong{color:var(--navy)}
  </div>
 </div>
 
-<!-- AUTH ERROR -->
 <div class="error-screen" id="errorScreen">
  <div class="error-card">
   <h2 id="errorTitle">Access Error</h2>
@@ -418,7 +499,6 @@ td strong{color:var(--navy)}
 
 <div class="layout">
 
-<!-- SIDEBAR -->
 <aside class="sidebar" id="sidebar">
 
  <div class="admin-profile">
@@ -473,7 +553,6 @@ td strong{color:var(--navy)}
 
  <div class="notice" id="notice" role="status"></div>
 
- <!-- STATISTICS -->
  <section class="stats">
   <div class="stat">
    <small>Loaded Orders</small>
@@ -493,7 +572,6 @@ td strong{color:var(--navy)}
   </div>
  </section>
 
- <!-- FILTERS -->
  <section class="panel">
   <div class="panel-head">
    <div>
@@ -529,7 +607,6 @@ td strong{color:var(--navy)}
   </div>
  </section>
 
- <!-- ORDERS TABLE -->
  <section class="panel">
   <div class="panel-head">
    <div>
@@ -597,6 +674,54 @@ td strong{color:var(--navy)}
    <div class="modal-section">
     <h3>Delivery Address</h3>
     <div class="shipping-box" id="dAddress">—</div>
+   </div>
+
+   <!-- ORDER GPS LOCATION -->
+   <div class="modal-section">
+    <h3>Order GPS Location</h3>
+
+    <div class="location-box" id="dLocation">
+     <span class="location-status missing" id="dLocationStatus">
+      GPS LOCATION NOT PROVIDED
+     </span>
+
+     <div class="location-grid" id="dLocationGrid" hidden>
+      <div class="location-item">
+       <small>Latitude</small>
+       <strong id="dLatitude">—</strong>
+      </div>
+
+      <div class="location-item">
+       <small>Longitude</small>
+       <strong id="dLongitude">—</strong>
+      </div>
+
+      <div class="location-item">
+       <small>GPS Accuracy</small>
+       <strong id="dAccuracy">—</strong>
+      </div>
+
+      <div class="location-item">
+       <small>Captured At</small>
+       <strong id="dCapturedAt">—</strong>
+      </div>
+     </div>
+
+     <a
+      id="dMapLink"
+      class="map-link"
+      href="#"
+      target="_blank"
+      rel="noopener noreferrer"
+      hidden
+     >
+      📍 Open Location in Google Maps
+     </a>
+
+     <div class="location-note" id="dLocationNote">
+      Customer did not provide GPS location during checkout. Delivery address is available above.
+     </div>
+    </div>
    </div>
 
    <div class="modal-section">
@@ -803,10 +928,6 @@ function safeStatus(value){
  return allowed.includes(key)?key:"unverified";
 }
 
-/*
- * Only a verified "paid" payment is eligible.
- * Payment method alone never proves payment.
- */
 function canProcessOrder(order){
  const paid=paymentStatus(order)==="paid";
  const refunded=paymentStatus(order)==="refunded";
@@ -862,6 +983,80 @@ function orderDate(order){
 
 function orderAmount(order){
  return order.total_amount??order.total??order.amount;
+}
+
+// ========================================
+// ORDER GPS LOCATION DISPLAY
+// ========================================
+
+function renderOrderLocation(order){
+ const latitude=order.order_location_latitude;
+ const longitude=order.order_location_longitude;
+ const accuracy=order.order_location_accuracy;
+ const capturedAt=order.order_location_captured_at;
+ const source=normalize(order.order_location_source);
+
+ const status=$("dLocationStatus");
+ const grid=$("dLocationGrid");
+ const mapLink=$("dMapLink");
+ const note=$("dLocationNote");
+
+ // Reset previous order's location.
+ grid.hidden=true;
+ mapLink.hidden=true;
+ mapLink.removeAttribute("href");
+
+ $("dLatitude").textContent="—";
+ $("dLongitude").textContent="—";
+ $("dAccuracy").textContent="—";
+ $("dCapturedAt").textContent="—";
+
+ const lat=Number(latitude);
+ const lng=Number(longitude);
+
+ const validCoordinates=
+  latitude!==null&&latitude!==undefined&&latitude!==""&&
+  longitude!==null&&longitude!==undefined&&longitude!==""&&
+  Number.isFinite(lat)&&Number.isFinite(lng)&&
+  lat>=-90&&lat<=90&&lng>=-180&&lng<=180;
+
+ if(!validCoordinates){
+  status.className="location-status missing";
+  status.textContent="GPS LOCATION NOT PROVIDED";
+  note.textContent=
+   "Customer did not provide GPS location during checkout. Delivery address is available above.";
+  return;
+ }
+
+ status.className="location-status available";
+ status.textContent="GPS LOCATION AVAILABLE";
+
+ grid.hidden=false;
+
+ $("dLatitude").textContent=lat.toFixed(7);
+ $("dLongitude").textContent=lng.toFixed(7);
+
+ const accuracyNumber=Number(accuracy);
+
+ $("dAccuracy").textContent=
+  accuracy!==null&&accuracy!==undefined&&
+  accuracy!==""&&Number.isFinite(accuracyNumber)
+   ?accuracyNumber.toLocaleString("en-BD")+" meters"
+   :"Not available";
+
+ $("dCapturedAt").textContent=
+  capturedAt?dateText(capturedAt):"Not available";
+
+ const mapUrl=
+  "https://www.google.com/maps?q="+
+  encodeURIComponent(lat+","+lng);
+
+ mapLink.href=mapUrl;
+ mapLink.hidden=false;
+
+ note.textContent=
+  "Source: "+(source==="gps"?"GPS":"Recorded location")+
+  ". This is the one-time location captured during checkout, not live tracking.";
 }
 
 // ========================================
@@ -1065,6 +1260,9 @@ function openOrder(id){
   order.address
  );
 
+ // Display the one-time GPS location for this order.
+ renderOrderLocation(order);
+
  $("dTotal").textContent=money(orderAmount(order));
 
  loadItems(order.items);
@@ -1172,8 +1370,6 @@ async function updateOrderStatus(){
 
 // ========================================
 // LOAD ORDERS
-// Existing endpoint:
-// GET /api/orders/admin/all
 // ========================================
 
 async function loadOrders(){
