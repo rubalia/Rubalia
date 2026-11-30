@@ -10,7 +10,10 @@ const rateLimit = require("express-rate-limit");
 const pool = require("./config/database");
 const { initializeDatabase } = require("./database/init");
 
-// Existing Database Migrations
+// =====================================================
+// EXISTING DATABASE MIGRATIONS
+// =====================================================
+
 const { runPartnerMigration } = require("./database/partner-migration");
 const { runCommissionSafetyMigration } = require("./database/commission-safety-migration");
 const { runProductCostMigration } = require("./database/product-cost-migration");
@@ -43,12 +46,15 @@ const {
   runSessionMigration
 } = require("./database/session-migration");
 
-// NEW: API Management Migration
+// API Management Migration
 const {
   runApiManagementMigration
 } = require("./database/api-management-migration");
 
-// Routes
+// =====================================================
+// ROUTES
+// =====================================================
+
 const authRoutes = require("./routes/auth.routes");
 const profileRoutes = require("./routes/profile.routes");
 const productRoutes = require("./routes/product.routes");
@@ -70,15 +76,20 @@ const settingsRoutes = require("./routes/settings.routes");
 
 const financialReportRoutes = require("./routes/financial-report.routes");
 
-// NEW: Recent Commission Route
+// Recent Commission Route
 const recentCommissionRoutes =
   require("./routes/recent-commission.routes");
 
-// NEW: API Management Route
-const apiManagementRoutes = require("./routes/api-management.routes");
+// API Management Route
+const apiManagementRoutes =
+  require("./routes/api-management.routes");
 
-// NEW: API Request Logger
+// API Request Logger
 const apiLogger = require("./middleware/apiLogger");
+
+// =====================================================
+// WORKERS
+// =====================================================
 
 // Commission Worker
 const {
@@ -92,7 +103,10 @@ const {
   stopMonthlyFinancialReportWorker
 } = require("./workers/monthly-financial-report.worker");
 
-// Error Handlers
+// =====================================================
+// ERROR HANDLERS
+// =====================================================
+
 const {
   notFoundHandler,
   errorHandler
@@ -115,8 +129,10 @@ app.set("trust proxy", 1);
 // https://rubalia.github.io/Rubalia
 // Browser Origin contains only the origin:
 // https://rubalia.github.io
+//
 // Keep FRONTEND_URL unchanged in the environment because
 // referral links use the full path; normalize only for CORS.
+
 function getAllowedOrigin(value) {
   try {
     return new URL(value).origin;
@@ -133,8 +149,7 @@ const allowedOrigins = (process.env.FRONTEND_URL || "")
   .map(getAllowedOrigin)
   .filter(Boolean);
 
-// Ensure the production GitHub Pages origin remains allowed
-// even when FRONTEND_URL contains its repository sub-path.
+// Ensure production GitHub Pages origin remains allowed.
 const productionFrontendOrigin = "https://rubalia.github.io";
 
 if (!allowedOrigins.includes(productionFrontendOrigin)) {
@@ -151,6 +166,10 @@ const localOrigins = [
   "http://localhost:5500",
   "http://127.0.0.1:5500"
 ];
+
+// =====================================================
+// SECURITY MIDDLEWARE
+// =====================================================
 
 app.use(helmet());
 
@@ -181,6 +200,7 @@ app.use(express.json({ limit: "1mb" }));
 
 // Records API request method, endpoint, status and response time.
 // Does not store request bodies or query-string values.
+
 app.use(apiLogger);
 
 // =====================================================
@@ -329,6 +349,7 @@ app.use("/api/wallet", walletRoutes);
 // =====================================================
 
 // Keep this before the general admin router.
+
 app.use(
   "/api/admin/api-management",
   apiManagementRoutes
@@ -344,16 +365,26 @@ app.use("/api/push", pushRoutes);
 app.use("/api/referral", referralRoutes);
 app.use("/api/commission", commissionRoutes);
 
-// NEW: RECENT COMMISSION API
+// =====================================================
+// RECENT COMMISSION API
+// =====================================================
+
 app.use(
   "/api/recent-commissions",
   recentCommissionRoutes
 );
 
+// =====================================================
+// OTHER API ROUTES
+// =====================================================
+
 app.use("/api/refunds", refundRoutes);
 app.use("/api/payment", paymentRoutes);
 app.use("/api/upload", uploadRoutes);
+
+// Support API
 app.use("/api/support", supportRoutes);
+
 app.use("/api/settings", settingsRoutes);
 
 // =====================================================
@@ -398,6 +429,7 @@ async function startServer() {
     // -----------------------------------------------
 
     await initializeDatabase();
+
     console.log("Database initialization completed.");
 
     // -----------------------------------------------
@@ -405,49 +437,63 @@ async function startServer() {
     // -----------------------------------------------
 
     await runPartnerMigration();
+
     console.log("Partner migration completed.");
 
     await runCommissionSafetyMigration();
+
     console.log("Commission safety migration completed.");
 
     await runProductCostMigration();
+
     console.log("Product cost migration completed.");
 
     await runProductCategoryMigration();
+
     console.log("Product category migration completed.");
 
     await runWalletMigration();
+
     console.log("Wallet migration completed.");
 
     await runSupportMigration();
+
     console.log("Support migration completed.");
 
     await runSettingsMigration();
+
     console.log("Settings migration completed.");
 
     await runPasswordResetMigration();
+
     console.log("Password reset migration completed.");
 
     await runProfileImageMigration();
+
     console.log("Profile image migration completed.");
 
     await runMonthlyFinancialReportMigration();
+
     console.log("Monthly financial report migration completed.");
 
     await runModeratorMigration();
+
     console.log("Moderator migration completed.");
 
     await runPushNotificationMigration();
+
     console.log("Push notification migration completed.");
 
     await runSessionMigration();
+
     console.log("User session migration completed.");
 
     // -----------------------------------------------
-    // NEW: API MANAGEMENT DATABASE MIGRATION
+    // API MANAGEMENT DATABASE MIGRATION
     // -----------------------------------------------
 
     await runApiManagementMigration();
+
     console.log("API management migration completed.");
 
     // -----------------------------------------------
@@ -455,6 +501,7 @@ async function startServer() {
     // -----------------------------------------------
 
     startCommissionWorker(pool);
+
     console.log("Commission worker started.");
 
     // -----------------------------------------------
@@ -462,6 +509,7 @@ async function startServer() {
     // -----------------------------------------------
 
     startMonthlyFinancialReportWorker(pool);
+
     console.log("Monthly financial report worker started.");
 
     // -----------------------------------------------
@@ -483,7 +531,9 @@ async function startServer() {
       console.log("Package cost management enabled.");
       console.log("Product category management enabled.");
       console.log("Wallet deposit and withdrawal management enabled.");
-      console.log("Support ticket system enabled.");
+
+      console.log("Live Customer Support Chat system enabled.");
+
       console.log("Member settings API enabled.");
       console.log("Password reset system enabled.");
       console.log("Public admin announcement API enabled.");
@@ -499,10 +549,11 @@ async function startServer() {
 
       console.log("User session database enabled.");
 
-      // NEW API MANAGEMENT
+      // API MANAGEMENT
       console.log("API request logger enabled.");
       console.log("API management database enabled.");
       console.log("Admin API management routes registered.");
+
     });
 
     // =================================================
@@ -524,6 +575,7 @@ async function startServer() {
       try {
 
         await stopCommissionWorker();
+
         await stopMonthlyFinancialReportWorker();
 
         server.close(async () => {
@@ -556,6 +608,7 @@ async function startServer() {
     }
 
     process.once("SIGTERM", () => shutdown("SIGTERM"));
+
     process.once("SIGINT", () => shutdown("SIGINT"));
 
   } catch (error) {
