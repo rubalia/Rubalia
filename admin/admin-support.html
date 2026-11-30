@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -26,152 +27,377 @@
 body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif}
 button,input,select,textarea{font:inherit}
 button{cursor:pointer}
+
 .topbar{
-  height:65px;background:linear-gradient(110deg,var(--navy),#392347);
-  color:white;display:flex;align-items:center;justify-content:space-between;
-  padding:0 22px;position:sticky;top:0;z-index:10;
+  min-height:65px;
+  background:linear-gradient(110deg,var(--navy),#392347);
+  color:white;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:10px 22px;
+  position:sticky;
+  top:0;
+  z-index:10;
   box-shadow:0 5px 20px #1b102522
 }
-.brand{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:800;letter-spacing:.6px}
-.brand-mark{
-  width:36px;height:36px;border-radius:11px;display:grid;place-items:center;
-  background:linear-gradient(135deg,var(--gold),#f1dda9);color:#2a1735;font-size:19px
+.brand{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-size:14px;
+  font-weight:800;
+  letter-spacing:.6px
 }
-.top-right{display:flex;align-items:center;gap:10px;font-size:11px}
-.role-pill{padding:7px 11px;border-radius:20px;background:#ffffff18;color:#f4e9f8}
-.logout-btn{border:1px solid #ffffff44;background:transparent;color:#fff;border-radius:8px;padding:8px 12px;font-size:11px}
+.brand-mark{
+  width:36px;
+  height:36px;
+  flex-shrink:0;
+  border-radius:11px;
+  display:grid;
+  place-items:center;
+  background:linear-gradient(135deg,var(--gold),#f1dda9);
+  color:#2a1735;
+  font-size:19px
+}
+.top-right{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:11px
+}
+.role-pill{
+  padding:7px 11px;
+  border-radius:20px;
+  background:#ffffff18;
+  color:#f4e9f8;
+  white-space:nowrap
+}
+.header-btn{
+  border:1px solid #ffffff44;
+  background:transparent;
+  color:#fff;
+  border-radius:8px;
+  padding:8px 12px;
+  font-size:11px;
+  font-weight:700;
+  white-space:nowrap;
+  transition:.2s
+}
+.header-btn:hover{background:#ffffff18}
+.dashboard-btn{
+  background:linear-gradient(135deg,#d9b66d,#f1dda9);
+  color:#281832;
+  border:0
+}
+.dashboard-btn:hover{background:#f1dda9}
+
 .layout{max-width:1450px;margin:22px auto;padding:0 18px}
-.heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.heading{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:18px
+}
 .heading h1{margin:0;color:var(--navy);font-size:24px}
 .heading p{margin:6px 0 0;font-size:12px;color:var(--muted)}
 .refresh-btn,.btn{
-  border:0;border-radius:9px;padding:10px 14px;
-  background:var(--purple);color:#fff;font-size:11px;font-weight:700
+  border:0;
+  border-radius:9px;
+  padding:10px 14px;
+  background:var(--purple);
+  color:#fff;
+  font-size:11px;
+  font-weight:700
 }
-.refresh-btn{background:#fff;color:var(--purple);border:1px solid #e5d8ed}
+.refresh-btn{
+  background:#fff;
+  color:var(--purple);
+  border:1px solid #e5d8ed
+}
 .stats{
-  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:13px;margin-bottom:18px
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:13px;
+  margin-bottom:18px
 }
 .stat{
-  background:#fff;border:1px solid var(--border);border-radius:13px;
-  padding:16px;box-shadow:0 7px 20px #28163808
+  background:#fff;
+  border:1px solid var(--border);
+  border-radius:13px;
+  padding:16px;
+  box-shadow:0 7px 20px #28163808
 }
 .stat span{font-size:11px;color:var(--muted)}
-.stat strong{display:block;margin-top:8px;font-size:24px;color:var(--navy)}
+.stat strong{
+  display:block;
+  margin-top:8px;
+  font-size:24px;
+  color:var(--navy)
+}
 .workspace{
-  display:grid;grid-template-columns:330px minmax(0,1fr);
-  gap:16px;align-items:start
+  display:grid;
+  grid-template-columns:330px minmax(0,1fr);
+  gap:16px;
+  align-items:start
 }
 .panel{
-  background:#fff;border:1px solid var(--border);border-radius:14px;
-  box-shadow:0 7px 22px #28163808;overflow:hidden
+  background:#fff;
+  border:1px solid var(--border);
+  border-radius:14px;
+  box-shadow:0 7px 22px #28163808;
+  overflow:hidden
 }
 .panel-head{
-  padding:15px 16px;border-bottom:1px solid var(--border);
-  display:flex;align-items:center;justify-content:space-between;gap:10px
+  padding:15px 16px;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px
 }
 .panel-head h2{font-size:14px;color:var(--navy);margin:0}
 .panel-body{padding:14px}
-.filters{display:flex;gap:7px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--border)}
-.filter-btn{
-  border:1px solid var(--border);background:#fff;color:#796e80;
-  border-radius:20px;padding:7px 10px;font-size:10px
+.filters{
+  display:flex;
+  gap:7px;
+  flex-wrap:wrap;
+  padding:12px 14px;
+  border-bottom:1px solid var(--border)
 }
-.filter-btn.active{background:#f1e8f7;color:var(--purple);border-color:#d9c3e8;font-weight:700}
-.search{width:100%;border:1px solid var(--border);border-radius:9px;padding:10px;font-size:11px;outline:none}
+.filter-btn{
+  border:1px solid var(--border);
+  background:#fff;
+  color:#796e80;
+  border-radius:20px;
+  padding:7px 10px;
+  font-size:10px
+}
+.filter-btn.active{
+  background:#f1e8f7;
+  color:var(--purple);
+  border-color:#d9c3e8;
+  font-weight:700
+}
+.search{
+  width:100%;
+  border:1px solid var(--border);
+  border-radius:9px;
+  padding:10px;
+  font-size:11px;
+  outline:none
+}
 .search:focus,select:focus,textarea:focus{border-color:var(--purple2)}
 .chat-list{max-height:650px;overflow:auto}
 .chat-item{
-  display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #f0ebf2;
-  background:#fff;padding:13px 14px;color:var(--text)
+  display:block;
+  width:100%;
+  text-align:left;
+  border:0;
+  border-bottom:1px solid #f0ebf2;
+  background:#fff;
+  padding:13px 14px;
+  color:var(--text)
 }
 .chat-item:hover,.chat-item.active{background:#f8f3fb}
 .chat-item.active{box-shadow:inset 3px 0 var(--purple)}
-.chat-item-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
-.chat-member{font-size:12px;font-weight:700;color:#35263e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-item-top{
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  align-items:center
+}
+.chat-member{
+  font-size:12px;
+  font-weight:700;
+  color:#35263e;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap
+}
 .chat-time{font-size:9px;color:#a69ba9;white-space:nowrap}
-.chat-preview{font-size:10px;color:#827788;margin-top:7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-preview{
+  font-size:10px;
+  color:#827788;
+  margin-top:7px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap
+}
 .chat-meta{display:flex;align-items:center;gap:7px;margin-top:8px}
-.tag{font-size:9px;padding:4px 7px;border-radius:15px;background:#f0edf2;color:#766b7d}
+.tag{
+  font-size:9px;
+  padding:4px 7px;
+  border-radius:15px;
+  background:#f0edf2;
+  color:#766b7d
+}
 .tag.waiting{background:#fff3dd;color:#a66e18}
 .tag.active{background:#e6f7ee;color:#16865a}
 .tag.closed{background:#fcebed;color:#c34b56}
 .tag.queue{background:#f0e9f7;color:#75449a}
-.empty{padding:35px 15px;text-align:center;color:var(--muted);font-size:11px;line-height:1.7}
+.empty{
+  padding:35px 15px;
+  text-align:center;
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.7
+}
 .chat-view{min-height:600px}
-.chat-view-empty{padding:90px 15px;text-align:center;color:var(--muted);font-size:12px}
+.chat-view-empty{
+  padding:90px 15px;
+  text-align:center;
+  color:var(--muted);
+  font-size:12px
+}
 .chat-view-empty .icon{font-size:38px;margin-bottom:12px}
 .detail-top{
-  display:flex;align-items:flex-start;justify-content:space-between;
-  gap:12px;padding:15px 17px;border-bottom:1px solid var(--border)
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+  padding:15px 17px;
+  border-bottom:1px solid var(--border)
 }
 .detail-top h3{font-size:14px;margin:0 0 6px;color:var(--navy)}
 .detail-top p{font-size:10px;color:var(--muted);margin:0;line-height:1.6}
-.detail-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.detail-actions{
+  display:flex;
+  gap:7px;
+  flex-wrap:wrap;
+  justify-content:flex-end
+}
 .btn.secondary{background:#f1eaf6;color:var(--purple)}
 .btn.danger{background:#fff0f1;color:#bd3e4c}
 .btn.success{background:#e7f7ee;color:#16865a}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .member-info{
-  display:flex;gap:15px;flex-wrap:wrap;padding:12px 17px;
-  background:#fbf9fc;border-bottom:1px solid var(--border)
+  display:flex;
+  gap:15px;
+  flex-wrap:wrap;
+  padding:12px 17px;
+  background:#fbf9fc;
+  border-bottom:1px solid var(--border)
 }
 .member-info div{font-size:10px;color:var(--muted)}
-.member-info strong{display:block;color:#403348;font-size:11px;margin-top:4px}
+.member-info strong{
+  display:block;
+  color:#403348;
+  font-size:11px;
+  margin-top:4px
+}
 .assign-row{
-  padding:12px 17px;border-bottom:1px solid var(--border);
-  display:flex;align-items:center;gap:8px;flex-wrap:wrap
+  padding:12px 17px;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap
 }
 .assign-row label{font-size:10px;color:var(--muted)}
 .assign-row select{
-  min-width:170px;border:1px solid var(--border);border-radius:8px;
-  padding:8px;font-size:10px;background:#fff;outline:none
+  min-width:170px;
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:8px;
+  font-size:10px;
+  background:#fff;
+  outline:none
 }
 .messages{
-  height:390px;overflow:auto;padding:16px;
-  background:#fcfbfd;display:flex;flex-direction:column;gap:12px
+  height:390px;
+  overflow:auto;
+  padding:16px;
+  background:#fcfbfd;
+  display:flex;
+  flex-direction:column;
+  gap:12px
 }
 .msg{max-width:82%;align-self:flex-start}
 .msg.staff{align-self:flex-end}
 .msg-name{font-size:9px;color:#94899a;margin:0 5px 5px}
 .msg-bubble{
-  background:#f0eaf4;color:#392d41;padding:10px 13px;
-  border-radius:12px 12px 12px 3px;font-size:11px;line-height:1.6;
-  white-space:pre-wrap;overflow-wrap:anywhere
+  background:#f0eaf4;
+  color:#392d41;
+  padding:10px 13px;
+  border-radius:12px 12px 12px 3px;
+  font-size:11px;
+  line-height:1.6;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere
 }
 .msg.staff .msg-bubble{
   background:linear-gradient(120deg,#704095,#9660b7);
-  color:white;border-radius:12px 12px 3px 12px
+  color:white;
+  border-radius:12px 12px 3px 12px
 }
 .msg-time{font-size:9px;color:#a69ca9;margin:5px}
-.reply-form{padding:13px;border-top:1px solid var(--border);display:flex;gap:9px;align-items:flex-end}
+.reply-form{
+  padding:13px;
+  border-top:1px solid var(--border);
+  display:flex;
+  gap:9px;
+  align-items:flex-end
+}
 .reply-form textarea{
-  flex:1;min-height:43px;max-height:120px;resize:vertical;
-  border:1px solid var(--border);border-radius:9px;padding:11px;
-  font-size:11px;outline:none
+  flex:1;
+  min-height:43px;
+  max-height:120px;
+  resize:vertical;
+  border:1px solid var(--border);
+  border-radius:9px;
+  padding:11px;
+  font-size:11px;
+  outline:none
 }
 .reply-form button{height:43px;min-width:45px}
 .closed-banner{
-  display:none;background:#fff0f1;color:#b83e4c;
-  padding:13px;text-align:center;font-size:11px
+  display:none;
+  background:#fff0f1;
+  color:#b83e4c;
+  padding:13px;
+  text-align:center;
+  font-size:11px
 }
 .closed-banner.show{display:block}
-.notice{margin:13px 17px;padding:10px 12px;border-radius:9px;background:#fff8e9;color:#87601d;font-size:10px;line-height:1.6}
+.notice{
+  margin:13px 17px;
+  padding:10px 12px;
+  border-radius:9px;
+  background:#fff8e9;
+  color:#87601d;
+  font-size:10px;
+  line-height:1.6
+}
 .toast{
-  position:fixed;right:18px;bottom:18px;z-index:50;
-  max-width:320px;padding:12px 16px;border-radius:10px;
-  background:#24152f;color:#fff;font-size:11px;
-  box-shadow:0 8px 25px #0002;display:none
+  position:fixed;
+  right:18px;
+  bottom:18px;
+  z-index:50;
+  max-width:320px;
+  padding:12px 16px;
+  border-radius:10px;
+  background:#24152f;
+  color:#fff;
+  font-size:11px;
+  box-shadow:0 8px 25px #0002;
+  display:none
 }
 .toast.show{display:block}
 .loading{padding:30px;text-align:center;color:var(--muted);font-size:11px}
+
 @media(max-width:950px){
   .workspace{grid-template-columns:290px minmax(0,1fr)}
 }
 @media(max-width:720px){
-  .topbar{height:58px;padding:0 12px}
-  .brand{font-size:11px}
+  .topbar{min-height:58px;padding:8px 10px}
+  .brand{font-size:10px;gap:6px}
+  .brand-mark{width:30px;height:30px;font-size:16px}
+  .top-right{gap:5px}
+  .role-pill{font-size:8px;padding:6px 7px}
+  .header-btn{font-size:9px;padding:7px 8px}
   .layout{padding:0 10px;margin:15px auto}
   .heading h1{font-size:20px}
   .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
@@ -184,26 +410,42 @@ button{cursor:pointer}
   .detail-top{flex-direction:column}
   .detail-actions{justify-content:flex-start}
   .member-info{gap:12px}
-  .top-right{gap:5px}
-  .role-pill{font-size:9px}
-  .logout-btn{padding:7px 9px}
+}
+@media(max-width:390px){
+  .brand{font-size:9px}
+  .brand-mark{width:27px;height:27px}
+  .top-right{gap:4px}
+  .header-btn{font-size:8px;padding:7px 6px}
+  .role-pill{display:none}
 }
 </style>
 </head>
 
 <body>
+
 <header class="topbar">
   <div class="brand">
     <div class="brand-mark">R</div>
-    RUBALIA NETWORK <span style="font-weight:400;color:#d9c7e2">/ SUPPORT DESK</span>
+    RUBALIA NETWORK
+    <span style="font-weight:400;color:#d9c7e2">/ SUPPORT DESK</span>
   </div>
+
   <div class="top-right">
     <span class="role-pill" id="rolePill">Verifying...</span>
-    <button class="logout-btn" id="logoutBtn">Logout</button>
+
+    <!-- Dashboard Button -->
+    <button class="header-btn dashboard-btn" id="dashboardBtn" type="button">
+      ⌂ Dashboard
+    </button>
+
+    <button class="header-btn" id="logoutBtn" type="button">
+      Logout
+    </button>
   </div>
 </header>
 
 <div class="layout">
+
   <div class="heading">
     <div>
       <h1>Live Customer Support</h1>
@@ -213,13 +455,26 @@ button{cursor:pointer}
   </div>
 
   <section class="stats">
-    <div class="stat"><span>Waiting Conversations</span><strong id="waitingCount">0</strong></div>
-    <div class="stat"><span>Active Conversations</span><strong id="activeCount">0</strong></div>
-    <div class="stat"><span>Closed Conversations</span><strong id="closedCount">0</strong></div>
-    <div class="stat"><span>My Active Chats</span><strong id="myCount">0</strong></div>
+    <div class="stat">
+      <span>Waiting Conversations</span>
+      <strong id="waitingCount">0</strong>
+    </div>
+    <div class="stat">
+      <span>Active Conversations</span>
+      <strong id="activeCount">0</strong>
+    </div>
+    <div class="stat">
+      <span>Closed Conversations</span>
+      <strong id="closedCount">0</strong>
+    </div>
+    <div class="stat">
+      <span>My Active Chats</span>
+      <strong id="myCount">0</strong>
+    </div>
   </section>
 
   <div class="workspace">
+
     <section class="panel">
       <div class="panel-head">
         <h2>Conversation Queue</h2>
@@ -249,6 +504,7 @@ button{cursor:pointer}
         <p>Choose a member conversation from the queue to view messages.</p>
       </div>
     </section>
+
   </div>
 </div>
 
@@ -294,9 +550,25 @@ function logout(){
   location.replace("../login.html");
 }
 
+/* DASHBOARD NAVIGATION */
+function goDashboard(){
+  if(currentRole==="admin"){
+    location.href="dashboard.html";
+    return;
+  }
+
+  if(currentRole==="moderator"){
+    location.href="../moderator/dashboard.html";
+    return;
+  }
+
+  location.href="../dashboard.html";
+}
+
 /* API */
 async function api(path,options={}){
   const authToken = token();
+
   if(!authToken){
     logout();
     throw new Error("Please log in again.");
@@ -335,22 +607,35 @@ async function api(path,options={}){
 /* UTILITIES */
 function esc(value){
   return String(value ?? "").replace(/[&<>"']/g,char=>({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
   })[char]);
 }
+
 function dateTime(value){
   if(!value)return "";
+
   const date=new Date(value);
   if(Number.isNaN(date.getTime()))return "";
+
   return date.toLocaleString("en-GB",{
-    day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"
+    day:"2-digit",
+    month:"short",
+    hour:"2-digit",
+    minute:"2-digit"
   });
 }
+
 function toast(message){
   $("toast").textContent=message;
   $("toast").classList.add("show");
+
   setTimeout(()=>$("toast").classList.remove("show"),3000);
 }
+
 function getArray(data,...keys){
   for(const key of keys){
     if(Array.isArray(data?.[key]))return data[key];
@@ -358,9 +643,11 @@ function getArray(data,...keys){
   }
   return [];
 }
+
 function chatId(chat){
   return chat.id ?? chat.chat_id ?? chat.chatId;
 }
+
 function chatStatus(chat){
   return String(chat.status || "waiting").toLowerCase();
 }
@@ -368,12 +655,18 @@ function chatStatus(chat){
 /* AUTHORIZATION */
 function permissionAllowed(action){
   if(currentRole==="admin")return true;
-  const support = currentPermission.Support || currentPermission.support || {};
+
+  const support =
+    currentPermission.Support ||
+    currentPermission.support ||
+    {};
+
   return support[action]===true;
 }
 
 async function verifyUser(){
   const data=await api("/auth/me");
+
   currentUser=data.user || data.data?.user || data;
   currentRole=String(currentUser.role || "").toLowerCase();
 
@@ -383,18 +676,32 @@ async function verifyUser(){
   }
 
   if(currentRole==="moderator"){
-    const moderator = currentUser.moderator || data.moderator || data.data?.moderator || {};
-    currentPermission = moderator.permissions || currentUser.permissions || {};
+    const moderator =
+      currentUser.moderator ||
+      data.moderator ||
+      data.data?.moderator ||
+      {};
+
+    currentPermission =
+      moderator.permissions ||
+      currentUser.permissions ||
+      {};
 
     if(!permissionAllowed("view")){
-      $("chatView").innerHTML='<div class="empty">You do not have permission to view support conversations.</div>';
-      $("chatList").innerHTML='<div class="empty">Support view permission is required.</div>';
+      $("chatView").innerHTML=
+        '<div class="empty">You do not have permission to view support conversations.</div>';
+
+      $("chatList").innerHTML=
+        '<div class="empty">Support view permission is required.</div>';
+
       $("rolePill").textContent="Moderator";
       return false;
     }
   }
 
-  $("rolePill").textContent=currentRole==="admin"?"Main Admin":"Moderator";
+  $("rolePill").textContent=
+    currentRole==="admin" ? "Main Admin" : "Moderator";
+
   return true;
 }
 
@@ -403,9 +710,11 @@ function listEndpoint(){
   if(currentRole==="admin"){
     return "/support/admin/chats";
   }
+
   if(currentFilter==="waiting"){
     return "/support/staff/queue";
   }
+
   return "/support/staff/chats";
 }
 
@@ -414,15 +723,19 @@ function buildListURL(){
 
   if(currentRole==="admin"){
     const params=new URLSearchParams();
-    if(currentFilter!=="all")params.set("status",currentFilter);
-    if(currentSearch)params.set("search",currentSearch);
+
+    if(currentFilter!=="all"){
+      params.set("status",currentFilter);
+    }
+
+    if(currentSearch){
+      params.set("search",currentSearch);
+    }
+
     const query=params.toString();
     return path+(query?"?"+query:"");
   }
 
-  if(currentSearch){
-    /* Staff endpoints do not document a search parameter. Filter locally. */
-  }
   return path;
 }
 
@@ -431,8 +744,8 @@ async function loadStaff(){
   if(currentRole!=="admin")return;
 
   try{
-    const data=await api("/moderators");
-    staffItems=getArray(data,"moderators","staff","users");
+    const data=await api("/support/admin/staff");
+    staffItems=getArray(data,"staff","moderators","users");
   }catch(_){
     staffItems=[];
   }
@@ -441,6 +754,7 @@ async function loadStaff(){
 /* LOAD LIST */
 async function loadList(){
   if(loadingList)return;
+
   loadingList=true;
 
   try{
@@ -449,46 +763,82 @@ async function loadList(){
     let items=getArray(data,"chats","queue","items");
 
     if(currentRole!=="admin"){
+
       if(currentFilter==="closed"){
         items=[];
-      }else if(currentFilter==="all"){
+      }
+
+      else if(currentFilter==="all"){
         const queueData=await api("/support/staff/queue");
         const activeData=await api("/support/staff/chats");
+
         const waiting=getArray(queueData,"queue","chats","items");
         const active=getArray(activeData,"chats","items");
+
         items=[...waiting,...active];
       }
     }
 
     if(currentRole!=="admin" && currentSearch){
       const q=currentSearch.toLowerCase();
+
       items=items.filter(item=>
-        [item.member_name,item.member_email,item.chat_reference,item.last_message]
-          .some(value=>String(value||"").toLowerCase().includes(q))
+        [
+          item.member_name,
+          item.member_email,
+          item.chat_reference,
+          item.last_message
+        ].some(value=>
+          String(value||"").toLowerCase().includes(q)
+        )
       );
     }
 
     chatItems=items;
+
     updateStats(data);
     renderList();
+
   }catch(error){
-    $("chatList").innerHTML='<div class="empty">'+esc(error.message)+'</div>';
+    $("chatList").innerHTML=
+      '<div class="empty">'+esc(error.message)+'</div>';
+
   }finally{
     loadingList=false;
   }
 }
 
 function updateStats(data){
-  const summary=data.summary || data.stats || data.counts || {};
+  const summary=
+    data.summary ||
+    data.stats ||
+    data.counts ||
+    {};
 
-  const waiting=Number(summary.waiting ?? data.waiting_count ?? 0);
-  const active=Number(summary.active ?? data.active_count ?? 0);
-  const closed=Number(summary.closed ?? data.closed_count ?? 0);
+  const waiting=Number(
+    summary.waiting ??
+    data.waiting_count ??
+    0
+  );
+
+  const active=Number(
+    summary.active ??
+    data.active_count ??
+    0
+  );
+
+  const closed=Number(
+    summary.closed ??
+    data.closed_count ??
+    0
+  );
 
   $("waitingCount").textContent=waiting;
   $("activeCount").textContent=active;
   $("closedCount").textContent=closed;
-  $("myCount").textContent=chatItems.filter(c=>chatStatus(c)==="active").length;
+
+  $("myCount").textContent=
+    chatItems.filter(c=>chatStatus(c)==="active").length;
 }
 
 /* LIST RENDER */
@@ -496,31 +846,57 @@ function renderList(){
   $("listCount").textContent=chatItems.length+" Chats";
 
   if(!chatItems.length){
-    $("chatList").innerHTML='<div class="empty">No conversations found in this section.</div>';
+    $("chatList").innerHTML=
+      '<div class="empty">No conversations found in this section.</div>';
     return;
   }
 
   $("chatList").innerHTML=chatItems.map(chat=>{
     const id=chatId(chat);
     const status=chatStatus(chat);
-    const name=chat.member_name || chat.memberName || "Member";
-    const preview=chat.last_message || chat.lastMessage || "No message preview";
-    const ref=chat.chat_reference || chat.chatReference || ("CHAT-"+id);
-    const queue=chat.queue_position || chat.queuePosition || chat.queue_number || "";
-    const active=String(selectedChatId)===String(id);
+
+    const name=
+      chat.member_name ||
+      chat.memberName ||
+      "Member";
+
+    const preview=
+      chat.last_message ||
+      chat.lastMessage ||
+      "No message preview";
+
+    const ref=
+      chat.chat_reference ||
+      chat.chatReference ||
+      ("CHAT-"+id);
+
+    const queue=
+      chat.queue_position ||
+      chat.queuePosition ||
+      chat.queue_number ||
+      "";
+
+    const active=
+      String(selectedChatId)===String(id);
 
     return `
       <button class="chat-item ${active?"active":""}" data-chat-id="${esc(id)}">
+
         <div class="chat-item-top">
           <span class="chat-member">${esc(name)}</span>
           <span class="chat-time">${esc(dateTime(chat.last_message_at || chat.created_at))}</span>
         </div>
+
         <div class="chat-preview">${esc(preview)}</div>
+
         <div class="chat-meta">
           <span class="tag ${esc(status)}">${esc(status.toUpperCase())}</span>
           <span class="tag">${esc(ref)}</span>
-          ${queue && status==="waiting"?`<span class="tag queue">Queue ${esc(queue)}</span>`:""}
+          ${queue && status==="waiting"
+            ?`<span class="tag queue">Queue ${esc(queue)}</span>`
+            :""}
         </div>
+
       </button>
     `;
   }).join("");
@@ -536,39 +912,39 @@ function renderList(){
 async function openChat(id){
   selectedChatId=id;
   messageSignature="";
+
   renderList();
 
-  $("chatView").innerHTML='<div class="loading">Loading conversation...</div>';
+  $("chatView").innerHTML=
+    '<div class="loading">Loading conversation...</div>';
 
   try{
     let data;
 
     if(currentRole==="admin"){
-      data=await api("/support/admin/chats/"+encodeURIComponent(id));
+      data=await api(
+        "/support/admin/chats/"+encodeURIComponent(id)
+      );
     }else{
-      /*
-       * Moderator can view assigned conversations through staff chat list.
-       * Use the staff chats endpoint to find the selected chat.
-       */
-      const listData=await api("/support/staff/chats");
-      const list=getArray(listData,"chats","items");
-      const found=list.find(item=>String(chatId(item))===String(id));
-
-      if(!found)throw new Error("This conversation is not assigned to you.");
-
-      const messagesData=await api(
-        "/support/chat/"+encodeURIComponent(id)+"/messages"
+      const detailData=await api(
+        "/support/staff/chats/"+encodeURIComponent(id)
       );
 
-      data={chat:found,messages:getArray(messagesData,"messages")};
+      data=detailData;
     }
 
     selectedChat=data.chat || data.data?.chat || data;
-    const messages=data.messages || data.data?.messages || [];
+
+    const messages=
+      data.messages ||
+      data.data?.messages ||
+      [];
 
     renderChatDetails(selectedChat,messages);
+
   }catch(error){
-    $("chatView").innerHTML='<div class="empty">'+esc(error.message)+'</div>';
+    $("chatView").innerHTML=
+      '<div class="empty">'+esc(error.message)+'</div>';
   }
 }
 
@@ -576,45 +952,114 @@ async function openChat(id){
 function renderChatDetails(chat,messages){
   const status=chatStatus(chat);
   const id=chatId(chat);
-  const name=chat.member_name || chat.memberName || "Member";
-  const email=chat.member_email || chat.memberEmail || "—";
-  const reference=chat.chat_reference || chat.chatReference || ("CHAT-"+id);
-  const isClosed=status==="closed";
-  const canReply=permissionAllowed("edit") && !isClosed;
-  const canAssign=currentRole==="admin" && !isClosed;
-  const canClose=currentRole==="admin" || permissionAllowed("edit");
 
-  let staffOptions='<option value="">Select moderator</option>';
+  const name=
+    chat.member_name ||
+    chat.memberName ||
+    "Member";
+
+  const email=
+    chat.member_email ||
+    chat.memberEmail ||
+    "—";
+
+  const reference=
+    chat.chat_reference ||
+    chat.chatReference ||
+    ("CHAT-"+id);
+
+  const isClosed=status==="closed";
+
+  const canReply=
+    permissionAllowed("edit") &&
+    !isClosed;
+
+  const canAssign=
+    currentRole==="admin" &&
+    !isClosed;
+
+  const canClose=
+    currentRole==="admin" ||
+    permissionAllowed("edit");
+
+  let staffOptions=
+    '<option value="">Select moderator</option>';
 
   staffItems.forEach(staff=>{
     const staffId=staff.user_id || staff.id;
-    const staffName=staff.name || staff.full_name || staff.username || staff.email || ("Staff "+staffId);
-    const selected=String(staffId)===String(chat.assigned_staff_id)?"selected":"";
-    staffOptions+=`<option value="${esc(staffId)}" ${selected}>${esc(staffName)}</option>`;
+
+    const staffName=
+      staff.name ||
+      staff.full_name ||
+      staff.username ||
+      staff.email ||
+      ("Staff "+staffId);
+
+    const selected=
+      String(staffId)===String(chat.assigned_staff_id)
+      ? "selected"
+      : "";
+
+    staffOptions+=`
+      <option value="${esc(staffId)}" ${selected}>
+        ${esc(staffName)}
+      </option>
+    `;
   });
 
   $("chatView").innerHTML=`
+
     <div class="detail-top">
+
       <div>
         <h3>${esc(name)}</h3>
-        <p>${esc(reference)} · ${esc(status.toUpperCase())}<br>
-        Created: ${esc(dateTime(chat.created_at))}</p>
+        <p>
+          ${esc(reference)} · ${esc(status.toUpperCase())}<br>
+          Created: ${esc(dateTime(chat.created_at))}
+        </p>
       </div>
+
       <div class="detail-actions">
-        ${status==="waiting" && currentRole!=="admin" && permissionAllowed("edit")
-          ?'<button class="btn" id="claimBtn">Claim Next / Take Chat</button>':""}
+
+        ${status==="waiting" &&
+          currentRole!=="admin" &&
+          permissionAllowed("edit")
+          ?'<button class="btn" id="claimBtn">Claim Next / Take Chat</button>'
+          :""}
+
         ${status==="waiting" && currentRole==="admin"
-          ?'<button class="btn" id="claimBtn">Claim Next</button>':""}
+          ?'<button class="btn" id="claimBtn">Claim Next</button>'
+          :""}
+
         ${!isClosed && canClose
-          ?'<button class="btn danger" id="closeBtn">Close Chat</button>':""}
+          ?'<button class="btn danger" id="closeBtn">Close Chat</button>'
+          :""}
+
       </div>
     </div>
 
     <div class="member-info">
-      <div>Member<strong>${esc(name)}</strong></div>
-      <div>Email<strong>${esc(email)}</strong></div>
-      <div>Queue Number<strong>${esc(chat.queue_number ?? "—")}</strong></div>
-      <div>Assigned Staff<strong>${esc(chat.staff_name || "Not assigned")}</strong></div>
+
+      <div>
+        Member
+        <strong>${esc(name)}</strong>
+      </div>
+
+      <div>
+        Email
+        <strong>${esc(email)}</strong>
+      </div>
+
+      <div>
+        Queue Number
+        <strong>${esc(chat.queue_number ?? "—")}</strong>
+      </div>
+
+      <div>
+        Assigned Staff
+        <strong>${esc(chat.staff_name || "Not assigned")}</strong>
+      </div>
+
     </div>
 
     ${canAssign?`
@@ -622,7 +1067,8 @@ function renderChatDetails(chat,messages){
         <label for="staffSelect">Assign to Moderator</label>
         <select id="staffSelect">${staffOptions}</select>
         <button class="btn secondary" id="assignBtn">Assign Chat</button>
-      </div>`:""}
+      </div>
+    `:""}
 
     <div class="messages" id="adminMessages"></div>
 
@@ -632,13 +1078,25 @@ function renderChatDetails(chat,messages){
 
     ${canReply?`
       <form class="reply-form" id="replyForm">
-        <textarea id="replyInput" maxlength="5000" placeholder="Write a reply to the member..." required></textarea>
-        <button class="btn" id="replyBtn" type="submit">Send</button>
-      </form>`:""}
+
+        <textarea
+          id="replyInput"
+          maxlength="5000"
+          placeholder="Write a reply to the member..."
+          required
+        ></textarea>
+
+        <button class="btn" id="replyBtn" type="submit">
+          Send
+        </button>
+
+      </form>
+    `:""}
 
     <div class="notice">
       Never ask members for passwords, OTPs, wallet PINs or other confidential credentials.
     </div>
+
   `;
 
   renderAdminMessages(messages);
@@ -646,12 +1104,15 @@ function renderChatDetails(chat,messages){
   if($("claimBtn")){
     $("claimBtn").addEventListener("click",claimNext);
   }
+
   if($("closeBtn")){
     $("closeBtn").addEventListener("click",closeChat);
   }
+
   if($("assignBtn")){
     $("assignBtn").addEventListener("click",assignChat);
   }
+
   if($("replyForm")){
     $("replyForm").addEventListener("submit",sendReply);
   }
@@ -663,37 +1124,59 @@ function renderAdminMessages(messages){
   if(!box)return;
 
   const signature=(messages||[]).map(m=>
-    String(m.id||"")+"|"+String(m.message||"")+"|"+String(m.created_at||"")
+    String(m.id||"")+"|"+
+    String(m.message||"")+"|"+
+    String(m.created_at||"")
   ).join("::");
 
   if(signature===messageSignature)return;
 
-  const nearBottom=box.scrollHeight-box.scrollTop-box.clientHeight<70;
+  const nearBottom=
+    box.scrollHeight-box.scrollTop-box.clientHeight<70;
+
   const oldTop=box.scrollTop;
 
   if(!messages.length){
-    box.innerHTML='<div class="empty">No messages in this conversation.</div>';
+    box.innerHTML=
+      '<div class="empty">No messages in this conversation.</div>';
+
     messageSignature=signature;
     return;
   }
 
   box.innerHTML=messages.map(message=>{
     const role=String(message.sender_role || "").toLowerCase();
-    const staff=role==="admin" || role==="moderator";
-    const sender=message.sender_name ||
-      (role==="member"?"Member":role==="admin"?"Admin":"Support Moderator");
+
+    const staff=
+      role==="admin" ||
+      role==="moderator";
+
+    const sender=
+      message.sender_name ||
+      (role==="member"
+        ?"Member"
+        :role==="admin"
+          ?"Admin"
+          :"Support Moderator");
 
     return `
       <div class="msg ${staff?"staff":""}">
+
         <div class="msg-name">${esc(sender)}</div>
+
         <div class="msg-bubble">${esc(message.message)}</div>
+
         <div class="msg-time">${esc(dateTime(message.created_at))}</div>
+
       </div>
     `;
   }).join("");
 
   messageSignature=signature;
-  box.scrollTop=nearBottom?box.scrollHeight:oldTop;
+
+  box.scrollTop=nearBottom
+    ?box.scrollHeight
+    :oldTop;
 }
 
 /* SEND REPLY */
@@ -706,6 +1189,7 @@ async function sendReply(event){
   const message=input.value.trim();
 
   if(!message)return;
+
   if(message.length>5000){
     toast("Message cannot exceed 5000 characters.");
     return;
@@ -726,31 +1210,49 @@ async function sendReply(event){
 
     input.value="";
     messageSignature="";
+
     await openChat(selectedChatId);
+
     toast("Reply sent successfully.");
+
     await loadList();
+
   }catch(error){
     toast(error.message);
+
   }finally{
     sendingMessage=false;
-    if($("replyBtn"))$("replyBtn").disabled=false;
+
+    if($("replyBtn")){
+      $("replyBtn").disabled=false;
+    }
   }
 }
 
 /* CLAIM NEXT */
 async function claimNext(){
   try{
-    const data=await api("/support/staff/claim-next",{method:"POST"});
+    const data=await api(
+      "/support/staff/claim-next",
+      {method:"POST"}
+    );
+
     const chat=data.chat || data.data?.chat || data;
 
     if(!chat.id && !chat.chat_id){
-      throw new Error(data.message || "No waiting conversation is available.");
+      throw new Error(
+        data.message ||
+        "No waiting conversation is available."
+      );
     }
 
     const id=chatId(chat);
+
     toast("Conversation assigned to you.");
+
     await loadList();
     await openChat(id);
+
   }catch(error){
     toast(error.message);
   }
@@ -760,7 +1262,9 @@ async function claimNext(){
 async function closeChat(){
   if(!selectedChatId)return;
 
-  if(!confirm("Are you sure you want to close this conversation?"))return;
+  if(!confirm("Are you sure you want to close this conversation?")){
+    return;
+  }
 
   try{
     const path=currentRole==="admin"
@@ -768,19 +1272,27 @@ async function closeChat(){
       :"/support/staff/chats/"+encodeURIComponent(selectedChatId)+"/close";
 
     await api(path,{method:"PATCH"});
+
     toast("Conversation closed.");
+
     selectedChat=null;
-    await loadList();
 
     if(currentRole==="admin"){
       currentFilter="closed";
       updateFilterButtons();
+
       await loadList();
       await openChat(selectedChatId);
+
     }else{
-      $("chatView").innerHTML='<div class="chat-view-empty">Conversation closed successfully.</div>';
+      await loadList();
+
+      $("chatView").innerHTML=
+        '<div class="chat-view-empty">Conversation closed successfully.</div>';
+
       selectedChatId=null;
     }
+
   }catch(error){
     toast(error.message);
   }
@@ -789,6 +1301,7 @@ async function closeChat(){
 /* ASSIGN CHAT */
 async function assignChat(){
   const staffId=$("staffSelect")?.value;
+
   if(!staffId){
     toast("Please select a moderator.");
     return;
@@ -804,8 +1317,10 @@ async function assignChat(){
     );
 
     toast("Conversation assigned successfully.");
+
     await loadList();
     await openChat(selectedChatId);
+
   }catch(error){
     toast(error.message);
   }
@@ -814,7 +1329,10 @@ async function assignChat(){
 /* FILTERS */
 function updateFilterButtons(){
   document.querySelectorAll(".filter-btn").forEach(button=>{
-    button.classList.toggle("active",button.dataset.status===currentFilter);
+    button.classList.toggle(
+      "active",
+      button.dataset.status===currentFilter
+    );
   });
 }
 
@@ -823,16 +1341,27 @@ $("filters").addEventListener("click",event=>{
   if(!button)return;
 
   currentFilter=button.dataset.status;
+
   updateFilterButtons();
+
   selectedChatId=null;
   selectedChat=null;
-  $("chatView").innerHTML='<div class="chat-view-empty"><div class="icon">🎧</div><strong>Select a conversation</strong></div>';
+
+  $("chatView").innerHTML=`
+    <div class="chat-view-empty">
+      <div class="icon">🎧</div>
+      <strong>Select a conversation</strong>
+    </div>
+  `;
+
   loadList();
 });
 
 let searchDelay=null;
+
 $("searchInput").addEventListener("input",()=>{
   clearTimeout(searchDelay);
+
   searchDelay=setTimeout(()=>{
     currentSearch=$("searchInput").value.trim();
     loadList();
@@ -853,11 +1382,14 @@ $("refreshBtn").addEventListener("click",async()=>{
   toast("Support desk refreshed.");
 });
 
+/* HEADER BUTTONS */
+$("dashboardBtn").addEventListener("click",goDashboard);
 $("logoutBtn").addEventListener("click",logout);
 
 /* AUTO POLLING */
 function startPolling(){
   stopPolling();
+
   pollTimer=setInterval(async()=>{
     await loadList();
 
@@ -866,36 +1398,50 @@ function startPolling(){
         let data;
 
         if(currentRole==="admin"){
-          data=await api("/support/admin/chats/"+encodeURIComponent(selectedChatId));
+          data=await api(
+            "/support/admin/chats/"+encodeURIComponent(selectedChatId)
+          );
         }else{
-          const listData=await api("/support/staff/chats");
-          const list=getArray(listData,"chats","items");
-          const found=list.find(item=>String(chatId(item))===String(selectedChatId));
-
-          if(!found)return;
-
-          const messageData=await api("/support/chat/"+encodeURIComponent(selectedChatId)+"/messages");
-          data={chat:found,messages:getArray(messageData,"messages")};
+          data=await api(
+            "/support/staff/chats/"+encodeURIComponent(selectedChatId)
+          );
         }
 
-        const chat=data.chat || data.data?.chat || data;
-        const messages=data.messages || data.data?.messages || [];
+        const chat=
+          data.chat ||
+          data.data?.chat ||
+          data;
+
+        const messages=
+          data.messages ||
+          data.data?.messages ||
+          [];
 
         if(chatStatus(chat)==="closed"){
           selectedChat=chat;
           renderChatDetails(chat,messages);
         }else{
           const box=$("adminMessages");
-          const nearBottom=box && box.scrollHeight-box.scrollTop-box.clientHeight<70;
+
+          const nearBottom=
+            box &&
+            box.scrollHeight-box.scrollTop-box.clientHeight<70;
+
           renderAdminMessages(messages);
-          if(nearBottom && box)box.scrollTop=box.scrollHeight;
+
+          if(nearBottom && box){
+            box.scrollTop=box.scrollHeight;
+          }
         }
+
       }catch(error){
         console.warn("Chat polling:",error.message);
       }
     }
+
   },POLL_INTERVAL);
 }
+
 function stopPolling(){
   if(pollTimer){
     clearInterval(pollTimer);
@@ -907,19 +1453,26 @@ function stopPolling(){
 async function initialize(){
   try{
     const allowed=await verifyUser();
+
     if(!allowed)return;
 
     await loadStaff();
     await loadList();
+
     startPolling();
+
   }catch(error){
-    $("chatList").innerHTML='<div class="empty">'+esc(error.message)+'</div>';
+    $("chatList").innerHTML=
+      '<div class="empty">'+esc(error.message)+'</div>';
+
     toast(error.message);
   }
 }
 
 window.addEventListener("beforeunload",stopPolling);
+
 initialize();
 </script>
+
 </body>
 </html>
