@@ -1,30 +1,925 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#310d35">
-<title>Support Tickets | RUBALIA NETWORK</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#170e20">
+<title>Live Support Desk | RUBALIA NETWORK</title>
+
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f7f5f9;color:#29243a;font-family:Arial,Helvetica,sans-serif}.top{padding:18px 22px;background:linear-gradient(110deg,#24112f,#4b104f,#a51e43);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:12px}.top strong{letter-spacing:1px}.top a{color:#ffe58a;text-decoration:none;font-size:12px;font-weight:bold}main{max-width:1200px;margin:auto;padding:24px 16px}.heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}h1{font-size:24px;margin:0 0 6px;color:#21172f}.muted{font-size:12px;color:#858196}.layout{display:grid;grid-template-columns:.95fr 1.05fr;gap:16px;margin-top:18px}.panel{background:white;border:1px solid #eae6ee;border-radius:12px;padding:17px;margin-bottom:16px}.filters{display:flex;gap:8px;margin:14px 0}.filters input,.filters select,.reply textarea{width:100%;padding:11px;border:1px solid #e4dfe9;border-radius:8px;font-size:12px}.filters select{max-width:170px}.list{display:grid;gap:8px;max-height:70vh;overflow:auto}.item{border:1px solid #e9e3ed;background:#fff;border-radius:9px;padding:12px;text-align:left;cursor:pointer}.item.active{border-color:#e72c76;background:#fff8fb}.item b{font-size:12px}.meta{font-size:10px;color:#858196;line-height:1.6;margin-top:6px}.pill{float:right;border-radius:20px;padding:4px 7px;background:#f0eaf6;color:#5b337c;font-size:9px;font-weight:bold}.pill.open{background:#fff2d8;color:#91691e}.pill.resolved,.pill.closed{background:#e8f7ee;color:#17633b}.conversation{display:grid;gap:9px;max-height:48vh;overflow:auto;padding:8px 0}.bubble{max-width:90%;padding:11px;border-radius:10px;background:#eee8f6;font-size:12px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}.bubble.member{justify-self:start;background:#f1f3f8}.bubble.admin{justify-self:end;background:#fceaf2}.bubble small{display:block;color:#858196;font-size:9px;margin-top:5px}.reply{display:grid;gap:9px;margin-top:12px}.reply textarea{min-height:90px;resize:vertical}.btn{border:0;border-radius:8px;padding:11px 15px;background:linear-gradient(110deg,#e72c76,#9b164f);color:white;font-size:12px;font-weight:bold;cursor:pointer}.btn:disabled{opacity:.6}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row select{padding:10px;border:1px solid #e4dfe9;border-radius:8px;font-size:11px}.notice{font-size:12px;padding:11px;border-radius:8px;background:#fff8e8;color:#806322;margin:12px 0}.notice.error{background:#fff0f1;color:#a12b36}.empty{padding:24px;text-align:center;color:#858196;font-size:12px;border:1px dashed #ded5e5;border-radius:9px}@media(max-width:800px){.layout{grid-template-columns:1fr}.list{max-height:42vh}}
+:root{
+  --navy:#190f22;
+  --navy2:#30203c;
+  --purple:#7845a0;
+  --purple2:#a16bc2;
+  --gold:#d9b66d;
+  --bg:#f4f1f6;
+  --white:#fff;
+  --text:#302637;
+  --muted:#8a8090;
+  --border:#e9e2ed;
+  --green:#16865a;
+  --red:#d34b59;
+  --orange:#b7781d;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.topbar{
+  height:65px;background:linear-gradient(110deg,var(--navy),#392347);
+  color:white;display:flex;align-items:center;justify-content:space-between;
+  padding:0 22px;position:sticky;top:0;z-index:10;
+  box-shadow:0 5px 20px #1b102522
+}
+.brand{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:800;letter-spacing:.6px}
+.brand-mark{
+  width:36px;height:36px;border-radius:11px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--gold),#f1dda9);color:#2a1735;font-size:19px
+}
+.top-right{display:flex;align-items:center;gap:10px;font-size:11px}
+.role-pill{padding:7px 11px;border-radius:20px;background:#ffffff18;color:#f4e9f8}
+.logout-btn{border:1px solid #ffffff44;background:transparent;color:#fff;border-radius:8px;padding:8px 12px;font-size:11px}
+.layout{max-width:1450px;margin:22px auto;padding:0 18px}
+.heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.heading h1{margin:0;color:var(--navy);font-size:24px}
+.heading p{margin:6px 0 0;font-size:12px;color:var(--muted)}
+.refresh-btn,.btn{
+  border:0;border-radius:9px;padding:10px 14px;
+  background:var(--purple);color:#fff;font-size:11px;font-weight:700
+}
+.refresh-btn{background:#fff;color:var(--purple);border:1px solid #e5d8ed}
+.stats{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:13px;margin-bottom:18px
+}
+.stat{
+  background:#fff;border:1px solid var(--border);border-radius:13px;
+  padding:16px;box-shadow:0 7px 20px #28163808
+}
+.stat span{font-size:11px;color:var(--muted)}
+.stat strong{display:block;margin-top:8px;font-size:24px;color:var(--navy)}
+.workspace{
+  display:grid;grid-template-columns:330px minmax(0,1fr);
+  gap:16px;align-items:start
+}
+.panel{
+  background:#fff;border:1px solid var(--border);border-radius:14px;
+  box-shadow:0 7px 22px #28163808;overflow:hidden
+}
+.panel-head{
+  padding:15px 16px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;gap:10px
+}
+.panel-head h2{font-size:14px;color:var(--navy);margin:0}
+.panel-body{padding:14px}
+.filters{display:flex;gap:7px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--border)}
+.filter-btn{
+  border:1px solid var(--border);background:#fff;color:#796e80;
+  border-radius:20px;padding:7px 10px;font-size:10px
+}
+.filter-btn.active{background:#f1e8f7;color:var(--purple);border-color:#d9c3e8;font-weight:700}
+.search{width:100%;border:1px solid var(--border);border-radius:9px;padding:10px;font-size:11px;outline:none}
+.search:focus,select:focus,textarea:focus{border-color:var(--purple2)}
+.chat-list{max-height:650px;overflow:auto}
+.chat-item{
+  display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #f0ebf2;
+  background:#fff;padding:13px 14px;color:var(--text)
+}
+.chat-item:hover,.chat-item.active{background:#f8f3fb}
+.chat-item.active{box-shadow:inset 3px 0 var(--purple)}
+.chat-item-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.chat-member{font-size:12px;font-weight:700;color:#35263e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-time{font-size:9px;color:#a69ba9;white-space:nowrap}
+.chat-preview{font-size:10px;color:#827788;margin-top:7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-meta{display:flex;align-items:center;gap:7px;margin-top:8px}
+.tag{font-size:9px;padding:4px 7px;border-radius:15px;background:#f0edf2;color:#766b7d}
+.tag.waiting{background:#fff3dd;color:#a66e18}
+.tag.active{background:#e6f7ee;color:#16865a}
+.tag.closed{background:#fcebed;color:#c34b56}
+.tag.queue{background:#f0e9f7;color:#75449a}
+.empty{padding:35px 15px;text-align:center;color:var(--muted);font-size:11px;line-height:1.7}
+.chat-view{min-height:600px}
+.chat-view-empty{padding:90px 15px;text-align:center;color:var(--muted);font-size:12px}
+.chat-view-empty .icon{font-size:38px;margin-bottom:12px}
+.detail-top{
+  display:flex;align-items:flex-start;justify-content:space-between;
+  gap:12px;padding:15px 17px;border-bottom:1px solid var(--border)
+}
+.detail-top h3{font-size:14px;margin:0 0 6px;color:var(--navy)}
+.detail-top p{font-size:10px;color:var(--muted);margin:0;line-height:1.6}
+.detail-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.btn.secondary{background:#f1eaf6;color:var(--purple)}
+.btn.danger{background:#fff0f1;color:#bd3e4c}
+.btn.success{background:#e7f7ee;color:#16865a}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.member-info{
+  display:flex;gap:15px;flex-wrap:wrap;padding:12px 17px;
+  background:#fbf9fc;border-bottom:1px solid var(--border)
+}
+.member-info div{font-size:10px;color:var(--muted)}
+.member-info strong{display:block;color:#403348;font-size:11px;margin-top:4px}
+.assign-row{
+  padding:12px 17px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap
+}
+.assign-row label{font-size:10px;color:var(--muted)}
+.assign-row select{
+  min-width:170px;border:1px solid var(--border);border-radius:8px;
+  padding:8px;font-size:10px;background:#fff;outline:none
+}
+.messages{
+  height:390px;overflow:auto;padding:16px;
+  background:#fcfbfd;display:flex;flex-direction:column;gap:12px
+}
+.msg{max-width:82%;align-self:flex-start}
+.msg.staff{align-self:flex-end}
+.msg-name{font-size:9px;color:#94899a;margin:0 5px 5px}
+.msg-bubble{
+  background:#f0eaf4;color:#392d41;padding:10px 13px;
+  border-radius:12px 12px 12px 3px;font-size:11px;line-height:1.6;
+  white-space:pre-wrap;overflow-wrap:anywhere
+}
+.msg.staff .msg-bubble{
+  background:linear-gradient(120deg,#704095,#9660b7);
+  color:white;border-radius:12px 12px 3px 12px
+}
+.msg-time{font-size:9px;color:#a69ca9;margin:5px}
+.reply-form{padding:13px;border-top:1px solid var(--border);display:flex;gap:9px;align-items:flex-end}
+.reply-form textarea{
+  flex:1;min-height:43px;max-height:120px;resize:vertical;
+  border:1px solid var(--border);border-radius:9px;padding:11px;
+  font-size:11px;outline:none
+}
+.reply-form button{height:43px;min-width:45px}
+.closed-banner{
+  display:none;background:#fff0f1;color:#b83e4c;
+  padding:13px;text-align:center;font-size:11px
+}
+.closed-banner.show{display:block}
+.notice{margin:13px 17px;padding:10px 12px;border-radius:9px;background:#fff8e9;color:#87601d;font-size:10px;line-height:1.6}
+.toast{
+  position:fixed;right:18px;bottom:18px;z-index:50;
+  max-width:320px;padding:12px 16px;border-radius:10px;
+  background:#24152f;color:#fff;font-size:11px;
+  box-shadow:0 8px 25px #0002;display:none
+}
+.toast.show{display:block}
+.loading{padding:30px;text-align:center;color:var(--muted);font-size:11px}
+@media(max-width:950px){
+  .workspace{grid-template-columns:290px minmax(0,1fr)}
+}
+@media(max-width:720px){
+  .topbar{height:58px;padding:0 12px}
+  .brand{font-size:11px}
+  .layout{padding:0 10px;margin:15px auto}
+  .heading h1{font-size:20px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .stat{padding:12px}
+  .stat strong{font-size:20px}
+  .workspace{grid-template-columns:1fr}
+  .chat-list{max-height:300px}
+  .chat-view{min-height:450px}
+  .messages{height:330px}
+  .detail-top{flex-direction:column}
+  .detail-actions{justify-content:flex-start}
+  .member-info{gap:12px}
+  .top-right{gap:5px}
+  .role-pill{font-size:9px}
+  .logout-btn{padding:7px 9px}
+}
 </style>
 </head>
+
 <body>
-<header class="top"><strong>RUBALIA NETWORK · SUPPORT DESK</strong><a href="admin-dashboard.html">← ADMIN DASHBOARD</a></header>
-<main><div class="heading"><div><h1>Support Tickets</h1><div class="muted">Review member requests and reply securely.</div></div><button class="btn" id="refresh">Refresh</button></div>
-<div id="notice" class="notice">Checking Admin access...</div>
-<div class="layout"><section class="panel"><h3>Ticket Inbox</h3><div class="filters"><input id="search" placeholder="Search ticket/member"><select id="status"><option value="">All statuses</option><option value="open">Open</option><option value="in_progress">In progress</option><option value="waiting_member">Waiting member</option><option value="resolved">Resolved</option><option value="closed">Closed</option></select></div><div id="tickets" class="list"><div class="empty">Loading...</div></div></section>
-<section class="panel"><h3 id="ticketTitle">Ticket conversation</h3><div id="details" class="empty">Select a ticket from the inbox.</div><div id="conversation" class="conversation"></div><div id="controls" style="display:none"><div class="row"><label for="newStatus" class="muted">Status</label><select id="newStatus"><option value="open">Open</option><option value="in_progress">In progress</option><option value="waiting_member">Waiting member</option><option value="resolved">Resolved</option><option value="closed">Closed</option></select><button class="btn" id="saveStatus">Update Status</button></div><form class="reply" id="replyForm"><textarea id="reply" maxlength="5000" placeholder="Write your response to the member..." required></textarea><button class="btn" type="submit">Send Admin Reply</button></form></div></section></div></main>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">R</div>
+    RUBALIA NETWORK <span style="font-weight:400;color:#d9c7e2">/ SUPPORT DESK</span>
+  </div>
+  <div class="top-right">
+    <span class="role-pill" id="rolePill">Verifying...</span>
+    <button class="logout-btn" id="logoutBtn">Logout</button>
+  </div>
+</header>
+
+<div class="layout">
+  <div class="heading">
+    <div>
+      <h1>Live Customer Support</h1>
+      <p>Manage member conversations and support queue.</p>
+    </div>
+    <button class="refresh-btn" id="refreshBtn">↻ Refresh</button>
+  </div>
+
+  <section class="stats">
+    <div class="stat"><span>Waiting Conversations</span><strong id="waitingCount">0</strong></div>
+    <div class="stat"><span>Active Conversations</span><strong id="activeCount">0</strong></div>
+    <div class="stat"><span>Closed Conversations</span><strong id="closedCount">0</strong></div>
+    <div class="stat"><span>My Active Chats</span><strong id="myCount">0</strong></div>
+  </section>
+
+  <div class="workspace">
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Conversation Queue</h2>
+        <span class="tag" id="listCount">0 Chats</span>
+      </div>
+
+      <div class="filters" id="filters">
+        <button class="filter-btn active" data-status="waiting">Waiting</button>
+        <button class="filter-btn" data-status="active">Active</button>
+        <button class="filter-btn" data-status="closed">Closed</button>
+        <button class="filter-btn" data-status="all">All</button>
+      </div>
+
+      <div style="padding:12px 14px">
+        <input class="search" id="searchInput" placeholder="Search member, email or chat reference...">
+      </div>
+
+      <div class="chat-list" id="chatList">
+        <div class="loading">Loading conversations...</div>
+      </div>
+    </section>
+
+    <section class="panel chat-view" id="chatView">
+      <div class="chat-view-empty">
+        <div class="icon">🎧</div>
+        <strong>Select a conversation</strong>
+        <p>Choose a member conversation from the queue to view messages.</p>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
 <script>
 "use strict";
-const API="https://rubalia.onrender.com/api", $=id=>document.getElementById(id), token=sessionStorage.getItem("rubalia_token");let selected=null;
-function headers(){return{Authorization:`Bearer ${token}`,"Content-Type":"application/json",Accept:"application/json"}}
-async function call(path,options={}){const r=await fetch(API+path,{...options,headers:{...headers(),...(options.headers||{})},cache:"no-store"});const d=await r.json().catch(()=>({}));if(r.status===401||r.status===403){sessionStorage.removeItem("rubalia_token");sessionStorage.removeItem("rubalia_user");location.replace("login.html")}if(!r.ok||d.success===false)throw new Error(d.message||`Request failed (${r.status})`);return d}
-function notice(s,error=false){$("notice").textContent=s;$("notice").className="notice"+(error?" error":"")}
-function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function date(v){return new Date(v).toLocaleString()}
-async function loadTickets(){try{const p=new URLSearchParams();if($("status").value)p.set("status",$("status").value);if($("search").value.trim())p.set("search",$("search").value.trim());const d=await call("/support/admin/tickets?"+p.toString());$("tickets").innerHTML=d.tickets.length?d.tickets.map(t=>`<button class="item ${String(t.id)===String(selected)?"active":""}" data-id="${esc(t.id)}"><span class="pill ${esc(t.status)}">${esc(t.status.replaceAll("_"," "))}</span><b>${esc(t.ticket_reference)} · ${esc(t.subject)}</b><div class="meta">${esc(t.member_name)} · ${esc(t.member_email)}<br>${esc(t.category)} · ${esc(t.priority)} · ${esc(date(t.updated_at))}</div></button>`).join(""):'<div class="empty">No matching tickets.</div>';$("tickets").querySelectorAll("[data-id]").forEach(b=>b.addEventListener("click",()=>openTicket(b.dataset.id)))}catch(e){$("tickets").innerHTML=`<div class="empty">${esc(e.message)}</div>`;notice(e.message,true)}}
-async function openTicket(id){selected=id;$("details").textContent="Loading...";$("conversation").innerHTML="";try{const d=await call(`/support/admin/tickets/${encodeURIComponent(id)}`),t=d.ticket;$("ticketTitle").textContent=`${t.ticket_reference} · ${t.subject}`;$("details").className="meta";$("details").innerHTML=`<b>${esc(t.member_name)}</b> · ${esc(t.member_email)}<br>${esc(t.category)} · ${esc(t.priority.toUpperCase())} · Created ${esc(date(t.created_at))}`;$("conversation").innerHTML=d.messages.map(m=>`<div class="bubble ${esc(m.sender_role)}">${esc(m.message)}<small>${esc(m.sender_name)} · ${esc(date(m.created_at))}</small></div>`).join("");$("newStatus").value=t.status;$("controls").style.display="block";await loadTickets()}catch(e){$("details").textContent=e.message;notice(e.message,true)}}
-$("replyForm").addEventListener("submit",async e=>{e.preventDefault();if(!selected)return;const b=e.submitter;b.disabled=true;try{await call(`/support/admin/tickets/${encodeURIComponent(selected)}/messages`,{method:"POST",body:JSON.stringify({message:$("reply").value})});$("reply").value="";notice("Reply sent to member.");await openTicket(selected)}catch(err){notice(err.message,true)}finally{b.disabled=false}});
-$("saveStatus").addEventListener("click",async()=>{if(!selected)return;try{await call(`/support/admin/tickets/${encodeURIComponent(selected)}/status`,{method:"PATCH",body:JSON.stringify({status:$("newStatus").value})});notice("Ticket status updated.");await openTicket(selected)}catch(e){notice(e.message,true)}});
-$("refresh").addEventListener("click",loadTickets);$("status").addEventListener("change",loadTickets);let searchTimer; $("search").addEventListener("input",()=>{clearTimeout(searchTimer);searchTimer=setTimeout(loadTickets,300)});
-async function start(){if(!token){location.replace("login.html");return}try{const r=await call("/auth/me",{method:"GET"});if(String(r.user?.role).toLowerCase()!=="admin"){location.replace("dashboard.html");return}notice("Admin access verified.");await loadTickets()}catch(e){notice(e.message,true)}}start();
-</script></body></html>
+
+const API_BASE = "https://rubalia.onrender.com/api";
+const POLL_INTERVAL = 7000;
+
+const $ = id => document.getElementById(id);
+
+let currentUser = null;
+let currentRole = "";
+let currentPermission = {};
+let currentFilter = "waiting";
+let currentSearch = "";
+let selectedChatId = null;
+let selectedChat = null;
+let chatItems = [];
+let staffItems = [];
+let pollTimer = null;
+let loadingList = false;
+let sendingMessage = false;
+let messageSignature = "";
+
+/* AUTH */
+function token(){
+  return sessionStorage.getItem("rubalia_token") ||
+         localStorage.getItem("rubalia_token") ||
+         sessionStorage.getItem("token") ||
+         localStorage.getItem("token") || "";
+}
+
+function logout(){
+  sessionStorage.removeItem("rubalia_token");
+  localStorage.removeItem("rubalia_token");
+  sessionStorage.removeItem("token");
+  localStorage.removeItem("token");
+  sessionStorage.removeItem("rubalia_user");
+  localStorage.removeItem("rubalia_user");
+  location.replace("../login.html");
+}
+
+/* API */
+async function api(path,options={}){
+  const authToken = token();
+  if(!authToken){
+    logout();
+    throw new Error("Please log in again.");
+  }
+
+  const headers = {
+    "Authorization":"Bearer "+authToken,
+    "Accept":"application/json",
+    ...(options.headers || {})
+  };
+
+  if(options.body && typeof options.body==="string"){
+    headers["Content-Type"]="application/json";
+  }
+
+  const response = await fetch(API_BASE+path,{
+    ...options,
+    headers,
+    cache:"no-store"
+  });
+
+  const data = await response.json().catch(()=>({}));
+
+  if(response.status===401){
+    logout();
+    throw new Error("Session expired. Please log in again.");
+  }
+
+  if(!response.ok || data.success===false){
+    throw new Error(data.message || "Request failed.");
+  }
+
+  return data;
+}
+
+/* UTILITIES */
+function esc(value){
+  return String(value ?? "").replace(/[&<>"']/g,char=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[char]);
+}
+function dateTime(value){
+  if(!value)return "";
+  const date=new Date(value);
+  if(Number.isNaN(date.getTime()))return "";
+  return date.toLocaleString("en-GB",{
+    day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"
+  });
+}
+function toast(message){
+  $("toast").textContent=message;
+  $("toast").classList.add("show");
+  setTimeout(()=>$("toast").classList.remove("show"),3000);
+}
+function getArray(data,...keys){
+  for(const key of keys){
+    if(Array.isArray(data?.[key]))return data[key];
+    if(Array.isArray(data?.data?.[key]))return data.data[key];
+  }
+  return [];
+}
+function chatId(chat){
+  return chat.id ?? chat.chat_id ?? chat.chatId;
+}
+function chatStatus(chat){
+  return String(chat.status || "waiting").toLowerCase();
+}
+
+/* AUTHORIZATION */
+function permissionAllowed(action){
+  if(currentRole==="admin")return true;
+  const support = currentPermission.Support || currentPermission.support || {};
+  return support[action]===true;
+}
+
+async function verifyUser(){
+  const data=await api("/auth/me");
+  currentUser=data.user || data.data?.user || data;
+  currentRole=String(currentUser.role || "").toLowerCase();
+
+  if(currentRole!=="admin" && currentRole!=="moderator"){
+    location.replace("../dashboard.html");
+    return false;
+  }
+
+  if(currentRole==="moderator"){
+    const moderator = currentUser.moderator || data.moderator || data.data?.moderator || {};
+    currentPermission = moderator.permissions || currentUser.permissions || {};
+
+    if(!permissionAllowed("view")){
+      $("chatView").innerHTML='<div class="empty">You do not have permission to view support conversations.</div>';
+      $("chatList").innerHTML='<div class="empty">Support view permission is required.</div>';
+      $("rolePill").textContent="Moderator";
+      return false;
+    }
+  }
+
+  $("rolePill").textContent=currentRole==="admin"?"Main Admin":"Moderator";
+  return true;
+}
+
+/* ENDPOINT ROUTING */
+function listEndpoint(){
+  if(currentRole==="admin"){
+    return "/support/admin/chats";
+  }
+  if(currentFilter==="waiting"){
+    return "/support/staff/queue";
+  }
+  return "/support/staff/chats";
+}
+
+function buildListURL(){
+  let path=listEndpoint();
+
+  if(currentRole==="admin"){
+    const params=new URLSearchParams();
+    if(currentFilter!=="all")params.set("status",currentFilter);
+    if(currentSearch)params.set("search",currentSearch);
+    const query=params.toString();
+    return path+(query?"?"+query:"");
+  }
+
+  if(currentSearch){
+    /* Staff endpoints do not document a search parameter. Filter locally. */
+  }
+  return path;
+}
+
+/* LOAD STAFF FOR ASSIGNMENT */
+async function loadStaff(){
+  if(currentRole!=="admin")return;
+
+  try{
+    const data=await api("/moderators");
+    staffItems=getArray(data,"moderators","staff","users");
+  }catch(_){
+    staffItems=[];
+  }
+}
+
+/* LOAD LIST */
+async function loadList(){
+  if(loadingList)return;
+  loadingList=true;
+
+  try{
+    const data=await api(buildListURL());
+
+    let items=getArray(data,"chats","queue","items");
+
+    if(currentRole!=="admin"){
+      if(currentFilter==="closed"){
+        items=[];
+      }else if(currentFilter==="all"){
+        const queueData=await api("/support/staff/queue");
+        const activeData=await api("/support/staff/chats");
+        const waiting=getArray(queueData,"queue","chats","items");
+        const active=getArray(activeData,"chats","items");
+        items=[...waiting,...active];
+      }
+    }
+
+    if(currentRole!=="admin" && currentSearch){
+      const q=currentSearch.toLowerCase();
+      items=items.filter(item=>
+        [item.member_name,item.member_email,item.chat_reference,item.last_message]
+          .some(value=>String(value||"").toLowerCase().includes(q))
+      );
+    }
+
+    chatItems=items;
+    updateStats(data);
+    renderList();
+  }catch(error){
+    $("chatList").innerHTML='<div class="empty">'+esc(error.message)+'</div>';
+  }finally{
+    loadingList=false;
+  }
+}
+
+function updateStats(data){
+  const summary=data.summary || data.stats || data.counts || {};
+
+  const waiting=Number(summary.waiting ?? data.waiting_count ?? 0);
+  const active=Number(summary.active ?? data.active_count ?? 0);
+  const closed=Number(summary.closed ?? data.closed_count ?? 0);
+
+  $("waitingCount").textContent=waiting;
+  $("activeCount").textContent=active;
+  $("closedCount").textContent=closed;
+  $("myCount").textContent=chatItems.filter(c=>chatStatus(c)==="active").length;
+}
+
+/* LIST RENDER */
+function renderList(){
+  $("listCount").textContent=chatItems.length+" Chats";
+
+  if(!chatItems.length){
+    $("chatList").innerHTML='<div class="empty">No conversations found in this section.</div>';
+    return;
+  }
+
+  $("chatList").innerHTML=chatItems.map(chat=>{
+    const id=chatId(chat);
+    const status=chatStatus(chat);
+    const name=chat.member_name || chat.memberName || "Member";
+    const preview=chat.last_message || chat.lastMessage || "No message preview";
+    const ref=chat.chat_reference || chat.chatReference || ("CHAT-"+id);
+    const queue=chat.queue_position || chat.queuePosition || chat.queue_number || "";
+    const active=String(selectedChatId)===String(id);
+
+    return `
+      <button class="chat-item ${active?"active":""}" data-chat-id="${esc(id)}">
+        <div class="chat-item-top">
+          <span class="chat-member">${esc(name)}</span>
+          <span class="chat-time">${esc(dateTime(chat.last_message_at || chat.created_at))}</span>
+        </div>
+        <div class="chat-preview">${esc(preview)}</div>
+        <div class="chat-meta">
+          <span class="tag ${esc(status)}">${esc(status.toUpperCase())}</span>
+          <span class="tag">${esc(ref)}</span>
+          ${queue && status==="waiting"?`<span class="tag queue">Queue ${esc(queue)}</span>`:""}
+        </div>
+      </button>
+    `;
+  }).join("");
+
+  $("chatList").querySelectorAll("[data-chat-id]").forEach(button=>{
+    button.addEventListener("click",()=>{
+      openChat(button.dataset.chatId);
+    });
+  });
+}
+
+/* LOAD CHAT DETAILS */
+async function openChat(id){
+  selectedChatId=id;
+  messageSignature="";
+  renderList();
+
+  $("chatView").innerHTML='<div class="loading">Loading conversation...</div>';
+
+  try{
+    let data;
+
+    if(currentRole==="admin"){
+      data=await api("/support/admin/chats/"+encodeURIComponent(id));
+    }else{
+      /*
+       * Moderator can view assigned conversations through staff chat list.
+       * Use the staff chats endpoint to find the selected chat.
+       */
+      const listData=await api("/support/staff/chats");
+      const list=getArray(listData,"chats","items");
+      const found=list.find(item=>String(chatId(item))===String(id));
+
+      if(!found)throw new Error("This conversation is not assigned to you.");
+
+      const messagesData=await api(
+        "/support/chat/"+encodeURIComponent(id)+"/messages"
+      );
+
+      data={chat:found,messages:getArray(messagesData,"messages")};
+    }
+
+    selectedChat=data.chat || data.data?.chat || data;
+    const messages=data.messages || data.data?.messages || [];
+
+    renderChatDetails(selectedChat,messages);
+  }catch(error){
+    $("chatView").innerHTML='<div class="empty">'+esc(error.message)+'</div>';
+  }
+}
+
+/* CHAT DETAILS */
+function renderChatDetails(chat,messages){
+  const status=chatStatus(chat);
+  const id=chatId(chat);
+  const name=chat.member_name || chat.memberName || "Member";
+  const email=chat.member_email || chat.memberEmail || "—";
+  const reference=chat.chat_reference || chat.chatReference || ("CHAT-"+id);
+  const isClosed=status==="closed";
+  const canReply=permissionAllowed("edit") && !isClosed;
+  const canAssign=currentRole==="admin" && !isClosed;
+  const canClose=currentRole==="admin" || permissionAllowed("edit");
+
+  let staffOptions='<option value="">Select moderator</option>';
+
+  staffItems.forEach(staff=>{
+    const staffId=staff.user_id || staff.id;
+    const staffName=staff.name || staff.full_name || staff.username || staff.email || ("Staff "+staffId);
+    const selected=String(staffId)===String(chat.assigned_staff_id)?"selected":"";
+    staffOptions+=`<option value="${esc(staffId)}" ${selected}>${esc(staffName)}</option>`;
+  });
+
+  $("chatView").innerHTML=`
+    <div class="detail-top">
+      <div>
+        <h3>${esc(name)}</h3>
+        <p>${esc(reference)} · ${esc(status.toUpperCase())}<br>
+        Created: ${esc(dateTime(chat.created_at))}</p>
+      </div>
+      <div class="detail-actions">
+        ${status==="waiting" && currentRole!=="admin" && permissionAllowed("edit")
+          ?'<button class="btn" id="claimBtn">Claim Next / Take Chat</button>':""}
+        ${status==="waiting" && currentRole==="admin"
+          ?'<button class="btn" id="claimBtn">Claim Next</button>':""}
+        ${!isClosed && canClose
+          ?'<button class="btn danger" id="closeBtn">Close Chat</button>':""}
+      </div>
+    </div>
+
+    <div class="member-info">
+      <div>Member<strong>${esc(name)}</strong></div>
+      <div>Email<strong>${esc(email)}</strong></div>
+      <div>Queue Number<strong>${esc(chat.queue_number ?? "—")}</strong></div>
+      <div>Assigned Staff<strong>${esc(chat.staff_name || "Not assigned")}</strong></div>
+    </div>
+
+    ${canAssign?`
+      <div class="assign-row">
+        <label for="staffSelect">Assign to Moderator</label>
+        <select id="staffSelect">${staffOptions}</select>
+        <button class="btn secondary" id="assignBtn">Assign Chat</button>
+      </div>`:""}
+
+    <div class="messages" id="adminMessages"></div>
+
+    <div class="closed-banner ${isClosed?"show":""}" id="closedBanner">
+      This conversation has been closed.
+    </div>
+
+    ${canReply?`
+      <form class="reply-form" id="replyForm">
+        <textarea id="replyInput" maxlength="5000" placeholder="Write a reply to the member..." required></textarea>
+        <button class="btn" id="replyBtn" type="submit">Send</button>
+      </form>`:""}
+
+    <div class="notice">
+      Never ask members for passwords, OTPs, wallet PINs or other confidential credentials.
+    </div>
+  `;
+
+  renderAdminMessages(messages);
+
+  if($("claimBtn")){
+    $("claimBtn").addEventListener("click",claimNext);
+  }
+  if($("closeBtn")){
+    $("closeBtn").addEventListener("click",closeChat);
+  }
+  if($("assignBtn")){
+    $("assignBtn").addEventListener("click",assignChat);
+  }
+  if($("replyForm")){
+    $("replyForm").addEventListener("submit",sendReply);
+  }
+}
+
+/* MESSAGE RENDER */
+function renderAdminMessages(messages){
+  const box=$("adminMessages");
+  if(!box)return;
+
+  const signature=(messages||[]).map(m=>
+    String(m.id||"")+"|"+String(m.message||"")+"|"+String(m.created_at||"")
+  ).join("::");
+
+  if(signature===messageSignature)return;
+
+  const nearBottom=box.scrollHeight-box.scrollTop-box.clientHeight<70;
+  const oldTop=box.scrollTop;
+
+  if(!messages.length){
+    box.innerHTML='<div class="empty">No messages in this conversation.</div>';
+    messageSignature=signature;
+    return;
+  }
+
+  box.innerHTML=messages.map(message=>{
+    const role=String(message.sender_role || "").toLowerCase();
+    const staff=role==="admin" || role==="moderator";
+    const sender=message.sender_name ||
+      (role==="member"?"Member":role==="admin"?"Admin":"Support Moderator");
+
+    return `
+      <div class="msg ${staff?"staff":""}">
+        <div class="msg-name">${esc(sender)}</div>
+        <div class="msg-bubble">${esc(message.message)}</div>
+        <div class="msg-time">${esc(dateTime(message.created_at))}</div>
+      </div>
+    `;
+  }).join("");
+
+  messageSignature=signature;
+  box.scrollTop=nearBottom?box.scrollHeight:oldTop;
+}
+
+/* SEND REPLY */
+async function sendReply(event){
+  event.preventDefault();
+
+  if(sendingMessage || !selectedChatId)return;
+
+  const input=$("replyInput");
+  const message=input.value.trim();
+
+  if(!message)return;
+  if(message.length>5000){
+    toast("Message cannot exceed 5000 characters.");
+    return;
+  }
+
+  sendingMessage=true;
+  $("replyBtn").disabled=true;
+
+  try{
+    const path=currentRole==="admin"
+      ?"/support/admin/chats/"+encodeURIComponent(selectedChatId)+"/messages"
+      :"/support/staff/chats/"+encodeURIComponent(selectedChatId)+"/messages";
+
+    await api(path,{
+      method:"POST",
+      body:JSON.stringify({message})
+    });
+
+    input.value="";
+    messageSignature="";
+    await openChat(selectedChatId);
+    toast("Reply sent successfully.");
+    await loadList();
+  }catch(error){
+    toast(error.message);
+  }finally{
+    sendingMessage=false;
+    if($("replyBtn"))$("replyBtn").disabled=false;
+  }
+}
+
+/* CLAIM NEXT */
+async function claimNext(){
+  try{
+    const data=await api("/support/staff/claim-next",{method:"POST"});
+    const chat=data.chat || data.data?.chat || data;
+
+    if(!chat.id && !chat.chat_id){
+      throw new Error(data.message || "No waiting conversation is available.");
+    }
+
+    const id=chatId(chat);
+    toast("Conversation assigned to you.");
+    await loadList();
+    await openChat(id);
+  }catch(error){
+    toast(error.message);
+  }
+}
+
+/* CLOSE CHAT */
+async function closeChat(){
+  if(!selectedChatId)return;
+
+  if(!confirm("Are you sure you want to close this conversation?"))return;
+
+  try{
+    const path=currentRole==="admin"
+      ?"/support/admin/chats/"+encodeURIComponent(selectedChatId)+"/close"
+      :"/support/staff/chats/"+encodeURIComponent(selectedChatId)+"/close";
+
+    await api(path,{method:"PATCH"});
+    toast("Conversation closed.");
+    selectedChat=null;
+    await loadList();
+
+    if(currentRole==="admin"){
+      currentFilter="closed";
+      updateFilterButtons();
+      await loadList();
+      await openChat(selectedChatId);
+    }else{
+      $("chatView").innerHTML='<div class="chat-view-empty">Conversation closed successfully.</div>';
+      selectedChatId=null;
+    }
+  }catch(error){
+    toast(error.message);
+  }
+}
+
+/* ASSIGN CHAT */
+async function assignChat(){
+  const staffId=$("staffSelect")?.value;
+  if(!staffId){
+    toast("Please select a moderator.");
+    return;
+  }
+
+  try{
+    await api(
+      "/support/admin/chats/"+encodeURIComponent(selectedChatId)+"/assign",
+      {
+        method:"POST",
+        body:JSON.stringify({staff_id:staffId})
+      }
+    );
+
+    toast("Conversation assigned successfully.");
+    await loadList();
+    await openChat(selectedChatId);
+  }catch(error){
+    toast(error.message);
+  }
+}
+
+/* FILTERS */
+function updateFilterButtons(){
+  document.querySelectorAll(".filter-btn").forEach(button=>{
+    button.classList.toggle("active",button.dataset.status===currentFilter);
+  });
+}
+
+$("filters").addEventListener("click",event=>{
+  const button=event.target.closest("[data-status]");
+  if(!button)return;
+
+  currentFilter=button.dataset.status;
+  updateFilterButtons();
+  selectedChatId=null;
+  selectedChat=null;
+  $("chatView").innerHTML='<div class="chat-view-empty"><div class="icon">🎧</div><strong>Select a conversation</strong></div>';
+  loadList();
+});
+
+let searchDelay=null;
+$("searchInput").addEventListener("input",()=>{
+  clearTimeout(searchDelay);
+  searchDelay=setTimeout(()=>{
+    currentSearch=$("searchInput").value.trim();
+    loadList();
+  },350);
+});
+
+/* REFRESH */
+async function refreshAll(){
+  await loadList();
+
+  if(selectedChatId){
+    await openChat(selectedChatId);
+  }
+}
+
+$("refreshBtn").addEventListener("click",async()=>{
+  await refreshAll();
+  toast("Support desk refreshed.");
+});
+
+$("logoutBtn").addEventListener("click",logout);
+
+/* AUTO POLLING */
+function startPolling(){
+  stopPolling();
+  pollTimer=setInterval(async()=>{
+    await loadList();
+
+    if(selectedChatId){
+      try{
+        let data;
+
+        if(currentRole==="admin"){
+          data=await api("/support/admin/chats/"+encodeURIComponent(selectedChatId));
+        }else{
+          const listData=await api("/support/staff/chats");
+          const list=getArray(listData,"chats","items");
+          const found=list.find(item=>String(chatId(item))===String(selectedChatId));
+
+          if(!found)return;
+
+          const messageData=await api("/support/chat/"+encodeURIComponent(selectedChatId)+"/messages");
+          data={chat:found,messages:getArray(messageData,"messages")};
+        }
+
+        const chat=data.chat || data.data?.chat || data;
+        const messages=data.messages || data.data?.messages || [];
+
+        if(chatStatus(chat)==="closed"){
+          selectedChat=chat;
+          renderChatDetails(chat,messages);
+        }else{
+          const box=$("adminMessages");
+          const nearBottom=box && box.scrollHeight-box.scrollTop-box.clientHeight<70;
+          renderAdminMessages(messages);
+          if(nearBottom && box)box.scrollTop=box.scrollHeight;
+        }
+      }catch(error){
+        console.warn("Chat polling:",error.message);
+      }
+    }
+  },POLL_INTERVAL);
+}
+function stopPolling(){
+  if(pollTimer){
+    clearInterval(pollTimer);
+    pollTimer=null;
+  }
+}
+
+/* INIT */
+async function initialize(){
+  try{
+    const allowed=await verifyUser();
+    if(!allowed)return;
+
+    await loadStaff();
+    await loadList();
+    startPolling();
+  }catch(error){
+    $("chatList").innerHTML='<div class="empty">'+esc(error.message)+'</div>';
+    toast(error.message);
+  }
+}
+
+window.addEventListener("beforeunload",stopPolling);
+initialize();
+</script>
+</body>
+</html>
