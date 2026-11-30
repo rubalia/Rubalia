@@ -1,3 +1,4 @@
+
 "use strict";
 
 const express = require("express");
@@ -12,56 +13,15 @@ const router = express.Router();
 const MAX_MESSAGE_LENGTH = 5000;
 
 // =====================================================
-// RUBALIA NETWORK
-// LIVE CUSTOMER SUPPORT CHAT API
-//
-// Member:
-//   GET    /api/support/chat
-//   POST   /api/support/chat
-//   GET    /api/support/chat/:id/messages
-//   POST   /api/support/chat/:id/messages
-//
-// Support Staff:
-//   GET    /api/support/staff/queue
-//   GET    /api/support/staff/chats
-//   POST   /api/support/staff/claim-next
-//   POST   /api/support/staff/chats/:id/claim
-//   POST   /api/support/staff/chats/:id/messages
-//   PATCH  /api/support/staff/chats/:id/close
-//
-// Main Admin:
-//   GET    /api/support/admin/chats
-//   GET    /api/support/admin/chats/:id
-//   POST   /api/support/admin/chats/:id/assign
-//   PATCH  /api/support/admin/chats/:id/close
-//
-// Existing ticket data is not deleted.
-// =====================================================
-
-
-// =====================================================
-// COMMON HELPERS
+// RUBALIA NETWORK - LIVE CUSTOMER SUPPORT
 // =====================================================
 
 function cleanText(value) {
-  return typeof value === "string"
-    ? value.trim()
-    : "";
-}
-
-function makeChatReference() {
-  return (
-    "RBL-CHAT-" +
-    Date.now().toString(36).toUpperCase() +
-    "-" +
-    crypto.randomBytes(3).toString("hex").toUpperCase()
-  );
+  return typeof value === "string" ? value.trim() : "";
 }
 
 function validId(value) {
-  const id = String(value || "").trim();
-
-  return /^[1-9]\d*$/.test(id);
+  return /^[1-9]\d*$/.test(String(value || "").trim());
 }
 
 function sendError(res, status, message) {
@@ -75,93 +35,75 @@ function isMainAdmin(req) {
   return String(req.auth?.role || "").toLowerCase() === "admin";
 }
 
+function makeChatReference() {
+  return (
+    "RBL-CHAT-" +
+    Date.now().toString(36).toUpperCase() +
+    "-" +
+    crypto.randomBytes(3).toString("hex").toUpperCase()
+  );
+}
 
-// =====================================================
-// AUTHENTICATION
-// =====================================================
+function validateMessage(value) {
+  const message = cleanText(value);
+
+  if (!message || message.length > MAX_MESSAGE_LENGTH) {
+    return null;
+  }
+
+  return message;
+}
 
 router.use(authenticateToken);
 
+// =====================================================
+// MODERATOR PERMISSION CHECK
+// =====================================================
 
-// =====================================================
-// SUPPORT STAFF PERMISSION
-//
-// Main Admin:
-//   Full access.
-//
-// Moderator:
-//   Requires active moderator account and
-//   Support permission in PostgreSQL.
-//
-// Support.view:
-//   View queue and chats.
-//
-// Support.edit:
-//   Claim, assign and close chats.
-//
-// Support.create:
-//   Send staff messages.
-// =====================================================
+async function getModerator(req) {
+  const result = await pool.query(
+    `SELECT
+       m.user_id,
+       m.permissions,
+       m.status AS moderator_status,
+       u.status AS user_status,
+       u.role AS user_role
+     FROM moderators m
+     INNER JOIN users u ON u.id = m.user_id
+     WHERE m.user_id = $1
+     LIMIT 1`,
+    [req.auth.id]
+  );
+
+  if (!result.rowCount) return null;
+
+  return result.rows[0];
+}
 
 function requireSupportPermission(action) {
   return async (req, res, next) => {
     try {
-      const role = String(req.auth?.role || "")
-        .trim()
-        .toLowerCase();
+      if (isMainAdmin(req)) return next();
 
-      if (role === "admin") {
-        return next();
+      if (String(req.auth?.role || "").toLowerCase() !== "moderator") {
+        return sendError(res, 403, "Support staff access required.");
       }
 
-      if (role !== "moderator") {
-        return sendError(
-          res,
-          403,
-          "Support staff access required."
-        );
-      }
-
-      const result = await pool.query(
-        `SELECT
-           m.permissions,
-           m.status AS moderator_status,
-           u.status AS user_status,
-           u.role AS user_role
-         FROM moderators m
-         INNER JOIN users u
-           ON u.id = m.user_id
-         WHERE m.user_id = $1
-         LIMIT 1`,
-        [req.auth.id]
-      );
-
-      if (!result.rowCount) {
-        return sendError(
-          res,
-          403,
-          "Moderator account not found."
-        );
-      }
-
-      const moderator = result.rows[0];
+      const moderator = await getModerator(req);
 
       if (
+        !moderator ||
         moderator.moderator_status !== "active" ||
         moderator.user_status !== "active" ||
         moderator.user_role !== "moderator"
       ) {
-        return sendError(
-          res,
-          403,
-          "Moderator account is inactive."
-        );
+        return sendError(res, 403, "Moderator account is inactive.");
       }
 
       const permissions = moderator.permissions || {};
-      const supportPermissions = permissions.Support || {};
+      const support = permissions.Support || {};
 
-      if (supportPermissions[action] !== true) {
+      if (support[action] !== true) {
         return sendError(
           res,
           403,
@@ -169,56 +111,75 @@ function requireSupportPermission(action) {
         );
       }
 
-      return next();
+      req.supportPermissions = support;
+      next();
 
     } catch (error) {
-      return next(error);
+      next(error);
     }
   };
 }
 
-
-// =====================================================
-// MAIN ADMIN ONLY
-// =====================================================
-
 function requireMainAdmin(req, res, next) {
   if (!isMainAdmin(req)) {
-    return sendError(
-      res,
-      403,
-      "Only Main Admin can perform this action."
-    );
+    return sendError(res, 403, "Only Main Admin can perform this action.");
   }
 
-  return next();
+  next();
 }
 
-
 // =====================================================
-// MESSAGE VALIDATION
+// SHARED HELPERS
 // =====================================================
 
-function validateMessage(value) {
-  const message = cleanText(value);
+async function getChatMessages(chatId) {
+  const result = await pool.query(
+    `SELECT
+       m.id,
+       m.sender_id,
+       m.sender_role,
+       m.message,
+       m.created_at,
+       u.full_name AS sender_name
+     FROM live_support_messages m
+     LEFT JOIN users u ON u.id = m.sender_id
+     WHERE m.chat_id = $1
+     ORDER BY m.created_at ASC, m.id ASC`,
+    [chatId]
+  );
 
-  if (
-    message.length < 1 ||
-    message.length > MAX_MESSAGE_LENGTH
-  ) {
-    return null;
+  return result.rows;
+}
+
+async function getStaffChat(chatId, staffId, admin = false) {
+  const values = [chatId];
+  let condition = "";
+
+  if (!admin) {
+    values.push(staffId);
+    condition = "AND c.assigned_staff_id = $2";
   }
 
-  return message;
+  const result = await pool.query(
+    `SELECT
+       c.*,
+       u.full_name AS member_name,
+       u.email AS member_email,
+       s.full_name AS staff_name
+     FROM live_support_chats c
+     INNER JOIN users u ON u.id = c.user_id
+     LEFT JOIN users s ON s.id = c.assigned_staff_id
+     WHERE c.id = $1
+     ${condition}
+     LIMIT 1`,
+    values
+  );
+
+  return result.rows[0] || null;
 }
 
-
-// =====================================================
-// QUEUE POSITION
-// =====================================================
-
-async function getQueuePosition(client, chatId) {
-  const result = await client.query(
+async function getQueuePosition(chatId) {
+  const result = await pool.query(
     `SELECT
        q.queue_number,
        (
@@ -231,9 +192,7 @@ async function getQueuePosition(client, chatId) {
     [chatId]
   );
 
-  if (!result.rowCount) {
-    return null;
-  }
+  if (!result.rowCount) return null;
 
   return {
     serial_number: result.rows[0].queue_number,
@@ -241,14 +200,9 @@ async function getQueuePosition(client, chatId) {
   };
 }
 
-
 // =====================================================
-// MEMBER: GET CURRENT CHAT
-//
+// MEMBER: GET CURRENT WAITING / ACTIVE CHAT
 // GET /api/support/chat
-//
-// Returns the member's current waiting/active chat.
-// Closed chat is not returned.
 // =====================================================
 
 router.get("/chat", async (req, res, next) => {
@@ -275,41 +229,24 @@ router.get("/chat", async (req, res, next) => {
        FROM live_support_chats c
        WHERE c.user_id = $1
          AND c.status IN ('waiting', 'active')
+       ORDER BY c.created_at DESC
        LIMIT 1`,
       [req.auth.id]
     );
 
-    if (!result.rowCount) {
-      return res.json({
-        success: true,
-        chat: null,
-        message: "You do not have an active support chat."
-      });
-    }
-
     return res.json({
       success: true,
-      chat: result.rows[0]
+      chat: result.rows[0] || null
     });
 
   } catch (error) {
-    return next(error);
+    next(error);
   }
 });
 
-
 // =====================================================
-// MEMBER: START LIVE CHAT
-//
+// MEMBER: START NEW CHAT
 // POST /api/support/chat
-//
-// Body:
-// {
-//   "message": "I need help with my order."
-// }
-//
-// One member can have only one waiting/active chat.
-// Queue number is generated by PostgreSQL.
 // =====================================================
 
 router.post("/chat", async (req, res, next) => {
@@ -328,7 +265,6 @@ router.post("/chat", async (req, res, next) => {
   try {
     await client.query("BEGIN");
 
-    // Lock the member row to prevent concurrent chat creation.
     const userResult = await client.query(
       `SELECT id, role, status
        FROM users
@@ -339,31 +275,16 @@ router.post("/chat", async (req, res, next) => {
 
     if (!userResult.rowCount) {
       await client.query("ROLLBACK");
-
-      return sendError(
-        res,
-        404,
-        "Member account not found."
-      );
+      return sendError(res, 404, "Member account not found.");
     }
 
     if (userResult.rows[0].status !== "active") {
       await client.query("ROLLBACK");
-
-      return sendError(
-        res,
-        403,
-        "Your account is inactive."
-      );
+      return sendError(res, 403, "Your account is inactive.");
     }
 
-    // Check for an existing active chat.
     const existing = await client.query(
-      `SELECT
-         id,
-         chat_reference,
-         status,
-         queue_number
+      `SELECT id, chat_reference, status, queue_number
        FROM live_support_chats
        WHERE user_id = $1
          AND status IN ('waiting', 'active')
@@ -382,7 +303,7 @@ router.post("/chat", async (req, res, next) => {
       });
     }
 
-    const chatReference = makeChatReference();
+    const reference = makeChatReference();
 
     const chatResult = await client.query(
       `INSERT INTO live_support_chats (
@@ -400,15 +321,11 @@ router.post("/chat", async (req, res, next) => {
          status,
          queue_number,
          created_at`,
-      [
-        chatReference,
-        req.auth.id
-      ]
+      [reference, req.auth.id]
     );
 
     const chat = chatResult.rows[0];
 
-    // Add member to persistent PostgreSQL queue.
     await client.query(
       `INSERT INTO live_support_queue (
          chat_id,
@@ -416,14 +333,10 @@ router.post("/chat", async (req, res, next) => {
          enqueued_at
        )
        VALUES ($1, $2, NOW())`,
-      [
-        chat.id,
-        chat.queue_number
-      ]
+      [chat.id, chat.queue_number]
     );
 
-    // Save first message.
-    const messageResult = await client.query(
+    const firstMessage = await client.query(
       `INSERT INTO live_support_messages (
          chat_id,
          sender_id,
@@ -432,29 +345,18 @@ router.post("/chat", async (req, res, next) => {
        )
        VALUES ($1, $2, 'member', $3)
        RETURNING id, sender_role, message, created_at`,
-      [
-        chat.id,
-        req.auth.id,
-        message
-      ]
+      [chat.id, req.auth.id, message]
     );
 
-    const queue = await getQueuePosition(
-      client,
-      chat.id
-    );
+    const queue = await getQueuePosition(chat.id);
 
     await client.query("COMMIT");
 
-    // Notify Admin about new live support request.
     sendAdminPush("new_message", {
       reference: chat.chat_reference,
       message: "A member is waiting for Live Customer Support."
     }).catch(error => {
-      console.error(
-        "Live Support Admin push failed:",
-        error.message
-      );
+      console.error("Live Support Admin push failed:", error.message);
     });
 
     return res.status(201).json({
@@ -465,39 +367,27 @@ router.post("/chat", async (req, res, next) => {
         serial_number: queue?.serial_number || chat.queue_number,
         queue_position: queue?.queue_position || 1
       },
-      first_message: messageResult.rows[0]
+      first_message: firstMessage.rows[0]
     });
 
   } catch (error) {
     try {
       await client.query("ROLLBACK");
-    } catch (rollbackError) {
-      console.error(
-        "Live chat rollback failed:",
-        rollbackError.message
-      );
-    }
+    } catch (_) {}
 
-    // Handle concurrent duplicate chat creation.
     if (error.code === "23505") {
-      return sendError(
-        res,
-        409,
-        "An active support chat already exists."
-      );
+      return sendError(res, 409, "An active support chat already exists.");
     }
 
-    return next(error);
+    next(error);
 
   } finally {
     client.release();
   }
 });
 
-
 // =====================================================
-// MEMBER: VIEW OWN CHAT MESSAGES
-//
+// MEMBER: GET OWN CHAT MESSAGES
 // GET /api/support/chat/:id/messages
 // =====================================================
 
@@ -518,57 +408,30 @@ router.get("/chat/:id/messages", async (req, res, next) => {
          updated_at,
          closed_at
        FROM live_support_chats
-       WHERE id = $1
-         AND user_id = $2`,
-      [
-        req.params.id,
-        req.auth.id
-      ]
+       WHERE id = $1 AND user_id = $2`,
+      [req.params.id, req.auth.id]
     );
 
     if (!chatResult.rowCount) {
-      return sendError(
-        res,
-        404,
-        "Support chat not found."
-      );
+      return sendError(res, 404, "Support chat not found.");
     }
 
-    const messagesResult = await pool.query(
-      `SELECT
-         m.id,
-         m.sender_id,
-         m.sender_role,
-         m.message,
-         m.created_at,
-         u.full_name AS sender_name
-       FROM live_support_messages m
-       LEFT JOIN users u
-         ON u.id = m.sender_id
-       WHERE m.chat_id = $1
-       ORDER BY m.created_at ASC, m.id ASC`,
-      [req.params.id]
-    );
+    const messages = await getChatMessages(req.params.id);
 
     return res.json({
       success: true,
       chat: chatResult.rows[0],
-      messages: messagesResult.rows
+      messages
     });
 
   } catch (error) {
-    return next(error);
+    next(error);
   }
 });
 
-
 // =====================================================
 // MEMBER: SEND MESSAGE
-//
 // POST /api/support/chat/:id/messages
-//
-// Member can send messages only while the chat
-// is waiting or active.
 // =====================================================
 
 router.post("/chat/:id/messages", async (req, res, next) => {
@@ -592,29 +455,16 @@ router.post("/chat/:id/messages", async (req, res, next) => {
     await client.query("BEGIN");
 
     const chatResult = await client.query(
-      `SELECT
-         id,
-         chat_reference,
-         status,
-         assigned_staff_id
+      `SELECT id, status
        FROM live_support_chats
-       WHERE id = $1
-         AND user_id = $2
+       WHERE id = $1 AND user_id = $2
        FOR UPDATE`,
-      [
-        req.params.id,
-        req.auth.id
-      ]
+      [req.params.id, req.auth.id]
     );
 
     if (!chatResult.rowCount) {
       await client.query("ROLLBACK");
-
-      return sendError(
-        res,
-        404,
-        "Support chat not found."
-      );
+      return sendError(res, 404, "Support chat not found.");
     }
 
     const chat = chatResult.rows[0];
@@ -638,11 +488,7 @@ router.post("/chat/:id/messages", async (req, res, next) => {
        )
        VALUES ($1, $2, 'member', $3)
        RETURNING id, sender_role, message, created_at`,
-      [
-        chat.id,
-        req.auth.id,
-        message
-      ]
+      [chat.id, req.auth.id, message]
     );
 
     await client.query(
@@ -664,32 +510,18 @@ router.post("/chat/:id/messages", async (req, res, next) => {
   } catch (error) {
     try {
       await client.query("ROLLBACK");
-    } catch (rollbackError) {
-      console.error(
-        "Member message rollback failed:",
-        rollbackError.message
-      );
-    }
+    } catch (_) {}
 
-    return next(error);
+    next(error);
 
   } finally {
     client.release();
   }
 });
 
-
 // =====================================================
-// STAFF ROUTES
-// =====================================================
-
-
-// =====================================================
-// STAFF: VIEW WAITING QUEUE
-//
+// STAFF: GET WAITING QUEUE
 // GET /api/support/staff/queue
-//
-// Admin and permitted Moderator can view queue.
 // =====================================================
 
 router.get(
@@ -721,10 +553,8 @@ router.get(
              WHERE q2.queue_number <= c.queue_number
            ) AS queue_position
          FROM live_support_queue q
-         INNER JOIN live_support_chats c
-           ON c.id = q.chat_id
-         INNER JOIN users u
-           ON u.id = c.user_id
+         INNER JOIN live_support_chats c ON c.id = q.chat_id
+         INNER JOIN users u ON u.id = c.user_id
          WHERE c.status = 'waiting'
          ORDER BY q.queue_number ASC
          LIMIT 200`
@@ -737,19 +567,16 @@ router.get(
       });
 
     } catch (error) {
-      return next(error);
+      next(error);
     }
   }
 );
 
-
 // =====================================================
-// STAFF: VIEW ASSIGNED CHATS
-//
+// STAFF: GET ACTIVE CHATS
 // GET /api/support/staff/chats
-//
 // Admin sees all active chats.
-// Moderator sees only their own assigned chats.
+// Moderator sees assigned chats only.
 // =====================================================
 
 router.get(
@@ -757,55 +584,43 @@ router.get(
   requireSupportPermission("view"),
   async (req, res, next) => {
     try {
-      let result;
+      const values = [];
+      let condition = "c.status = 'active'";
 
-      if (isMainAdmin(req)) {
-        result = await pool.query(
-          `SELECT
-             c.id,
-             c.chat_reference,
-             c.user_id,
-             c.status,
-             c.assigned_staff_id,
-             c.assigned_at,
-             c.started_at,
-             c.last_message_at,
-             u.full_name AS member_name,
-             u.email AS member_email,
-             s.full_name AS staff_name
-           FROM live_support_chats c
-           INNER JOIN users u
-             ON u.id = c.user_id
-           LEFT JOIN users s
-             ON s.id = c.assigned_staff_id
-           WHERE c.status = 'active'
-           ORDER BY c.last_message_at DESC
-           LIMIT 200`
-        );
-
-      } else {
-        result = await pool.query(
-          `SELECT
-             c.id,
-             c.chat_reference,
-             c.user_id,
-             c.status,
-             c.assigned_staff_id,
-             c.assigned_at,
-             c.started_at,
-             c.last_message_at,
-             u.full_name AS member_name,
-             u.email AS member_email
-           FROM live_support_chats c
-           INNER JOIN users u
-             ON u.id = c.user_id
-           WHERE c.status = 'active'
-             AND c.assigned_staff_id = $1
-           ORDER BY c.last_message_at DESC
-           LIMIT 200`,
-          [req.auth.id]
-        );
+      if (!isMainAdmin(req)) {
+        values.push(req.auth.id);
+        condition += " AND c.assigned_staff_id = $1";
       }
+
+      const result = await pool.query(
+        `SELECT
+           c.id,
+           c.chat_reference,
+           c.user_id,
+           c.status,
+           c.assigned_staff_id,
+           c.assigned_at,
+           c.started_at,
+           c.last_message_at,
+           c.created_at,
+           u.full_name AS member_name,
+           u.email AS member_email,
+           s.full_name AS staff_name,
+           (
+             SELECT m.message
+             FROM live_support_messages m
+             WHERE m.chat_id = c.id
+             ORDER BY m.created_at DESC, m.id DESC
+             LIMIT 1
+           ) AS last_message
+         FROM live_support_chats c
+         INNER JOIN users u ON u.id = c.user_id
+         LEFT JOIN users s ON s.id = c.assigned_staff_id
+         WHERE ${condition}
+         ORDER BY c.last_message_at DESC
+         LIMIT 200`,
+        values
+      );
 
       return res.json({
         success: true,
@@ -814,21 +629,56 @@ router.get(
       });
 
     } catch (error) {
-      return next(error);
+      next(error);
     }
   }
 );
 
+// =====================================================
+// STAFF: GET A SPECIFIC ASSIGNED CHAT AND MESSAGES
+// GET /api/support/staff/chats/:id
+// =====================================================
+
+router.get(
+  "/staff/chats/:id",
+  requireSupportPermission("view"),
+  async (req, res, next) => {
+    if (!validId(req.params.id)) {
+      return sendError(res, 400, "Invalid chat ID.");
+    }
+
+    try {
+      const chat = await getStaffChat(
+        req.params.id,
+        req.auth.id,
+        isMainAdmin(req)
+      );
+
+      if (!chat) {
+        return sendError(
+          res,
+          404,
+          "Chat not found or not assigned to you."
+        );
+      }
+
+      const messages = await getChatMessages(req.params.id);
+
+      return res.json({
+        success: true,
+        chat,
+        messages
+      });
+
+    } catch (error) {
+      next(error);
+    }
+  }
+);
 
 // =====================================================
-// STAFF: CLAIM NEXT QUEUE CHAT
-//
+// STAFF: CLAIM NEXT WAITING CHAT
 // POST /api/support/staff/claim-next
-//
-// The next available waiting chat is assigned
-// atomically using FOR UPDATE SKIP LOCKED.
-//
-// One staff member can handle one active chat.
 // =====================================================
 
 router.post(
@@ -840,7 +690,6 @@ router.post(
     try {
       await client.query("BEGIN");
 
-      // Lock the staff account.
       const staffResult = await client.query(
         `SELECT id, role, status
          FROM users
@@ -849,28 +698,12 @@ router.post(
         [req.auth.id]
       );
 
-      if (!staffResult.rowCount) {
+      if (!staffResult.rowCount || staffResult.rows[0].status !== "active") {
         await client.query("ROLLBACK");
-
-        return sendError(
-          res,
-          404,
-          "Staff account not found."
-        );
+        return sendError(res, 403, "Staff account is inactive.");
       }
 
-      if (staffResult.rows[0].status !== "active") {
-        await client.query("ROLLBACK");
-
-        return sendError(
-          res,
-          403,
-          "Staff account is inactive."
-        );
-      }
-
-      // Check if staff already has an active chat.
-      const busyResult = await client.query(
+      const busy = await client.query(
         `SELECT id, chat_reference
          FROM live_support_chats
          WHERE assigned_staff_id = $1
@@ -879,45 +712,33 @@ router.post(
         [req.auth.id]
       );
 
-      if (busyResult.rowCount) {
+      if (busy.rowCount) {
         await client.query("ROLLBACK");
 
         return res.status(409).json({
           success: false,
-          message: "You already have an active chat. Finish it before claiming another.",
-          active_chat: busyResult.rows[0]
+          message: "You already have an active chat.",
+          active_chat: busy.rows[0]
         });
       }
 
-      // Get and lock the oldest queue item.
-      const queueResult = await client.query(
-        `SELECT
-           c.id,
-           c.chat_reference,
-           c.user_id,
-           c.queue_number
+      const nextChat = await client.query(
+        `SELECT c.id
          FROM live_support_queue q
-         INNER JOIN live_support_chats c
-           ON c.id = q.chat_id
+         INNER JOIN live_support_chats c ON c.id = q.chat_id
          WHERE c.status = 'waiting'
          ORDER BY q.queue_number ASC
          LIMIT 1
-         FOR UPDATE OF q, c SKIP LOCKED`
+         FOR UPDATE OF c SKIP LOCKED`
       );
 
-      if (!queueResult.rowCount) {
-        await client.query("COMMIT");
-
-        return res.json({
-          success: true,
-          message: "No waiting support chats are available.",
-          chat: null
-        });
+      if (!nextChat.rowCount) {
+        await client.query("ROLLBACK");
+        return sendError(res, 404, "No waiting conversation is available.");
       }
 
-      const chat = queueResult.rows[0];
+      const chatId = nextChat.rows[0].id;
 
-      // Assign the chat.
       const updated = await client.query(
         `UPDATE live_support_chats
          SET status = 'active',
@@ -925,37 +746,19 @@ router.post(
              assigned_at = NOW(),
              started_at = NOW(),
              updated_at = NOW()
-         WHERE id = $2
-           AND status = 'waiting'
-         RETURNING
-           id,
-           chat_reference,
-           user_id,
-           status,
-           assigned_staff_id,
-           assigned_at,
-           started_at,
-           queue_number`,
-        [
-          req.auth.id,
-          chat.id
-        ]
+         WHERE id = $2 AND status = 'waiting'
+         RETURNING *`,
+        [req.auth.id, chatId]
       );
 
       if (!updated.rowCount) {
         await client.query("ROLLBACK");
-
-        return sendError(
-          res,
-          409,
-          "This chat has already been assigned."
-        );
+        return sendError(res, 409, "This chat has already been claimed.");
       }
 
       await client.query(
-        `DELETE FROM live_support_queue
-         WHERE chat_id = $1`,
-        [chat.id]
+        `DELETE FROM live_support_queue WHERE chat_id = $1`,
+        [chatId]
       );
 
       await client.query("COMMIT");
@@ -969,22 +772,13 @@ router.post(
     } catch (error) {
       try {
         await client.query("ROLLBACK");
-      } catch (rollbackError) {
-        console.error(
-          "Claim chat rollback failed:",
-          rollbackError.message
-        );
-      }
+      } catch (_) {}
 
       if (error.code === "23505") {
-        return sendError(
-          res,
-          409,
-          "You already have an active chat."
-        );
+        return sendError(res, 409, "You already have an active chat.");
       }
 
-      return next(error);
+      next(error);
 
     } finally {
       client.release();
@@ -992,10 +786,8 @@ router.post(
   }
 );
 
-
 // =====================================================
 // STAFF: CLAIM A SPECIFIC WAITING CHAT
-//
 // POST /api/support/staff/chats/:id/claim
 // =====================================================
 
@@ -1013,30 +805,21 @@ router.post(
       await client.query("BEGIN");
 
       await client.query(
-        `SELECT id
-         FROM users
-         WHERE id = $1
-         FOR UPDATE`,
+        `SELECT id FROM users WHERE id = $1 FOR UPDATE`,
         [req.auth.id]
       );
 
       const busy = await client.query(
         `SELECT id
          FROM live_support_chats
-         WHERE assigned_staff_id = $1
-           AND status = 'active'
+         WHERE assigned_staff_id = $1 AND status = 'active'
          LIMIT 1`,
         [req.auth.id]
       );
 
       if (busy.rowCount) {
         await client.query("ROLLBACK");
-
-        return sendError(
-          res,
-          409,
-          "You already have an active chat."
-        );
+        return sendError(res, 409, "You already have an active chat.");
       }
 
       const chatResult = await client.query(
@@ -1049,22 +832,12 @@ router.post(
 
       if (!chatResult.rowCount) {
         await client.query("ROLLBACK");
-
-        return sendError(
-          res,
-          404,
-          "Support chat not found."
-        );
+        return sendError(res, 404, "Support chat not found.");
       }
 
       if (chatResult.rows[0].status !== "waiting") {
         await client.query("ROLLBACK");
-
-        return sendError(
-          res,
-          409,
-          "This chat is no longer waiting."
-        );
+        return sendError(res, 409, "This chat is no longer waiting.");
       }
 
       const updated = await client.query(
@@ -1074,35 +847,13 @@ router.post(
              assigned_at = NOW(),
              started_at = NOW(),
              updated_at = NOW()
-         WHERE id = $2
-           AND status = 'waiting'
-         RETURNING
-           id,
-           chat_reference,
-           user_id,
-           status,
-           assigned_staff_id,
-           assigned_at,
-           started_at`,
-        [
-          req.auth.id,
-          req.params.id
-        ]
+         WHERE id = $2 AND status = 'waiting'
+         RETURNING *`,
+        [req.auth.id, req.params.id]
       );
 
-      if (!updated.rowCount) {
-        await client.query("ROLLBACK");
-
-        return sendError(
-          res,
-          409,
-          "This chat has already been claimed."
-        );
-      }
-
       await client.query(
-        `DELETE FROM live_support_queue
-         WHERE chat_id = $1`,
+        `DELETE FROM live_support_queue WHERE chat_id = $1`,
         [req.params.id]
       );
 
@@ -1117,22 +868,13 @@ router.post(
     } catch (error) {
       try {
         await client.query("ROLLBACK");
-      } catch (rollbackError) {
-        console.error(
-          "Specific claim rollback failed:",
-          rollbackError.message
-        );
-      }
+      } catch (_) {}
 
       if (error.code === "23505") {
-        return sendError(
-          res,
-          409,
-          "You already have an active chat."
-        );
+        return sendError(res, 409, "You already have an active chat.");
       }
 
-      return next(error);
+      next(error);
 
     } finally {
       client.release();
@@ -1140,14 +882,9 @@ router.post(
   }
 );
 
-
 // =====================================================
-// STAFF: SEND MESSAGE
-//
+// STAFF: SEND REPLY
 // POST /api/support/staff/chats/:id/messages
-//
-// Staff can reply only to their own assigned chat.
-// Main Admin can reply to any active chat.
 // =====================================================
 
 router.post(
@@ -1174,10 +911,7 @@ router.post(
       await client.query("BEGIN");
 
       const chatResult = await client.query(
-        `SELECT
-           id,
-           status,
-           assigned_staff_id
+        `SELECT id, status, assigned_staff_id
          FROM live_support_chats
          WHERE id = $1
          FOR UPDATE`,
@@ -1186,24 +920,14 @@ router.post(
 
       if (!chatResult.rowCount) {
         await client.query("ROLLBACK");
-
-        return sendError(
-          res,
-          404,
-          "Support chat not found."
-        );
+        return sendError(res, 404, "Support chat not found.");
       }
 
       const chat = chatResult.rows[0];
 
       if (chat.status !== "active") {
         await client.query("ROLLBACK");
-
-        return sendError(
-          res,
-          409,
-          "This chat is not active."
-        );
+        return sendError(res, 409, "This chat is not active.");
       }
 
       if (
@@ -1211,39 +935,23 @@ router.post(
         String(chat.assigned_staff_id) !== String(req.auth.id)
       ) {
         await client.query("ROLLBACK");
-
-        return sendError(
-          res,
-          403,
-          "You are not assigned to this chat."
-        );
+        return sendError(res, 403, "You are not assigned to this chat.");
       }
 
-      const senderRole = isMainAdmin(req)
-        ? "admin"
-        : "moderator";
+      const senderRole = isMainAdmin(req) ? "admin" : "moderator";
 
       const inserted = await client.query(
         `INSERT INTO live_support_messages (
-           chat_id,
-           sender_id,
-           sender_role,
-           message
+           chat_id, sender_id, sender_role, message
          )
          VALUES ($1, $2, $3, $4)
          RETURNING id, sender_role, message, created_at`,
-        [
-          chat.id,
-          req.auth.id,
-          senderRole,
-          message
-        ]
+        [chat.id, req.auth.id, senderRole, message]
       );
 
       await client.query(
         `UPDATE live_support_chats
-         SET last_message_at = NOW(),
-             updated_at = NOW()
+         SET last_message_at = NOW(), updated_at = NOW()
          WHERE id = $1`,
         [chat.id]
       );
@@ -1259,14 +967,9 @@ router.post(
     } catch (error) {
       try {
         await client.query("ROLLBACK");
-      } catch (rollbackError) {
-        console.error(
-          "Staff message rollback failed:",
-          rollbackError.message
-        );
-      }
+      } catch (_) {}
 
-      return next(error);
+      next(error);
 
     } finally {
       client.release();
@@ -1274,14 +977,9 @@ router.post(
   }
 );
 
-
 // =====================================================
 // STAFF: CLOSE ASSIGNED CHAT
-//
 // PATCH /api/support/staff/chats/:id/close
-//
-// Messages are preserved.
-// Chat is not permanently deleted.
 // =====================================================
 
 router.patch(
@@ -1298,10 +996,7 @@ router.patch(
       await client.query("BEGIN");
 
       const chatResult = await client.query(
-        `SELECT
-           id,
-           status,
-           assigned_staff_id
+        `SELECT id, status, assigned_staff_id
          FROM live_support_chats
          WHERE id = $1
          FOR UPDATE`,
@@ -1310,24 +1005,14 @@ router.patch(
 
       if (!chatResult.rowCount) {
         await client.query("ROLLBACK");
-
-        return sendError(
-          res,
-          404,
-          "Support chat not found."
-        );
+        return sendError(res, 404, "Support chat not found.");
       }
 
       const chat = chatResult.rows[0];
 
       if (chat.status === "closed") {
         await client.query("ROLLBACK");
-
-        return sendError(
-          res,
-          409,
-          "This chat is already closed."
-        );
+        return sendError(res, 409, "This chat is already closed.");
       }
 
       if (
@@ -1335,12 +1020,7 @@ router.patch(
         String(chat.assigned_staff_id) !== String(req.auth.id)
       ) {
         await client.query("ROLLBACK");
-
-        return sendError(
-          res,
-          403,
-          "You are not assigned to this chat."
-        );
+        return sendError(res, 403, "You are not assigned to this chat.");
       }
 
       await client.query(
@@ -1350,15 +1030,11 @@ router.patch(
              closed_by = $1,
              updated_at = NOW()
          WHERE id = $2`,
-        [
-          req.auth.id,
-          chat.id
-        ]
+        [req.auth.id, chat.id]
       );
 
       await client.query(
-        `DELETE FROM live_support_queue
-         WHERE chat_id = $1`,
+        `DELETE FROM live_support_queue WHERE chat_id = $1`,
         [chat.id]
       );
 
@@ -1372,14 +1048,9 @@ router.patch(
     } catch (error) {
       try {
         await client.query("ROLLBACK");
-      } catch (rollbackError) {
-        console.error(
-          "Close chat rollback failed:",
-          rollbackError.message
-        );
-      }
+      } catch (_) {}
 
-      return next(error);
+      next(error);
 
     } finally {
       client.release();
@@ -1387,22 +1058,9 @@ router.patch(
   }
 );
 
-
 // =====================================================
-// MAIN ADMIN ROUTES
-// =====================================================
-
-
-// =====================================================
-// ADMIN: LIST ALL CHATS
-//
+// ADMIN: GET ALL CHATS
 // GET /api/support/admin/chats
-//
-// Optional:
-// ?status=waiting
-// ?status=active
-// ?status=closed
-// ?search=name/email/reference
 // =====================================================
 
 router.get(
@@ -1413,21 +1071,10 @@ router.get(
       const status = cleanText(req.query.status).toLowerCase();
       const search = cleanText(req.query.search).slice(0, 100);
 
-      const allowedStatuses = [
-        "waiting",
-        "active",
-        "closed"
-      ];
+      const allowed = ["waiting", "active", "closed"];
 
-      if (
-        status &&
-        !allowedStatuses.includes(status)
-      ) {
-        return sendError(
-          res,
-          400,
-          "Invalid chat status filter."
-        );
+      if (status && !allowed.includes(status)) {
+        return sendError(res, 400, "Invalid chat status filter.");
       }
 
       const values = [];
@@ -1435,14 +1082,11 @@ router.get(
 
       if (status) {
         values.push(status);
-        conditions.push(
-          `c.status = $${values.length}`
-        );
+        conditions.push(`c.status = $${values.length}`);
       }
 
       if (search) {
         values.push(`%${search}%`);
-
         const p = values.length;
 
         conditions.push(`(
@@ -1453,7 +1097,7 @@ router.get(
       }
 
       const where = conditions.length
-        ? `WHERE ${conditions.join(" AND ")}`
+        ? "WHERE " + conditions.join(" AND ")
         : "";
 
       const result = await pool.query(
@@ -1485,10 +1129,8 @@ router.get(
              LIMIT 1
            ) AS last_message
          FROM live_support_chats c
-         INNER JOIN users u
-           ON u.id = c.user_id
-         LEFT JOIN users s
-           ON s.id = c.assigned_staff_id
+         INNER JOIN users u ON u.id = c.user_id
+         LEFT JOIN users s ON s.id = c.assigned_staff_id
          ${where}
          ORDER BY
            CASE c.status
@@ -1508,15 +1150,13 @@ router.get(
       });
 
     } catch (error) {
-      return next(error);
+      next(error);
     }
   }
 );
 
-
 // =====================================================
-// ADMIN: VIEW ANY CHAT
-//
+// ADMIN: GET CHAT DETAILS AND MESSAGES
 // GET /api/support/admin/chats/:id
 // =====================================================
 
@@ -1529,176 +1169,133 @@ router.get(
     }
 
     try {
-      const chatResult = await pool.query(
-        `SELECT
-           c.*,
-           u.full_name AS member_name,
-           u.email AS member_email,
-           s.full_name AS staff_name
-         FROM live_support_chats c
-         INNER JOIN users u
-           ON u.id = c.user_id
-         LEFT JOIN users s
-           ON s.id = c.assigned_staff_id
-         WHERE c.id = $1`,
-        [req.params.id]
+      const chat = await getStaffChat(
+        req.params.id,
+        req.auth.id,
+        true
       );
 
-      if (!chatResult.rowCount) {
-        return sendError(
-          res,
-          404,
-          "Support chat not found."
-        );
+      if (!chat) {
+        return sendError(res, 404, "Support chat not found.");
       }
 
-      const messagesResult = await pool.query(
-        `SELECT
-           m.id,
-           m.sender_id,
-           m.sender_role,
-           m.message,
-           m.created_at,
-           u.full_name AS sender_name
-         FROM live_support_messages m
-         LEFT JOIN users u
-           ON u.id = m.sender_id
-         WHERE m.chat_id = $1
-         ORDER BY m.created_at ASC, m.id ASC`,
-        [req.params.id]
-      );
+      const messages = await getChatMessages(req.params.id);
 
       return res.json({
         success: true,
-        chat: chatResult.rows[0],
-        messages: messagesResult.rows
+        chat,
+        messages
       });
 
     } catch (error) {
-      return next(error);
+      next(error);
     }
   }
 );
 
+// =====================================================
+// ADMIN: GET SUPPORT STAFF LIST
+// GET /api/support/admin/staff
+// =====================================================
+
+router.get(
+  "/admin/staff",
+  requireMainAdmin,
+  async (req, res, next) => {
+    try {
+      const result = await pool.query(
+        `SELECT
+           u.id AS user_id,
+           u.full_name AS name,
+           u.email,
+           u.role,
+           u.status,
+           m.status AS moderator_status,
+           m.permissions
+         FROM moderators m
+         INNER JOIN users u ON u.id = m.user_id
+         WHERE u.role = 'moderator'
+           AND u.status = 'active'
+           AND m.status = 'active'
+           AND COALESCE((m.permissions->'Support'->>'view')::boolean, false) = true
+         ORDER BY u.full_name ASC`
+      );
+
+      return res.json({
+        success: true,
+        staff: result.rows
+      });
+
+    } catch (error) {
+      next(error);
+    }
+  }
+);
 
 // =====================================================
-// ADMIN: ASSIGN CHAT TO STAFF
-//
+// ADMIN: ASSIGN CHAT TO MODERATOR
 // POST /api/support/admin/chats/:id/assign
-//
-// Body:
-// {
-//   "staff_id": 123
-// }
-//
-// Staff must be an active Admin or an active
-// Moderator with Support.view permission.
-//
-// One active chat per staff member.
+// Body: { "staff_id": 123 }
 // =====================================================
 
 router.post(
   "/admin/chats/:id/assign",
   requireMainAdmin,
   async (req, res, next) => {
-    if (!validId(req.params.id)) {
-      return sendError(res, 400, "Invalid chat ID.");
+    if (!validId(req.params.id) || !validId(req.body?.staff_id)) {
+      return sendError(res, 400, "Invalid chat ID or staff ID.");
     }
-
-    if (!validId(req.body?.staff_id)) {
-      return sendError(res, 400, "Invalid staff ID.");
-    }
-
-    const staffId = String(req.body.staff_id);
 
     const client = await pool.connect();
 
     try {
       await client.query("BEGIN");
 
-      // Lock staff row.
       const staffResult = await client.query(
-        `SELECT id, role, status
-         FROM users
-         WHERE id = $1
-         FOR UPDATE`,
-        [staffId]
+        `SELECT
+           u.id,
+           u.role,
+           u.status,
+           m.status AS moderator_status,
+           m.permissions
+         FROM users u
+         LEFT JOIN moderators m ON m.user_id = u.id
+         WHERE u.id = $1
+         FOR UPDATE OF u`,
+        [req.body.staff_id]
       );
 
       if (!staffResult.rowCount) {
         await client.query("ROLLBACK");
-
-        return sendError(
-          res,
-          404,
-          "Staff account not found."
-        );
+        return sendError(res, 404, "Staff account not found.");
       }
 
       const staff = staffResult.rows[0];
 
       if (staff.status !== "active") {
         await client.query("ROLLBACK");
-
-        return sendError(
-          res,
-          400,
-          "Inactive users cannot receive support chats."
-        );
+        return sendError(res, 400, "Inactive users cannot receive support chats.");
       }
 
-      if (staff.role === "moderator") {
-        const permissionResult = await client.query(
-          `SELECT permissions, status
-           FROM moderators
-           WHERE user_id = $1
-           LIMIT 1`,
-          [staffId]
-        );
-
-        if (!permissionResult.rowCount) {
-          await client.query("ROLLBACK");
-
-          return sendError(
-            res,
-            403,
-            "Moderator record not found."
-          );
-        }
-
-        const moderator = permissionResult.rows[0];
-
-        if (
-          moderator.status !== "active" ||
-          moderator.permissions?.Support?.view !== true
-        ) {
-          await client.query("ROLLBACK");
-
-          return sendError(
-            res,
-            403,
-            "This moderator does not have Support access."
-          );
-        }
-
-      } else if (staff.role !== "admin") {
+      if (staff.role !== "moderator") {
         await client.query("ROLLBACK");
-
-        return sendError(
-          res,
-          400,
-          "Selected user is not an authorized support staff member."
-        );
+        return sendError(res, 400, "Selected user is not a moderator.");
       }
 
-      // Check if selected staff is already busy.
+      if (
+        staff.moderator_status !== "active" ||
+        staff.permissions?.Support?.view !== true
+      ) {
+        await client.query("ROLLBACK");
+        return sendError(res, 403, "Moderator does not have Support access.");
+      }
+
       const busy = await client.query(
         `SELECT id, chat_reference
          FROM live_support_chats
-         WHERE assigned_staff_id = $1
-           AND status = 'active'
+         WHERE assigned_staff_id = $1 AND status = 'active'
          LIMIT 1`,
-        [staffId]
+        [req.body.staff_id]
       );
 
       if (busy.rowCount) {
@@ -1706,12 +1303,11 @@ router.post(
 
         return res.status(409).json({
           success: false,
-          message: "This staff member is already handling another chat.",
+          message: "This moderator is already handling another chat.",
           active_chat: busy.rows[0]
         });
       }
 
-      // Lock target chat.
       const chatResult = await client.query(
         `SELECT id, status
          FROM live_support_chats
@@ -1722,27 +1318,14 @@ router.post(
 
       if (!chatResult.rowCount) {
         await client.query("ROLLBACK");
-
-        return sendError(
-          res,
-          404,
-          "Support chat not found."
-        );
+        return sendError(res, 404, "Support chat not found.");
       }
 
-      const chat = chatResult.rows[0];
-
-      if (chat.status === "closed") {
+      if (chatResult.rows[0].status === "closed") {
         await client.query("ROLLBACK");
-
-        return sendError(
-          res,
-          409,
-          "Closed chats cannot be assigned."
-        );
+        return sendError(res, 409, "Closed chats cannot be assigned.");
       }
 
-      // Waiting or already active chats can be assigned.
       const updated = await client.query(
         `UPDATE live_support_chats
          SET status = 'active',
@@ -1751,24 +1334,12 @@ router.post(
              started_at = COALESCE(started_at, NOW()),
              updated_at = NOW()
          WHERE id = $2
-         RETURNING
-           id,
-           chat_reference,
-           user_id,
-           status,
-           assigned_staff_id,
-           assigned_at,
-           started_at`,
-        [
-          staffId,
-          req.params.id
-        ]
+         RETURNING *`,
+        [req.body.staff_id, req.params.id]
       );
 
-      // Remove from waiting queue.
       await client.query(
-        `DELETE FROM live_support_queue
-         WHERE chat_id = $1`,
+        `DELETE FROM live_support_queue WHERE chat_id = $1`,
         [req.params.id]
       );
 
@@ -1783,22 +1354,17 @@ router.post(
     } catch (error) {
       try {
         await client.query("ROLLBACK");
-      } catch (rollbackError) {
-        console.error(
-          "Admin assignment rollback failed:",
-          rollbackError.message
-        );
-      }
+      } catch (_) {}
 
       if (error.code === "23505") {
         return sendError(
           res,
           409,
-          "This staff member or member already has an active chat."
+          "This moderator or member already has an active chat."
         );
       }
 
-      return next(error);
+      next(error);
 
     } finally {
       client.release();
@@ -1806,13 +1372,92 @@ router.post(
   }
 );
 
+// =====================================================
+// ADMIN: SEND REPLY TO ANY ACTIVE CHAT
+// POST /api/support/admin/chats/:id/messages
+// =====================================================
+
+router.post(
+  "/admin/chats/:id/messages",
+  requireMainAdmin,
+  async (req, res, next) => {
+    if (!validId(req.params.id)) {
+      return sendError(res, 400, "Invalid chat ID.");
+    }
+
+    const message = validateMessage(req.body?.message);
+
+    if (!message) {
+      return sendError(
+        res,
+        400,
+        "Message must be between 1 and 5000 characters."
+      );
+    }
+
+    const client = await pool.connect();
+
+    try {
+      await client.query("BEGIN");
+
+      const chatResult = await client.query(
+        `SELECT id, status
+         FROM live_support_chats
+         WHERE id = $1
+         FOR UPDATE`,
+        [req.params.id]
+      );
+
+      if (!chatResult.rowCount) {
+        await client.query("ROLLBACK");
+        return sendError(res, 404, "Support chat not found.");
+      }
+
+      if (chatResult.rows[0].status !== "active") {
+        await client.query("ROLLBACK");
+        return sendError(res, 409, "This chat is not active.");
+      }
+
+      const inserted = await client.query(
+        `INSERT INTO live_support_messages (
+           chat_id, sender_id, sender_role, message
+         )
+         VALUES ($1, $2, 'admin', $3)
+         RETURNING id, sender_role, message, created_at`,
+        [req.params.id, req.auth.id, message]
+      );
+
+      await client.query(
+        `UPDATE live_support_chats
+         SET last_message_at = NOW(), updated_at = NOW()
+         WHERE id = $1`,
+        [req.params.id]
+      );
+
+      await client.query("COMMIT");
+
+      return res.status(201).json({
+        success: true,
+        message: "Admin reply sent.",
+        reply: inserted.rows[0]
+      });
+
+    } catch (error) {
+      try {
+        await client.query("ROLLBACK");
+      } catch (_) {}
+
+      next(error);
+
+    } finally {
+      client.release();
+    }
+  }
+);
 
 // =====================================================
 // ADMIN: CLOSE ANY CHAT
-//
 // PATCH /api/support/admin/chats/:id/close
-//
-// Chat and messages are preserved.
 // =====================================================
 
 router.patch(
@@ -1823,8 +1468,12 @@ router.patch(
       return sendError(res, 400, "Invalid chat ID.");
     }
 
+    const client = await pool.connect();
+
     try {
-      const result = await pool.query(
+      await client.query("BEGIN");
+
+      const result = await client.query(
         `UPDATE live_support_chats
          SET status = 'closed',
              closed_at = NOW(),
@@ -1832,18 +1481,13 @@ router.patch(
              updated_at = NOW()
          WHERE id = $2
            AND status <> 'closed'
-         RETURNING
-           id,
-           chat_reference,
-           status,
-           closed_at`,
-        [
-          req.auth.id,
-          req.params.id
-        ]
+         RETURNING id, chat_reference, status, closed_at`,
+        [req.auth.id, req.params.id]
       );
 
       if (!result.rowCount) {
+        await client.query("ROLLBACK");
+
         return sendError(
           res,
           404,
@@ -1851,11 +1495,12 @@ router.patch(
         );
       }
 
-      await pool.query(
-        `DELETE FROM live_support_queue
-         WHERE chat_id = $1`,
+      await client.query(
+        `DELETE FROM live_support_queue WHERE chat_id = $1`,
         [req.params.id]
       );
+
+      await client.query("COMMIT");
 
       return res.json({
         success: true,
@@ -1864,11 +1509,17 @@ router.patch(
       });
 
     } catch (error) {
-      return next(error);
+      try {
+        await client.query("ROLLBACK");
+      } catch (_) {}
+
+      next(error);
+
+    } finally {
+      client.release();
     }
   }
 );
-
 
 // =====================================================
 // EXPORT
