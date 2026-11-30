@@ -1,3 +1,4 @@
+
 "use strict";
 
 const express = require("express");
@@ -803,6 +804,7 @@ router.get("/me", authenticateToken, async (req, res, next) => {
          status,
          sponsor_id,
          partner_activated_at,
+         avatar_url,
          created_at
        FROM users
        WHERE id = $1`,
