@@ -1,3 +1,4 @@
+
 "use strict";
 
 require("dotenv").config();
@@ -51,6 +52,11 @@ const {
   runApiManagementMigration
 } = require("./database/api-management-migration");
 
+// ADMIN SETTINGS MIGRATION
+const {
+  runAdminSettingsMigration
+} = require("./database/admin-settings-migration");
+
 // =====================================================
 // ROUTES
 // =====================================================
@@ -83,6 +89,10 @@ const recentCommissionRoutes =
 // API Management Route
 const apiManagementRoutes =
   require("./routes/api-management.routes");
+
+// ADMIN SETTINGS ROUTE
+const adminSettingsRoutes =
+  require("./routes/admin-settings.routes");
 
 // API Request Logger
 const apiLogger = require("./middleware/apiLogger");
@@ -124,14 +134,6 @@ app.set("trust proxy", 1);
 // =====================================================
 // CORS CONFIGURATION
 // =====================================================
-
-// FRONTEND_URL may contain a GitHub Pages path, for example:
-// https://rubalia.github.io/Rubalia
-// Browser Origin contains only the origin:
-// https://rubalia.github.io
-//
-// Keep FRONTEND_URL unchanged in the environment because
-// referral links use the full path; normalize only for CORS.
 
 function getAllowedOrigin(value) {
   try {
@@ -197,9 +199,6 @@ app.use(express.json({ limit: "1mb" }));
 // =====================================================
 // API REQUEST LOGGER
 // =====================================================
-
-// Records API request method, endpoint, status and response time.
-// Does not store request bodies or query-string values.
 
 app.use(apiLogger);
 
@@ -348,14 +347,26 @@ app.use("/api/wallet", walletRoutes);
 // API MANAGEMENT ROUTE
 // =====================================================
 
-// Keep this before the general admin router.
-
 app.use(
   "/api/admin/api-management",
   apiManagementRoutes
 );
 
-// Existing Admin API
+// =====================================================
+// LIVE ADMIN SETTINGS API
+// =====================================================
+
+// Must be registered before the general admin router.
+
+app.use(
+  "/api/admin/settings",
+  adminSettingsRoutes
+);
+
+// =====================================================
+// EXISTING ADMIN API
+// =====================================================
+
 app.use("/api/admin", adminRoutes);
 
 app.use("/api/moderators", moderatorRoutes);
@@ -464,6 +475,14 @@ async function startServer() {
 
     console.log("Settings migration completed.");
 
+    // -----------------------------------------------
+    // ADMIN SETTINGS DATABASE MIGRATION
+    // -----------------------------------------------
+
+    await runAdminSettingsMigration();
+
+    console.log("Admin settings migration completed.");
+
     await runPasswordResetMigration();
 
     console.log("Password reset migration completed.");
@@ -535,6 +554,8 @@ async function startServer() {
       console.log("Live Customer Support Chat system enabled.");
 
       console.log("Member settings API enabled.");
+      console.log("Admin settings API enabled.");
+
       console.log("Password reset system enabled.");
       console.log("Public admin announcement API enabled.");
       console.log("Monthly financial reports API enabled.");
