@@ -1,10 +1,12 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#071a35">
-<title>Rubalia Network - System Notifications</title>
+<meta name="description" content="RUBALIA NETWORK Admin System Notifications">
+<title>System Notifications | RUBALIA NETWORK</title>
 
 <style>
 :root{
@@ -31,61 +33,87 @@ body{
 }
 button,input,select,textarea{font:inherit}
 button{cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
 .layout{display:flex;min-height:100vh}
 .sidebar{
-  width:250px;background:var(--navy);color:white;
-  padding:22px 15px;flex-shrink:0;
+  width:250px;
+  background:var(--navy);
+  color:white;
+  padding:22px 15px;
+  flex-shrink:0;
 }
 .brand{
-  font-size:21px;font-weight:800;
+  font-size:21px;
+  font-weight:800;
   padding:8px 12px 24px;
   border-bottom:1px solid rgba(255,255,255,.12);
 }
 .brand span{color:#42b5ff}
 .admin-label{
-  color:#8da9ca;font-size:11px;
-  letter-spacing:1.5px;padding:22px 12px 10px;
+  color:#8da9ca;
+  font-size:11px;
+  letter-spacing:1.5px;
+  padding:22px 12px 10px;
 }
 .nav a{
-  display:flex;gap:11px;align-items:center;
-  color:#c5d4e7;text-decoration:none;
-  padding:12px;border-radius:9px;
-  font-size:13px;margin:3px 0;
+  display:flex;
+  gap:11px;
+  align-items:center;
+  color:#c5d4e7;
+  text-decoration:none;
+  padding:12px;
+  border-radius:9px;
+  font-size:13px;
+  margin:3px 0;
 }
 .nav a:hover,.nav a.active{
-  background:#123b68;color:white;
+  background:#123b68;
+  color:white;
 }
 .nav a.active{border-left:3px solid #36aaff}
 .main{flex:1;min-width:0}
 .topbar{
-  height:68px;background:white;
+  height:68px;
+  background:white;
   border-bottom:1px solid var(--border);
-  display:flex;align-items:center;
-  justify-content:space-between;padding:0 26px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 26px;
 }
 .top-title{font-size:17px;font-weight:700}
 .top-right{display:flex;align-items:center;gap:12px}
 .admin-avatar{
-  width:35px;height:35px;border-radius:50%;
-  background:#dceeff;color:#087acb;
-  display:grid;place-items:center;font-weight:800;
+  width:35px;
+  height:35px;
+  border-radius:50%;
+  background:#dceeff;
+  color:#087acb;
+  display:grid;
+  place-items:center;
+  font-weight:800;
 }
-.content{padding:25px;max-width:1500px;margin:auto}
+.content{
+  padding:25px;
+  max-width:1500px;
+  margin:auto;
+}
 .page-heading{
-  display:flex;justify-content:space-between;
-  align-items:center;gap:12px;flex-wrap:wrap;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
   margin-bottom:20px;
 }
 h1{font-size:23px;margin:0 0 6px}
 .subtitle{font-size:13px;color:var(--muted)}
-.demo-note{
-  background:#fff7e8;border:1px solid #f3dfb8;
-  color:#91631c;padding:11px 14px;
-  border-radius:9px;font-size:12px;margin-bottom:20px;
-}
 .btn{
-  border:0;border-radius:8px;
-  padding:10px 14px;font-size:12px;font-weight:700;
+  border:0;
+  border-radius:8px;
+  padding:10px 14px;
+  font-size:12px;
+  font-weight:700;
 }
 .btn-primary{background:var(--blue);color:white}
 .btn-light{background:#edf4fc;color:#1768a7}
@@ -93,36 +121,62 @@ h1{font-size:23px;margin:0 0 6px}
 .btn-success{background:#e7f8ef;color:#168452}
 .btn:hover{filter:brightness(.96)}
 .stats{
-  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:15px;margin-bottom:20px;
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:15px;
+  margin-bottom:20px;
 }
 .stat-card{
-  background:white;border:1px solid var(--border);
-  border-radius:12px;padding:18px;box-shadow:var(--shadow);
+  background:white;
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:18px;
+  box-shadow:var(--shadow);
 }
-.stat-top{display:flex;justify-content:space-between;align-items:center}
+.stat-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
 .stat-icon{
-  width:38px;height:38px;border-radius:10px;
-  display:grid;place-items:center;font-size:18px;
+  width:38px;
+  height:38px;
+  border-radius:10px;
+  display:grid;
+  place-items:center;
+  font-size:18px;
   background:#eaf4ff;
 }
-.stat-value{font-size:25px;font-weight:800;margin:13px 0 5px}
+.stat-value{
+  font-size:25px;
+  font-weight:800;
+  margin:13px 0 5px;
+}
 .stat-name{font-size:12px;color:var(--muted)}
 .stat-foot{font-size:11px;color:var(--muted);margin-top:10px}
 .panel{
-  background:white;border:1px solid var(--border);
-  border-radius:12px;padding:18px;
-  box-shadow:var(--shadow);margin-bottom:20px;
+  background:white;
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:18px;
+  box-shadow:var(--shadow);
+  margin-bottom:20px;
 }
 .panel-heading{
-  display:flex;justify-content:space-between;
-  align-items:center;gap:10px;flex-wrap:wrap;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
   margin-bottom:16px;
 }
 .panel-heading h2{font-size:16px;margin:0}
 .badge{
-  display:inline-block;padding:5px 8px;
-  border-radius:20px;font-size:10px;font-weight:700;
+  display:inline-block;
+  padding:5px 8px;
+  border-radius:20px;
+  font-size:10px;
+  font-weight:700;
   white-space:nowrap;
 }
 .badge.green{background:#e7f8ef;color:#168452}
@@ -131,138 +185,234 @@ h1{font-size:23px;margin:0 0 6px}
 .badge.red{background:#ffeded;color:#c53c3c}
 .badge.gray{background:#edf0f4;color:#68778a}
 .tabs{
-  display:flex;gap:7px;flex-wrap:wrap;
+  display:flex;
+  gap:7px;
+  flex-wrap:wrap;
   border-bottom:1px solid var(--border);
-  padding-bottom:12px;margin-bottom:16px;
+  padding-bottom:12px;
+  margin-bottom:16px;
 }
 .tab{
-  border:0;background:#f1f5fa;color:#64748b;
-  border-radius:7px;padding:9px 13px;
-  font-size:11px;font-weight:700;
+  border:0;
+  background:#f1f5fa;
+  color:#64748b;
+  border-radius:7px;
+  padding:9px 13px;
+  font-size:11px;
+  font-weight:700;
 }
 .tab.active{background:#087acb;color:white}
 .filters{
   display:grid;
   grid-template-columns:2fr 1fr 1fr auto;
-  gap:10px;margin-bottom:15px;
+  gap:10px;
+  margin-bottom:15px;
 }
 .field{
-  width:100%;padding:10px 11px;
-  border:1px solid var(--border);border-radius:8px;
-  outline:none;background:white;color:var(--text);
-  font-size:12px;min-width:0;
+  width:100%;
+  padding:10px 11px;
+  border:1px solid var(--border);
+  border-radius:8px;
+  outline:none;
+  background:white;
+  color:var(--text);
+  font-size:12px;
+  min-width:0;
 }
 .field:focus{border-color:var(--blue)}
-.notification-list{display:flex;flex-direction:column;gap:10px}
-.notification{
-  display:flex;gap:13px;align-items:flex-start;
-  padding:14px;border:1px solid var(--border);
-  border-radius:10px;background:white;
+.notification-list{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
 }
-.notification.unread{
-  background:#f6faff;border-color:#cce4fa;
+.notification{
+  display:flex;
+  gap:13px;
+  align-items:flex-start;
+  padding:14px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  background:white;
 }
 .notice-icon{
-  width:39px;height:39px;border-radius:10px;
-  display:grid;place-items:center;font-size:18px;
-  background:#eaf4ff;flex-shrink:0;
+  width:39px;
+  height:39px;
+  border-radius:10px;
+  display:grid;
+  place-items:center;
+  font-size:18px;
+  background:#eaf4ff;
+  flex-shrink:0;
 }
 .notice-icon.security{background:#fff0f0}
 .notice-icon.payment{background:#e9f8f0}
 .notice-icon.maintenance{background:#fff5e5}
 .notice-body{flex:1;min-width:0}
 .notice-title{
-  font-size:13px;font-weight:700;
-  margin:0 0 6px;display:flex;gap:8px;
-  align-items:center;flex-wrap:wrap;
+  font-size:13px;
+  font-weight:700;
+  margin:0 0 6px;
+  display:flex;
+  gap:8px;
+  align-items:center;
+  flex-wrap:wrap;
 }
 .notice-message{
-  color:#64748b;font-size:12px;line-height:1.5;
+  color:#64748b;
+  font-size:12px;
+  line-height:1.5;
+  overflow-wrap:anywhere;
 }
 .notice-meta{
-  font-size:10px;color:#8795a8;
-  margin-top:8px;display:flex;gap:12px;flex-wrap:wrap;
+  font-size:10px;
+  color:#8795a8;
+  margin-top:8px;
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
 }
 .notice-actions{
-  display:flex;gap:6px;flex-wrap:wrap;
+  display:flex;
+  gap:6px;
+  flex-wrap:wrap;
   align-items:center;
 }
 .small-btn{
-  border:0;border-radius:6px;padding:7px 9px;
-  font-size:10px;font-weight:700;
-  background:#edf4fc;color:#1768a7;
+  border:0;
+  border-radius:6px;
+  padding:7px 9px;
+  font-size:10px;
+  font-weight:700;
+  background:#edf4fc;
+  color:#1768a7;
 }
 .small-btn.delete{background:#fff0f0;color:#c53c3c}
+.small-btn.send{background:#e7f8ef;color:#168452}
 .empty{
-  text-align:center;padding:35px;color:var(--muted);
+  text-align:center;
+  padding:35px;
+  color:var(--muted);
   font-size:13px;
 }
-.setting-grid{
-  display:grid;grid-template-columns:repeat(2,1fr);
-  gap:12px;
+.notice-link{
+  display:inline-block;
+  margin-top:7px;
+  font-size:11px;
+  color:var(--blue);
+  text-decoration:none;
+  word-break:break-all;
 }
-.setting-item{
-  border:1px solid var(--border);
-  border-radius:9px;padding:14px;
-  display:flex;justify-content:space-between;
-  align-items:center;gap:12px;
+.info-panel{
+  background:#f6faff;
+  border:1px solid #dcecff;
+  border-radius:10px;
+  padding:14px;
+  color:#47627f;
+  font-size:12px;
+  line-height:1.7;
 }
-.setting-title{font-size:12px;font-weight:700}
-.setting-desc{font-size:10px;color:var(--muted);margin-top:5px}
-.toggle{
-  appearance:none;width:40px;height:22px;
-  background:#cbd5e1;border-radius:20px;
-  position:relative;cursor:pointer;flex-shrink:0;
-  transition:.2s;
-}
-.toggle:checked{background:var(--blue)}
-.toggle:before{
-  content:"";position:absolute;width:16px;height:16px;
-  background:white;border-radius:50%;
-  left:3px;top:3px;transition:.2s;
-}
-.toggle:checked:before{left:21px}
 .modal-bg{
-  position:fixed;inset:0;background:rgba(4,18,38,.6);
-  display:none;align-items:center;justify-content:center;
-  padding:15px;z-index:50;
+  position:fixed;
+  inset:0;
+  background:rgba(4,18,38,.6);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:15px;
+  z-index:50;
 }
 .modal-bg.show{display:flex}
 .modal{
-  background:white;border-radius:13px;
-  width:100%;max-width:520px;padding:22px;
-  max-height:90vh;overflow:auto;
+  background:white;
+  border-radius:13px;
+  width:100%;
+  max-width:520px;
+  padding:22px;
+  max-height:90vh;
+  overflow:auto;
 }
 .modal-head{
-  display:flex;justify-content:space-between;
-  align-items:center;margin-bottom:18px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:18px;
 }
 .modal-head h3{margin:0;font-size:17px}
 .close{
-  border:0;background:#edf1f6;border-radius:50%;
-  width:30px;height:30px;font-size:18px;
+  border:0;
+  background:#edf1f6;
+  border-radius:50%;
+  width:30px;
+  height:30px;
+  font-size:18px;
 }
+.form-label{
+  display:block;
+  font-size:11px;
+  font-weight:700;
+  margin-bottom:7px;
+}
+.form-group{margin-bottom:14px}
 .detail-row{
-  display:flex;justify-content:space-between;
-  gap:15px;padding:11px 0;
-  border-bottom:1px solid var(--border);font-size:12px;
+  display:flex;
+  justify-content:space-between;
+  gap:15px;
+  padding:11px 0;
+  border-bottom:1px solid var(--border);
+  font-size:12px;
 }
 .detail-row span:first-child{color:var(--muted)}
-.detail-row span:last-child{text-align:right;font-weight:700}
-.footer{
-  text-align:center;padding:18px;
-  color:var(--muted);font-size:11px;
+.detail-row span:last-child{
+  text-align:right;
+  font-weight:700;
+  overflow-wrap:anywhere;
 }
+.footer{
+  text-align:center;
+  padding:18px;
+  color:var(--muted);
+  font-size:11px;
+}
+.loading{
+  text-align:center;
+  padding:30px;
+  color:var(--muted);
+  font-size:13px;
+}
+.toast{
+  position:fixed;
+  bottom:20px;
+  right:20px;
+  z-index:100;
+  background:#102b50;
+  color:white;
+  padding:13px 17px;
+  border-radius:9px;
+  font-size:12px;
+  box-shadow:0 5px 20px rgba(0,0,0,.2);
+  max-width:calc(100% - 40px);
+  display:none;
+}
+.toast.show{display:block}
+.toast.error{background:#b83232}
 @media(max-width:1050px){
   .sidebar{width:215px}
   .stats{grid-template-columns:repeat(2,1fr)}
 }
 @media(max-width:700px){
   .sidebar{width:62px;padding:15px 7px}
-  .brand{font-size:0;padding:10px 5px 20px;text-align:center}
+  .brand{
+    font-size:0;
+    padding:10px 5px 20px;
+    text-align:center;
+  }
   .brand:first-letter{font-size:22px}
   .admin-label{font-size:0;padding:15px 0}
-  .nav a{font-size:0;justify-content:center;padding:13px 5px}
+  .nav a{
+    font-size:0;
+    justify-content:center;
+    padding:13px 5px;
+  }
   .nav a span{font-size:18px}
   .topbar{padding:0 14px}
   .content{padding:16px 12px}
@@ -274,17 +424,18 @@ h1{font-size:23px;margin:0 0 6px}
   .panel{padding:13px}
   .notification{flex-wrap:wrap}
   .notice-actions{width:100%;padding-left:51px}
-  .setting-grid{grid-template-columns:1fr}
   h1{font-size:20px}
 }
 @media(max-width:390px){
   .filters{grid-template-columns:1fr}
   .filters .search-field{grid-column:auto}
+  .stats{grid-template-columns:1fr 1fr}
 }
 </style>
 </head>
 
 <body>
+
 <div class="layout">
 
 <aside class="sidebar">
@@ -333,56 +484,75 @@ h1{font-size:23px;margin:0 0 6px}
   <div class="page-heading">
     <div>
       <h1>System Notifications</h1>
-      <div class="subtitle">Manage and monitor important platform system alerts.</div>
+      <div class="subtitle">Create, manage and broadcast platform notifications.</div>
     </div>
+
     <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button class="btn btn-light" onclick="markAllRead()">✓ Mark All Read</button>
+      <button class="btn btn-light" onclick="loadNotifications()">↻ Refresh</button>
       <button class="btn btn-primary" onclick="openCreateModal()">＋ Create Notification</button>
     </div>
   </div>
 
-  <div class="demo-note">
-    ⚠ DEMO MODE: All notifications are sample data. Creating, deleting, and marking notifications only changes this page's temporary in-memory state. No real user notifications, emails, SMS, or system alerts are sent.
-  </div>
-
   <section class="stats">
     <div class="stat-card">
-      <div class="stat-top"><span class="stat-name">Total Notifications</span><div class="stat-icon">🔔</div></div>
-      <div class="stat-value" id="totalCount">8</div>
-      <div class="stat-foot">Sample notification records</div>
+      <div class="stat-top">
+        <span class="stat-name">Total Notifications</span>
+        <div class="stat-icon">🔔</div>
+      </div>
+      <div class="stat-value" id="totalCount">0</div>
+      <div class="stat-foot">Saved notification records</div>
     </div>
+
     <div class="stat-card">
-      <div class="stat-top"><span class="stat-name">Unread</span><div class="stat-icon">📩</div></div>
-      <div class="stat-value" id="unreadCount">5</div>
-      <div class="stat-foot">Not yet marked as read</div>
+      <div class="stat-top">
+        <span class="stat-name">Drafts</span>
+        <div class="stat-icon">📝</div>
+      </div>
+      <div class="stat-value" id="draftCount">0</div>
+      <div class="stat-foot">Waiting to be sent</div>
     </div>
+
     <div class="stat-card">
-      <div class="stat-top"><span class="stat-name">Critical Alerts</span><div class="stat-icon">🚨</div></div>
-      <div class="stat-value" id="criticalCount">2</div>
-      <div class="stat-foot">Illustrative critical notices</div>
+      <div class="stat-top">
+        <span class="stat-name">Sent</span>
+        <div class="stat-icon">📨</div>
+      </div>
+      <div class="stat-value" id="sentCount">0</div>
+      <div class="stat-foot">Broadcasts processed</div>
     </div>
+
     <div class="stat-card">
-      <div class="stat-top"><span class="stat-name">System Updates</span><div class="stat-icon">⚙️</div></div>
-      <div class="stat-value" id="systemCount">3</div>
-      <div class="stat-foot">Sample system notices</div>
+      <div class="stat-top">
+        <span class="stat-name">Critical Alerts</span>
+        <div class="stat-icon">🚨</div>
+      </div>
+      <div class="stat-value" id="criticalCount">0</div>
+      <div class="stat-foot">Critical priority records</div>
     </div>
   </section>
 
   <section class="panel">
+
     <div class="panel-heading">
       <h2>Notification Center</h2>
-      <span class="badge blue">Admin Control</span>
+      <span class="badge blue">Live Database</span>
     </div>
 
     <div class="tabs">
-      <button class="tab active" data-tab="All" onclick="setTab('All',this)">All Notifications</button>
-      <button class="tab" data-tab="Unread" onclick="setTab('Unread',this)">Unread</button>
-      <button class="tab" data-tab="Read" onclick="setTab('Read',this)">Read</button>
+      <button class="tab active" data-tab="All" onclick="setTab('All',this)">All</button>
+      <button class="tab" data-tab="Draft" onclick="setTab('Draft',this)">Drafts</button>
+      <button class="tab" data-tab="Sent" onclick="setTab('Sent',this)">Sent</button>
+      <button class="tab" data-tab="Failed" onclick="setTab('Failed',this)">Failed</button>
       <button class="tab" data-tab="Critical" onclick="setTab('Critical',this)">Critical</button>
     </div>
 
     <div class="filters">
-      <input class="field search-field" id="searchInput" placeholder="Search notifications..." oninput="renderNotifications()">
+      <input
+        class="field search-field"
+        id="searchInput"
+        placeholder="Search notifications..."
+        oninput="renderNotifications()"
+      >
 
       <select class="field" id="categoryFilter" onchange="renderNotifications()">
         <option value="">All Categories</option>
@@ -405,80 +575,38 @@ h1{font-size:23px;margin:0 0 6px}
       <button class="btn btn-light" onclick="resetFilters()">Reset</button>
     </div>
 
-    <div class="notification-list" id="notificationList"></div>
+    <div class="notification-list" id="notificationList">
+      <div class="loading">Loading notifications...</div>
+    </div>
 
     <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:16px">
       <button class="btn btn-light" onclick="exportCSV()">⬇ Export CSV</button>
-      <button class="btn btn-danger" onclick="clearRead()">Delete Read Notifications</button>
+      <span style="font-size:11px;color:#718096;align-self:center" id="recordCount">0 records</span>
     </div>
+
   </section>
 
   <section class="panel">
     <div class="panel-heading">
-      <h2>Notification Preferences</h2>
-      <span class="badge orange">Demo Settings</span>
+      <h2>Delivery Information</h2>
+      <span class="badge green">Backend Connected</span>
     </div>
 
-    <div class="setting-grid">
-      <div class="setting-item">
-        <div>
-          <div class="setting-title">System Notifications</div>
-          <div class="setting-desc">Display system updates and service notices</div>
-        </div>
-        <input type="checkbox" class="toggle" checked>
-      </div>
-
-      <div class="setting-item">
-        <div>
-          <div class="setting-title">Security Alerts</div>
-          <div class="setting-desc">Display login and security alerts</div>
-        </div>
-        <input type="checkbox" class="toggle" checked>
-      </div>
-
-      <div class="setting-item">
-        <div>
-          <div class="setting-title">Payment Notifications</div>
-          <div class="setting-desc">Display payment and verification notices</div>
-        </div>
-        <input type="checkbox" class="toggle" checked>
-      </div>
-
-      <div class="setting-item">
-        <div>
-          <div class="setting-title">Order Notifications</div>
-          <div class="setting-desc">Display order and delivery notices</div>
-        </div>
-        <input type="checkbox" class="toggle" checked>
-      </div>
-
-      <div class="setting-item">
-        <div>
-          <div class="setting-title">Maintenance Notices</div>
-          <div class="setting-desc">Display planned maintenance messages</div>
-        </div>
-        <input type="checkbox" class="toggle" checked>
-      </div>
-
-      <div class="setting-item">
-        <div>
-          <div class="setting-title">Email Delivery</div>
-          <div class="setting-desc">Preference preview only; no email is sent</div>
-        </div>
-        <input type="checkbox" class="toggle">
-      </div>
-    </div>
-
-    <div style="margin-top:16px;text-align:right">
-      <button class="btn btn-primary" onclick="alert('Demo only: notification preferences are not saved.')">Save Preferences</button>
+    <div class="info-panel">
+      <b>In-app notification:</b> The system saves a notification in the database for each matching active user.
+      <br>
+      <b>Firebase Push:</b> Push delivery is attempted for users with registered devices.
+      <br>
+      <b>Important:</b> A notification can be saved in the app even when Firebase Push delivery fails. The delivery counts shown in history come from the backend.
     </div>
   </section>
 
 </div>
 
 <footer class="footer">
-  © <span id="year"></span> Rubalia Network · System Notifications · Frontend Demo
+  © <span id="year"></span> Rubalia Network · System Notifications
 </footer>
+
 </main>
 </div>
 
@@ -489,407 +617,914 @@ h1{font-size:23px;margin:0 0 6px}
       <h3>Notification Details</h3>
       <button class="close" onclick="closeModal('detailModal')">×</button>
     </div>
+
     <div id="detailContent"></div>
+
     <div style="margin-top:20px;text-align:right">
       <button class="btn btn-light" onclick="closeModal('detailModal')">Close</button>
     </div>
   </div>
 </div>
 
-<!-- CREATE MODAL -->
+<!-- CREATE / EDIT MODAL -->
 <div class="modal-bg" id="createModal" onclick="closeOutside(event)">
   <div class="modal">
+
     <div class="modal-head">
-      <h3>Create System Notification</h3>
+      <h3 id="formHeading">Create System Notification</h3>
       <button class="close" onclick="closeModal('createModal')">×</button>
     </div>
 
     <form id="createForm">
-      <label style="font-size:11px;font-weight:700">Notification Title</label>
-      <input class="field" id="newTitle" required maxlength="100" placeholder="Enter notification title" style="margin:7px 0 14px">
 
-      <label style="font-size:11px;font-weight:700">Message</label>
-      <textarea class="field" id="newMessage" required maxlength="500" rows="4" placeholder="Write notification message..." style="margin:7px 0 14px;resize:vertical"></textarea>
-
-      <label style="font-size:11px;font-weight:700">Category</label>
-      <select class="field" id="newCategory" style="margin:7px 0 14px">
-        <option>System</option>
-        <option>Security</option>
-        <option>Payment</option>
-        <option>Order</option>
-        <option>Maintenance</option>
-        <option>General</option>
-      </select>
-
-      <label style="font-size:11px;font-weight:700">Priority</label>
-      <select class="field" id="newPriority" style="margin:7px 0 14px">
-        <option>Low</option>
-        <option selected>Medium</option>
-        <option>High</option>
-        <option>Critical</option>
-      </select>
-
-      <label style="font-size:11px;font-weight:700">Target Audience</label>
-      <select class="field" id="newAudience" style="margin:7px 0 18px">
-        <option>Admin Only</option>
-        <option>All Users</option>
-        <option>Partners</option>
-        <option>Users</option>
-      </select>
-
-      <div class="demo-note">
-        Demo only: this notification will appear only in this page's temporary list. It will not be delivered to real users.
+      <div class="form-group">
+        <label class="form-label">Notification Title</label>
+        <input
+          class="field"
+          id="newTitle"
+          required
+          minlength="2"
+          maxlength="100"
+          placeholder="Enter notification title"
+        >
       </div>
 
-      <button class="btn btn-primary" type="submit" style="width:100%">Create Demo Notification</button>
+      <div class="form-group">
+        <label class="form-label">Message</label>
+        <textarea
+          class="field"
+          id="newMessage"
+          required
+          minlength="2"
+          maxlength="500"
+          rows="4"
+          placeholder="Write notification message..."
+          style="resize:vertical"
+        ></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Category</label>
+        <select class="field" id="newCategory">
+          <option value="System">System</option>
+          <option value="Security">Security</option>
+          <option value="Payment">Payment</option>
+          <option value="Order">Order</option>
+          <option value="Maintenance">Maintenance</option>
+          <option value="General">General</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Priority</label>
+        <select class="field" id="newPriority">
+          <option value="Low">Low</option>
+          <option value="Medium" selected>Medium</option>
+          <option value="High">High</option>
+          <option value="Critical">Critical</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Target Audience</label>
+        <select class="field" id="newAudience">
+          <option value="admins">Admin Only</option>
+          <option value="all">All Users</option>
+          <option value="partners">Partners</option>
+          <option value="customers">Users</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Notification Link (Optional)</label>
+        <input
+          class="field"
+          id="newLink"
+          type="url"
+          placeholder="https://example.com/page"
+        >
+        <div style="font-size:10px;color:#718096;margin-top:6px">
+          Link must use HTTPS. Leave blank if no link is required.
+        </div>
+      </div>
+
+      <div class="info-panel" style="margin-bottom:16px">
+        Saving this form creates a draft in the database. It will not be delivered until you press the Send button.
+      </div>
+
+      <button
+        class="btn btn-primary"
+        id="saveButton"
+        type="submit"
+        style="width:100%"
+      >
+        Save Notification Draft
+      </button>
+
     </form>
   </div>
 </div>
 
+<div class="toast" id="toast"></div>
+
 <script>
-document.getElementById("year").textContent=new Date().getFullYear();
+"use strict";
 
-let notifications=[
- {
-  id:"SYS-1001",
-  title:"System Maintenance Notice",
-  message:"A sample maintenance notice for the platform. Actual maintenance schedules have not been configured.",
-  category:"Maintenance",
-  priority:"High",
-  audience:"All Users",
-  date:"Today · 10:30 AM",
-  read:false
- },
- {
-  id:"SYS-1002",
-  title:"Security Alert - Demo",
-  message:"This is an illustrative security alert. No suspicious login has actually been detected.",
-  category:"Security",
-  priority:"Critical",
-  audience:"Admin Only",
-  date:"Today · 09:45 AM",
-  read:false
- },
- {
-  id:"SYS-1003",
-  title:"Payment Verification Update",
-  message:"Sample notice showing where payment verification updates may appear after backend integration.",
-  category:"Payment",
-  priority:"Medium",
-  audience:"Admin Only",
-  date:"Today · 09:10 AM",
-  read:true
- },
- {
-  id:"SYS-1004",
-  title:"New Order Received",
-  message:"Example order notification. No real order was received or processed.",
-  category:"Order",
-  priority:"Low",
-  audience:"Admin Only",
-  date:"Today · 08:30 AM",
-  read:false
- },
- {
-  id:"SYS-1005",
-  title:"Database Backup Reminder",
-  message:"Sample reminder to review the configured database backup schedule.",
-  category:"System",
-  priority:"High",
-  audience:"Admin Only",
-  date:"Yesterday · 08:00 PM",
-  read:false
- },
- {
-  id:"SYS-1006",
-  title:"Login Security Notice",
-  message:"Illustrative security notice. Real login event monitoring is not connected.",
-  category:"Security",
-  priority:"Critical",
-  audience:"Admin Only",
-  date:"Yesterday · 05:20 PM",
-  read:true
- },
- {
-  id:"SYS-1007",
-  title:"Platform Information",
-  message:"Welcome to the Rubalia Network administration demo notification center.",
-  category:"General",
-  priority:"Low",
-  audience:"All Users",
-  date:"Yesterday · 02:15 PM",
-  read:true
- },
- {
-  id:"SYS-1008",
-  title:"System Update Available",
-  message:"Sample system update notification. No software update is currently being installed.",
-  category:"System",
-  priority:"Medium",
-  audience:"Admin Only",
-  date:"Yesterday · 11:30 AM",
-  read:false
- }
-];
+/* =========================================
+   API CONFIGURATION
+========================================= */
 
-let activeTab="All";
+const API_BASE = "https://rubalia.onrender.com/api";
+const NOTIFICATION_API = API_BASE + "/system-notifications";
+
+let notifications = [];
+let activeTab = "All";
+let editingId = null;
+let isLoading = false;
+
+document.getElementById("year").textContent =
+  new Date().getFullYear();
+
+/* =========================================
+   AUTHENTICATION
+========================================= */
+
+function getToken(){
+  return (
+    localStorage.getItem("rubalia_token") ||
+    sessionStorage.getItem("rubalia_token") ||
+    ""
+  );
+}
+
+function authHeaders(){
+  const token = getToken();
+
+  if(!token){
+    throw new Error("Admin login token not found. Please login again.");
+  }
+
+  return {
+    "Content-Type":"application/json",
+    "Authorization":"Bearer " + token
+  };
+}
+
+/* =========================================
+   API REQUEST HELPER
+========================================= */
+
+async function apiRequest(url, options = {}){
+  const headers = authHeaders();
+
+  const response = await fetch(url,{
+    ...options,
+    headers:{
+      ...headers,
+      ...(options.headers || {})
+    }
+  });
+
+  let data = {};
+
+  try{
+    data = await response.json();
+  }catch(error){
+    data = {};
+  }
+
+  if(response.status === 401){
+    throw new Error("Your session has expired. Please login again.");
+  }
+
+  if(response.status === 403){
+    throw new Error("You do not have permission to manage notifications.");
+  }
+
+  if(!response.ok){
+    throw new Error(
+      data.message ||
+      data.error ||
+      "Server request failed. Please try again."
+    );
+  }
+
+  return data;
+}
+
+/* =========================================
+   HELPERS
+========================================= */
 
 function escapeHTML(value){
- return String(value).replace(/[&<>"']/g,char=>({
-  "&":"&amp;",
-  "<":"&lt;",
-  ">":"&gt;",
-  '"':"&quot;",
-  "'":"&#39;"
- }[char]));
+  return String(value ?? "").replace(/[&<>"']/g,char=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[char]));
+}
+
+function showToast(message,type="success"){
+  const toast = document.getElementById("toast");
+
+  toast.textContent = message;
+  toast.className = "toast show";
+
+  if(type === "error"){
+    toast.classList.add("error");
+  }
+
+  clearTimeout(showToast.timer);
+
+  showToast.timer = setTimeout(()=>{
+    toast.classList.remove("show");
+  },3500);
+}
+
+function formatDate(value){
+  if(!value)return "—";
+
+  const date = new Date(value);
+
+  if(Number.isNaN(date.getTime())){
+    return String(value);
+  }
+
+  return date.toLocaleString("en-BD",{
+    year:"numeric",
+    month:"short",
+    day:"numeric",
+    hour:"2-digit",
+    minute:"2-digit"
+  });
+}
+
+function normalizeAudience(value){
+  const map = {
+    all:"All Users",
+    partners:"Partners",
+    customers:"Users",
+    admins:"Admin Only"
+  };
+
+  return map[String(value || "").toLowerCase()] || value || "—";
 }
 
 function iconFor(category){
- const icons={
-  System:"⚙️",
-  Security:"🛡️",
-  Payment:"💳",
-  Order:"📦",
-  Maintenance:"🔧",
-  General:"📢"
- };
- return icons[category]||"🔔";
+  const icons = {
+    System:"⚙️",
+    Security:"🛡️",
+    Payment:"💳",
+    Order:"📦",
+    Maintenance:"🔧",
+    General:"📢"
+  };
+
+  return icons[category] || "🔔";
 }
 
 function priorityClass(priority){
- if(priority==="Critical")return "red";
- if(priority==="High")return "orange";
- if(priority==="Medium")return "blue";
- return "gray";
+  if(priority === "Critical")return "red";
+  if(priority === "High")return "orange";
+  if(priority === "Medium")return "blue";
+  return "gray";
 }
 
-function updateStats(){
- document.getElementById("totalCount").textContent=notifications.length;
- document.getElementById("unreadCount").textContent=
-  notifications.filter(n=>!n.read).length;
- document.getElementById("criticalCount").textContent=
-  notifications.filter(n=>n.priority==="Critical").length;
- document.getElementById("systemCount").textContent=
-  notifications.filter(n=>n.category==="System").length;
+function statusClass(status){
+  if(status === "sent")return "green";
+  if(status === "failed")return "red";
+  return "orange";
 }
+
+function getNotificationDate(item){
+  return item.sent_at || item.created_at || item.updated_at;
+}
+
+/* =========================================
+   LOAD NOTIFICATIONS FROM BACKEND
+========================================= */
+
+async function loadNotifications(){
+  if(isLoading)return;
+
+  isLoading = true;
+
+  const list = document.getElementById("notificationList");
+
+  list.innerHTML =
+    '<div class="loading">Loading notifications from database...</div>';
+
+  try{
+    const data = await apiRequest(NOTIFICATION_API);
+
+    if(!data.success){
+      throw new Error(data.message || "Unable to load notifications.");
+    }
+
+    notifications = Array.isArray(data.notifications)
+      ? data.notifications
+      : [];
+
+    updateStats(data.stats || {});
+    renderNotifications();
+
+  }catch(error){
+    list.innerHTML = `
+      <div class="empty">
+        <div style="font-size:25px;margin-bottom:10px">⚠️</div>
+        ${escapeHTML(error.message)}
+        <div style="margin-top:14px">
+          <button class="btn btn-light" onclick="loadNotifications()">Try Again</button>
+        </div>
+      </div>
+    `;
+
+    showToast(error.message,"error");
+
+  }finally{
+    isLoading = false;
+  }
+}
+
+/* =========================================
+   UPDATE STATISTICS
+========================================= */
+
+function updateStats(stats = {}){
+  const total = Number(stats.total ?? notifications.length);
+  const drafts = Number(
+    stats.drafts ??
+    notifications.filter(n=>n.status === "draft").length
+  );
+  const sent = Number(
+    stats.sent ??
+    notifications.filter(n=>n.status === "sent").length
+  );
+  const critical = Number(
+    stats.critical ??
+    notifications.filter(n=>n.priority === "Critical").length
+  );
+
+  document.getElementById("totalCount").textContent = total;
+  document.getElementById("draftCount").textContent = drafts;
+  document.getElementById("sentCount").textContent = sent;
+  document.getElementById("criticalCount").textContent = critical;
+}
+
+/* =========================================
+   TABS
+========================================= */
 
 function setTab(tab,button){
- activeTab=tab;
- document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
- button.classList.add("active");
- renderNotifications();
+  activeTab = tab;
+
+  document.querySelectorAll(".tab").forEach(item=>{
+    item.classList.remove("active");
+  });
+
+  button.classList.add("active");
+
+  renderNotifications();
 }
+
+/* =========================================
+   FILTERS
+========================================= */
 
 function getFiltered(){
- const search=document.getElementById("searchInput").value.toLowerCase();
- const category=document.getElementById("categoryFilter").value;
- const priority=document.getElementById("priorityFilter").value;
+  const search = document
+    .getElementById("searchInput")
+    .value
+    .trim()
+    .toLowerCase();
 
- return notifications.filter(n=>{
-  const text=[n.id,n.title,n.message,n.category,n.audience].join(" ").toLowerCase();
-  const matchesSearch=text.includes(search);
-  const matchesCategory=!category||n.category===category;
-  const matchesPriority=!priority||n.priority===priority;
-  const matchesTab=
-   activeTab==="All"||
-   (activeTab==="Unread"&&!n.read)||
-   (activeTab==="Read"&&n.read)||
-   (activeTab==="Critical"&&n.priority==="Critical");
+  const category =
+    document.getElementById("categoryFilter").value;
 
-  return matchesSearch&&matchesCategory&&matchesPriority&&matchesTab;
- });
+  const priority =
+    document.getElementById("priorityFilter").value;
+
+  return notifications.filter(item=>{
+    const text = [
+      item.id,
+      item.title,
+      item.message,
+      item.category,
+      item.audience
+    ].join(" ").toLowerCase();
+
+    const matchesSearch = text.includes(search);
+    const matchesCategory = !category || item.category === category;
+    const matchesPriority = !priority || item.priority === priority;
+
+    let matchesTab = true;
+
+    if(activeTab === "Draft"){
+      matchesTab = item.status === "draft";
+    }else if(activeTab === "Sent"){
+      matchesTab = item.status === "sent";
+    }else if(activeTab === "Failed"){
+      matchesTab = item.status === "failed";
+    }else if(activeTab === "Critical"){
+      matchesTab = item.priority === "Critical";
+    }
+
+    return (
+      matchesSearch &&
+      matchesCategory &&
+      matchesPriority &&
+      matchesTab
+    );
+  });
 }
+
+/* =========================================
+   RENDER NOTIFICATIONS
+========================================= */
 
 function renderNotifications(){
- const list=document.getElementById("notificationList");
- const data=getFiltered();
+  const list = document.getElementById("notificationList");
+  const data = getFiltered();
 
- if(!data.length){
-  list.innerHTML='<div class="empty">🔔 No notifications found.</div>';
-  updateStats();
-  return;
- }
+  document.getElementById("recordCount").textContent =
+    data.length + " records";
 
- list.innerHTML=data.map(n=>`
-  <div class="notification ${n.read?"":"unread"}">
-   <div class="notice-icon ${n.category.toLowerCase()}">${iconFor(n.category)}</div>
+  if(!data.length){
+    list.innerHTML = `
+      <div class="empty">
+        <div style="font-size:26px;margin-bottom:8px">🔔</div>
+        No notifications found.
+      </div>
+    `;
 
-   <div class="notice-body">
-    <div class="notice-title">
-     ${escapeHTML(n.title)}
-     ${n.read?'':'<span class="badge blue">Unread</span>'}
-     <span class="badge ${priorityClass(n.priority)}">${escapeHTML(n.priority)}</span>
-    </div>
+    return;
+  }
 
-    <div class="notice-message">${escapeHTML(n.message)}</div>
+  list.innerHTML = data.map(item=>{
+    const id = Number(item.id);
+    const status = String(item.status || "draft").toLowerCase();
+    const category = item.category || "General";
+    const priority = item.priority || "Medium";
 
-    <div class="notice-meta">
-     <span>${escapeHTML(n.id)}</span>
-     <span>${escapeHTML(n.category)}</span>
-     <span>${escapeHTML(n.audience)}</span>
-     <span>${escapeHTML(n.date)}</span>
-    </div>
-   </div>
+    const canEdit = status === "draft";
+    const canSend = status === "draft";
 
-   <div class="notice-actions">
-    <button class="small-btn" onclick="showDetails('${n.id}')">View</button>
-    <button class="small-btn" onclick="toggleRead('${n.id}')">
-     ${n.read?"Mark Unread":"Mark Read"}
-    </button>
-    <button class="small-btn delete" onclick="deleteNotification('${n.id}')">Delete</button>
-   </div>
-  </div>
- `).join("");
+    const link = item.link || item.notification_link || "";
 
- updateStats();
+    return `
+      <div class="notification">
+
+        <div class="notice-icon ${escapeHTML(category.toLowerCase())}">
+          ${iconFor(category)}
+        </div>
+
+        <div class="notice-body">
+
+          <div class="notice-title">
+            ${escapeHTML(item.title)}
+
+            <span class="badge ${statusClass(status)}">
+              ${escapeHTML(status.toUpperCase())}
+            </span>
+
+            <span class="badge ${priorityClass(priority)}">
+              ${escapeHTML(priority)}
+            </span>
+          </div>
+
+          <div class="notice-message">
+            ${escapeHTML(item.message)}
+          </div>
+
+          ${link ? `
+            <a
+              class="notice-link"
+              href="${escapeHTML(link)}"
+              target="_blank"
+              rel="noopener noreferrer"
+            >🔗 ${escapeHTML(link)}</a>
+          ` : ""}
+
+          <div class="notice-meta">
+            <span>ID: ${escapeHTML(item.id)}</span>
+            <span>${escapeHTML(category)}</span>
+            <span>${escapeHTML(normalizeAudience(item.audience))}</span>
+            <span>${escapeHTML(formatDate(getNotificationDate(item)))}</span>
+          </div>
+
+          ${status !== "draft" ? `
+            <div class="notice-meta">
+              <span>Recipients: ${Number(item.recipient_count || 0)}</span>
+              <span>Devices: ${Number(item.device_count || 0)}</span>
+              <span>Push Sent: ${Number(item.success_count || 0)}</span>
+              <span>Push Failed: ${Number(item.failure_count || 0)}</span>
+            </div>
+          ` : ""}
+
+        </div>
+
+        <div class="notice-actions">
+
+          <button
+            class="small-btn"
+            onclick="showDetails(${id})"
+          >View</button>
+
+          ${canEdit ? `
+            <button
+              class="small-btn"
+              onclick="editNotification(${id})"
+            >Edit</button>
+          ` : ""}
+
+          ${canSend ? `
+            <button
+              class="small-btn send"
+              onclick="sendNotification(${id})"
+            >Send</button>
+          ` : ""}
+
+          <button
+            class="small-btn delete"
+            onclick="deleteNotification(${id})"
+          >Delete</button>
+
+        </div>
+
+      </div>
+    `;
+  }).join("");
 }
+
+/* =========================================
+   SHOW DETAILS
+========================================= */
 
 function showDetails(id){
- const n=notifications.find(item=>item.id===id);
- if(!n)return;
+  const item = notifications.find(n=>Number(n.id) === Number(id));
 
- const fields=[
-  ["Notification ID",n.id],
-  ["Title",n.title],
-  ["Message",n.message],
-  ["Category",n.category],
-  ["Priority",n.priority],
-  ["Target Audience",n.audience],
-  ["Created",n.date],
-  ["Read Status",n.read?"Read":"Unread"]
- ];
+  if(!item)return;
 
- document.getElementById("detailContent").innerHTML=
- fields.map(([label,value])=>`
-  <div class="detail-row">
-   <span>${escapeHTML(label)}</span>
-   <span>${escapeHTML(value)}</span>
-  </div>
- `).join("");
+  const fields = [
+    ["Notification ID",item.id],
+    ["Title",item.title],
+    ["Message",item.message],
+    ["Category",item.category],
+    ["Priority",item.priority],
+    ["Target Audience",normalizeAudience(item.audience)],
+    ["Status",item.status],
+    ["Created",formatDate(item.created_at)],
+    ["Updated",formatDate(item.updated_at)],
+    ["Sent",formatDate(item.sent_at)],
+    ["Recipients",item.recipient_count ?? 0],
+    ["Registered Devices",item.device_count ?? 0],
+    ["Push Successful",item.success_count ?? 0],
+    ["Push Failed",item.failure_count ?? 0]
+  ];
 
- document.getElementById("detailModal").classList.add("show");
+  document.getElementById("detailContent").innerHTML =
+    fields.map(([label,value])=>`
+      <div class="detail-row">
+        <span>${escapeHTML(label)}</span>
+        <span>${escapeHTML(value ?? "—")}</span>
+      </div>
+    `).join("");
 
- n.read=true;
- renderNotifications();
+  document.getElementById("detailModal").classList.add("show");
 }
 
-function toggleRead(id){
- const n=notifications.find(item=>item.id===id);
- if(!n)return;
- n.read=!n.read;
- renderNotifications();
-}
-
-function markAllRead(){
- notifications.forEach(n=>n.read=true);
- renderNotifications();
- alert("All demo notifications marked as read.");
-}
-
-function deleteNotification(id){
- const n=notifications.find(item=>item.id===id);
- if(!n)return;
- if(!confirm("Delete this demo notification?"))return;
- notifications=notifications.filter(item=>item.id!==id);
- renderNotifications();
-}
-
-function clearRead(){
- const count=notifications.filter(n=>n.read).length;
- if(!count){
-  alert("There are no read notifications.");
-  return;
- }
- if(!confirm("Delete all "+count+" read demo notifications?"))return;
- notifications=notifications.filter(n=>!n.read);
- renderNotifications();
-}
-
-function resetFilters(){
- document.getElementById("searchInput").value="";
- document.getElementById("categoryFilter").value="";
- document.getElementById("priorityFilter").value="";
- activeTab="All";
- document.querySelectorAll(".tab").forEach(t=>{
-  t.classList.toggle("active",t.dataset.tab==="All");
- });
- renderNotifications();
-}
+/* =========================================
+   CREATE MODAL
+========================================= */
 
 function openCreateModal(){
- document.getElementById("createForm").reset();
- document.getElementById("createModal").classList.add("show");
+  editingId = null;
+
+  document.getElementById("createForm").reset();
+  document.getElementById("formHeading").textContent =
+    "Create System Notification";
+
+  document.getElementById("saveButton").textContent =
+    "Save Notification Draft";
+
+  document.getElementById("createModal").classList.add("show");
 }
 
+/* =========================================
+   EDIT DRAFT
+========================================= */
+
+function editNotification(id){
+  const item = notifications.find(n=>Number(n.id) === Number(id));
+
+  if(!item)return;
+
+  if(item.status !== "draft"){
+    showToast("Only draft notifications can be edited.","error");
+    return;
+  }
+
+  editingId = Number(id);
+
+  document.getElementById("newTitle").value = item.title || "";
+  document.getElementById("newMessage").value = item.message || "";
+  document.getElementById("newCategory").value = item.category || "General";
+  document.getElementById("newPriority").value = item.priority || "Medium";
+  document.getElementById("newAudience").value = item.audience || "all";
+  document.getElementById("newLink").value =
+    item.link || item.notification_link || "";
+
+  document.getElementById("formHeading").textContent =
+    "Edit Notification Draft";
+
+  document.getElementById("saveButton").textContent =
+    "Update Notification Draft";
+
+  document.getElementById("createModal").classList.add("show");
+}
+
+/* =========================================
+   CREATE / UPDATE DRAFT
+========================================= */
+
+document.getElementById("createForm").addEventListener(
+  "submit",
+  async function(event){
+    event.preventDefault();
+
+    const button = document.getElementById("saveButton");
+
+    const payload = {
+      title:document.getElementById("newTitle").value.trim(),
+      message:document.getElementById("newMessage").value.trim(),
+      category:document.getElementById("newCategory").value,
+      priority:document.getElementById("newPriority").value,
+      audience:document.getElementById("newAudience").value,
+      link:document.getElementById("newLink").value.trim()
+    };
+
+    if(payload.title.length < 2 || payload.message.length < 2){
+      showToast("Please enter a valid title and message.","error");
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Saving...";
+
+    try{
+      const isEditing = editingId !== null;
+
+      const url = isEditing
+        ? NOTIFICATION_API + "/" + editingId
+        : NOTIFICATION_API;
+
+      const data = await apiRequest(url,{
+        method:isEditing ? "PATCH" : "POST",
+        body:JSON.stringify(payload)
+      });
+
+      if(!data.success){
+        throw new Error(data.message || "Unable to save notification.");
+      }
+
+      closeModal("createModal");
+
+      showToast(
+        isEditing
+          ? "Notification draft updated successfully."
+          : "Notification draft saved successfully."
+      );
+
+      editingId = null;
+
+      await loadNotifications();
+
+    }catch(error){
+      showToast(error.message,"error");
+
+    }finally{
+      button.disabled = false;
+      button.textContent = editingId !== null
+        ? "Update Notification Draft"
+        : "Save Notification Draft";
+    }
+  }
+);
+
+/* =========================================
+   SEND NOTIFICATION
+========================================= */
+
+async function sendNotification(id){
+  const item = notifications.find(n=>Number(n.id) === Number(id));
+
+  if(!item)return;
+
+  if(item.status !== "draft"){
+    showToast("This notification is not a draft.","error");
+    return;
+  }
+
+  const audience = normalizeAudience(item.audience);
+
+  const confirmed = confirm(
+    "Send this notification now?\n\n" +
+    "Title: " + item.title + "\n" +
+    "Audience: " + audience + "\n\n" +
+    "This action will create in-app notifications for matching active users and attempt Firebase Push delivery."
+  );
+
+  if(!confirmed)return;
+
+  try{
+    const data = await apiRequest(
+      NOTIFICATION_API + "/" + id + "/send",
+      {method:"POST"}
+    );
+
+    if(!data.success){
+      throw new Error(data.message || "Notification sending failed.");
+    }
+
+    const result = data.result || {};
+
+    const message =
+      (data.message || "Notification processed.") +
+      "\nRecipients: " + Number(result.recipient_count || 0) +
+      "\nPush successful: " + Number(result.sent || 0) +
+      "\nPush failed: " + Number(result.failed || 0);
+
+    alert(message);
+
+    await loadNotifications();
+
+  }catch(error){
+    showToast(error.message,"error");
+  }
+}
+
+/* =========================================
+   DELETE NOTIFICATION
+========================================= */
+
+async function deleteNotification(id){
+  const item = notifications.find(n=>Number(n.id) === Number(id));
+
+  if(!item)return;
+
+  const confirmed = confirm(
+    "Delete this notification record?\n\n" +
+    item.title +
+    "\n\nThis removes the saved history/draft record from the database."
+  );
+
+  if(!confirmed)return;
+
+  try{
+    const data = await apiRequest(
+      NOTIFICATION_API + "/" + id,
+      {method:"DELETE"}
+    );
+
+    if(!data.success){
+      throw new Error(data.message || "Unable to delete notification.");
+    }
+
+    showToast("Notification record deleted.");
+
+    await loadNotifications();
+
+  }catch(error){
+    showToast(error.message,"error");
+  }
+}
+
+/* =========================================
+   RESET FILTERS
+========================================= */
+
+function resetFilters(){
+  document.getElementById("searchInput").value = "";
+  document.getElementById("categoryFilter").value = "";
+  document.getElementById("priorityFilter").value = "";
+
+  activeTab = "All";
+
+  document.querySelectorAll(".tab").forEach(tab=>{
+    tab.classList.toggle("active",tab.dataset.tab === "All");
+  });
+
+  renderNotifications();
+}
+
+/* =========================================
+   EXPORT CSV
+========================================= */
+
+function exportCSV(){
+  const data = getFiltered();
+
+  if(!data.length){
+    showToast("No notifications available to export.","error");
+    return;
+  }
+
+  const headers = [
+    "Notification ID",
+    "Title",
+    "Message",
+    "Category",
+    "Priority",
+    "Audience",
+    "Status",
+    "Recipients",
+    "Devices",
+    "Push Successful",
+    "Push Failed",
+    "Created At",
+    "Sent At"
+  ];
+
+  const escapeCSV = value =>
+    '"' + String(value ?? "").replace(/"/g,'""') + '"';
+
+  const rows = data.map(item=>[
+    item.id,
+    item.title,
+    item.message,
+    item.category,
+    item.priority,
+    normalizeAudience(item.audience),
+    item.status,
+    item.recipient_count,
+    item.device_count,
+    item.success_count,
+    item.failure_count,
+    item.created_at,
+    item.sent_at
+  ]);
+
+  const csv = [
+    headers.map(escapeCSV).join(","),
+    ...rows.map(row=>row.map(escapeCSV).join(","))
+  ].join("\n");
+
+  const blob = new Blob(["\uFEFF" + csv],{
+    type:"text/csv;charset=utf-8;"
+  });
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "rubalia-system-notifications.csv";
+  link.click();
+
+  URL.revokeObjectURL(url);
+
+  showToast("CSV exported successfully.");
+}
+
+/* =========================================
+   MODAL CONTROLS
+========================================= */
+
 function closeModal(id){
- document.getElementById(id).classList.remove("show");
+  document.getElementById(id).classList.remove("show");
 }
 
 function closeOutside(event){
- if(event.target.classList.contains("modal-bg")){
-  event.target.classList.remove("show");
- }
+  if(event.target.classList.contains("modal-bg")){
+    event.target.classList.remove("show");
+  }
 }
 
-document.getElementById("createForm").addEventListener("submit",function(event){
- event.preventDefault();
-
- const title=document.getElementById("newTitle").value.trim();
- const message=document.getElementById("newMessage").value.trim();
-
- if(!title||!message)return;
-
- notifications.unshift({
-  id:"SYS-"+Date.now(),
-  title:title,
-  message:message,
-  category:document.getElementById("newCategory").value,
-  priority:document.getElementById("newPriority").value,
-  audience:document.getElementById("newAudience").value,
-  date:"Just now",
-  read:false
- });
-
- closeModal("createModal");
- resetFilters();
- alert("Demo notification created successfully. It has not been sent to users.");
+document.addEventListener("keydown",event=>{
+  if(event.key === "Escape"){
+    document.querySelectorAll(".modal-bg.show").forEach(modal=>{
+      modal.classList.remove("show");
+    });
+  }
 });
 
-function exportCSV(){
- const data=getFiltered();
+/* =========================================
+   INITIAL LOAD
+========================================= */
 
- if(!data.length){
-  alert("No notifications available to export.");
-  return;
- }
-
- const headers=[
-  "Notification ID","Title","Message","Category",
-  "Priority","Audience","Date","Read Status"
- ];
-
- const escapeCSV=value=>'"'+String(value).replace(/"/g,'""')+'"';
-
- const csv=[
-  headers.map(escapeCSV).join(","),
-  ...data.map(n=>[
-   n.id,n.title,n.message,n.category,
-   n.priority,n.audience,n.date,n.read?"Read":"Unread"
-  ].map(escapeCSV).join(","))
- ].join("\n");
-
- const blob=new Blob(["\uFEFF"+csv],{
-  type:"text/csv;charset=utf-8;"
- });
- const url=URL.createObjectURL(blob);
- const link=document.createElement("a");
- link.href=url;
- link.download="rubalia-demo-system-notifications.csv";
- link.click();
- URL.revokeObjectURL(url);
+if(!getToken()){
+  document.getElementById("notificationList").innerHTML = `
+    <div class="empty">
+      <div style="font-size:26px;margin-bottom:10px">🔐</div>
+      Admin login token not found.
+      <br>Please login again to manage notifications.
+    </div>
+  `;
+}else{
+  loadNotifications();
 }
-
-renderNotifications();
 </script>
+
 </body>
 </html>
