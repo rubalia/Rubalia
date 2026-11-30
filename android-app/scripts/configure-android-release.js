@@ -1,35 +1,122 @@
+
 import fs from "node:fs";
 import path from "node:path";
 
 const [version, versionCodeText] = process.argv.slice(2);
+
 if (!version || !versionCodeText) {
-  throw new Error("Usage: node scripts/configure-android-release.js <version> <versionCode>");
+  throw new Error(
+    "Usage: node scripts/configure-android-release.js <version> <versionCode>"
+  );
 }
+
 const versionCode = Number(versionCodeText);
+
 if (!Number.isSafeInteger(versionCode) || versionCode < 1) {
   throw new Error("Invalid Android versionCode.");
 }
 
 const androidDir = path.resolve("android");
 const appDir = path.join(androidDir, "app");
-const javaDir = path.join(appDir, "src/main/java/com/rubalia/network");
-const manifestPath = path.join(appDir, "src/main/AndroidManifest.xml");
-const gradlePath = path.join(appDir, "build.gradle");
-const nativeMainActivity = path.resolve("native/MainActivity.java");
 
-if (!fs.existsSync(manifestPath) || !fs.existsSync(gradlePath)) {
-  throw new Error("Generated Capacitor Android project is incomplete.");
+const javaDir = path.join(
+  appDir,
+  "src/main/java/com/rubalia/network"
+);
+
+const manifestPath = path.join(
+  appDir,
+  "src/main/AndroidManifest.xml"
+);
+
+const gradlePath = path.join(
+  appDir,
+  "build.gradle"
+);
+
+const nativeDir = path.resolve("native");
+
+const nativeMainActivity = path.join(
+  nativeDir,
+  "MainActivity.java"
+);
+
+const nativeKeepAliveService = path.join(
+  nativeDir,
+  "KeepAliveService.java"
+);
+
+// =====================================
+// VERIFY ANDROID PROJECT
+// =====================================
+
+if (
+  !fs.existsSync(manifestPath) ||
+  !fs.existsSync(gradlePath)
+) {
+  throw new Error(
+    "Generated Capacitor Android project is incomplete."
+  );
 }
+
+// =====================================
+// VERIFY NATIVE JAVA FILES
+// =====================================
+
+if (!fs.existsSync(nativeMainActivity)) {
+  throw new Error("native/MainActivity.java not found.");
+}
+
+if (!fs.existsSync(nativeKeepAliveService)) {
+  throw new Error("native/KeepAliveService.java not found.");
+}
+
+// =====================================
+// COPY NATIVE JAVA FILES
+// =====================================
 
 fs.mkdirSync(javaDir, { recursive: true });
-fs.copyFileSync(nativeMainActivity, path.join(javaDir, "MainActivity.java"));
+
+fs.copyFileSync(
+  nativeMainActivity,
+  path.join(javaDir, "MainActivity.java")
+);
+
+fs.copyFileSync(
+  nativeKeepAliveService,
+  path.join(javaDir, "KeepAliveService.java")
+);
+
+console.log("MainActivity.java copied.");
+console.log("KeepAliveService.java copied.");
+
+// =====================================
+// UPDATE ANDROID VERSION
+// =====================================
 
 let gradle = fs.readFileSync(gradlePath, "utf8");
-if (!/versionCode\s+\d+/.test(gradle) || !/versionName\s+["'][^"']+["']/.test(gradle)) {
-  throw new Error("Could not locate versionCode/versionName in android/app/build.gradle.");
+
+if (
+  !/versionCode\s+\d+/.test(gradle) ||
+  !/versionName\s+["'][^"']+["']/.test(gradle)
+) {
+  throw new Error(
+    "Could not locate versionCode/versionName in android/app/build.gradle."
+  );
 }
-gradle = gradle.replace(/versionCode\s+\d+/, `versionCode ${versionCode}`);
-gradle = gradle.replace(/versionName\s+["'][^"']+["']/, `versionName "${version}"`);
+
+gradle = gradle.replace(
+  /versionCode\s+\d+/,
+  `versionCode ${versionCode}`
+);
+
+gradle = gradle.replace(
+  /versionName\s+["'][^"']+["']/,
+  `versionName "${version}"`
+);
+
 fs.writeFileSync(gradlePath, gradle);
 
-console.log(`Native updater installed. versionName=${version}, versionCode=${versionCode}`);
+console.log(
+  `Native Android files installed. versionName=${version}, versionCode=${versionCode}`
+);
