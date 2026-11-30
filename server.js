@@ -94,6 +94,10 @@ const apiManagementRoutes =
 const adminSettingsRoutes =
   require("./routes/admin-settings.routes");
 
+// SYSTEM NOTIFICATIONS ROUTE
+const systemNotificationRoutes =
+  require("./routes/admin-system-notifications.routes");
+
 // API Request Logger
 const apiLogger = require("./middleware/apiLogger");
 
@@ -235,7 +239,7 @@ const forgotPasswordLimiter = rateLimit({
   legacyHeaders: false,
   message: {
     success: false,
-    message: "Too many password reset requests. Please try again later."
+    message: "Too many password reset requests. Please try again."
   }
 });
 
@@ -246,7 +250,7 @@ const resetPasswordLimiter = rateLimit({
   legacyHeaders: false,
   message: {
     success: false,
-    message: "Too many password reset attempts. Please try again later."
+    message: "Too many password reset attempts. Please try again."
   }
 });
 
@@ -372,6 +376,22 @@ app.use("/api/admin", adminRoutes);
 app.use("/api/moderators", moderatorRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/push", pushRoutes);
+
+// =====================================================
+// SYSTEM NOTIFICATIONS API
+// =====================================================
+
+// Admin System Notifications
+// PostgreSQL + Firebase Push
+
+app.use(
+  "/api/system-notifications",
+  systemNotificationRoutes
+);
+
+// =====================================================
+// OTHER EXISTING ROUTES
+// =====================================================
 
 app.use("/api/referral", referralRoutes);
 app.use("/api/commission", commissionRoutes);
@@ -499,9 +519,14 @@ async function startServer() {
 
     console.log("Moderator migration completed.");
 
+    // -----------------------------------------------
+    // PUSH + SYSTEM NOTIFICATION MIGRATION
+    // -----------------------------------------------
+
     await runPushNotificationMigration();
 
     console.log("Push notification migration completed.");
+    console.log("System notification category and priority migration enabled.");
 
     await runSessionMigration();
 
@@ -567,6 +592,9 @@ async function startServer() {
       console.log("Firebase push notification routes registered.");
       console.log("Push device token registration API enabled.");
       console.log("Admin push broadcast API enabled.");
+
+      console.log("System notifications API registered.");
+      console.log("Admin system notification management enabled.");
 
       console.log("User session database enabled.");
 
