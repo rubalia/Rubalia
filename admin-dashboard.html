@@ -152,38 +152,6 @@ button{font:inherit;cursor:pointer}
 .option-card.red{border-left:3px solid #c34b4b}
 .option-card.purple{border-left:3px solid #8064bd}
 
-.commission-section{margin-bottom:19px}
-.commission-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-.commission-heading h2{font-size:16px;color:var(--navy);margin:0 0 4px}
-.commission-heading p{font-size:10px;color:var(--muted);margin:0}
-.commission-actions{display:flex;gap:7px;flex-wrap:wrap}
-.commission-btn{display:inline-block;padding:9px 11px;border-radius:7px;background:var(--navy);color:white;font-size:10px;font-weight:bold}
-.commission-btn.gold{background:var(--gold);color:var(--navy)}
-.commission-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:12px}
-.commission-card{background:#fff;border:1px solid var(--border);border-radius:9px;padding:12px;min-width:0;box-shadow:var(--shadow)}
-.commission-card .label{font-size:9px;color:var(--muted)}
-.commission-card .value{display:block;font-size:19px;font-weight:800;color:var(--navy);margin:8px 0 4px;overflow-wrap:anywhere}
-.commission-card .note{font-size:9px;color:var(--muted)}
-.commission-card.company{border-top:3px solid var(--gold)}
-.commission-card.profit{border-top:3px solid #315e91}
-.commission-card.distributed{border-top:3px solid var(--green)}
-.commission-card.unallocated{border-top:3px solid #c58b32}
-.commission-card.orders{border-top:3px solid #7c70b8}
-.commission-error{display:none;background:#fff4f2;border:1px solid #f1d0cb;color:#a34237;border-radius:8px;padding:11px;font-size:10px;line-height:1.6;margin-bottom:12px}
-.commission-loading{color:var(--muted);font-size:10px;padding:14px;text-align:center}
-.level-pill{display:inline-block;background:#edf2f8;color:var(--navy);padding:5px 8px;border-radius:20px;font-weight:bold;font-size:9px}
-
-.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-table{width:100%;border-collapse:collapse;min-width:510px}
-th{text-align:left;font-size:9px;color:var(--muted);background:#f7f9fc;padding:11px 9px;white-space:nowrap}
-td{padding:11px 9px;border-bottom:1px solid #edf0f5;font-size:10px}
-td strong{color:var(--navy)}
-.status{display:inline-block;padding:5px 7px;border-radius:20px;font-size:9px;font-weight:bold;background:#eef2f7;color:#526176}
-.status.pending{background:#fff2dc;color:#a16b14}
-.status.complete{background:#e7f7ef;color:#16845b}
-.status.cancelled{background:#fceaea;color:#c34b4b}
-.empty-state{padding:20px;text-align:center;color:var(--muted);font-size:11px}
-
 .account-box{background:#f7f9fc;border:1px solid var(--border);border-radius:9px;padding:14px}
 .account-box strong{color:var(--navy);font-size:13px;display:block;margin-bottom:5px}
 .account-box p{font-size:11px;color:var(--muted);overflow-wrap:anywhere;margin:0 0 10px}
@@ -225,13 +193,6 @@ td strong{color:var(--navy)}
  .option-info small{font-size:8px}
  .option-arrow{font-size:12px}
  .panel{padding:11px}
- .commission-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
- .commission-card{padding:10px}
- .commission-card .value{font-size:17px}
- .commission-card .label,.commission-card .note{font-size:8px}
- .commission-heading h2{font-size:14px}
- .commission-heading p{font-size:9px}
- .commission-btn,.refresh-btn{font-size:9px;padding:8px 9px}
  .announcement-card{padding:11px}
  .announcement-text{font-size:11px}
 }
@@ -409,37 +370,6 @@ td strong{color:var(--navy)}
 
  </section>
 
- <section class="commission-section">
-  <div class="commission-heading">
-   <div><h2>Commission Overview</h2><p>10-Level Unilevel financial summary from the server.</p></div>
-   <div class="commission-actions">
-    <button class="refresh-btn" id="refreshCommissionBtn" type="button">↻ Refresh</button>
-    <a href="admin/admin-commissions.html" class="commission-btn gold">Manage Commissions →</a>
-   </div>
-  </div>
-
-  <div class="commission-error" id="commissionError"></div>
-
-  <div class="commission-stats">
-   <div class="commission-card profit"><span class="label">Total Actual Profit</span><strong class="value" id="commissionGrossProfit">৳—</strong><span class="note">Recorded profit after direct costs</span></div>
-   <div class="commission-card company"><span class="label">Company Income</span><strong class="value" id="commissionCompanyShare">৳—</strong><span class="note">Company share</span></div>
-   <div class="commission-card distributed"><span class="label">Distributed Commission</span><strong class="value" id="commissionDistributed">৳—</strong><span class="note">Commission recorded for members</span></div>
-   <div class="commission-card unallocated"><span class="label">Unallocated Commission</span><strong class="value" id="commissionUnallocated">৳—</strong><span class="note">Amounts without eligible uplines</span></div>
-   <div class="commission-card orders"><span class="label">Commission Orders</span><strong class="value" id="commissionOrders">—</strong><span class="note">Orders processed by commission engine</span></div>
-   <div class="commission-card"><span class="label">Commission Levels</span><strong class="value">10</strong><span class="note">Unilevel structure</span></div>
-  </div>
-
-  <section class="panel">
-   <div class="panel-head"><h3>Level-Wise Commission Report</h3><span class="live-badge" id="commissionBadge">SERVER REPORT</span></div>
-   <div class="table-wrap">
-    <table>
-     <thead><tr><th>LEVEL</th><th>COMMISSION RATE</th><th>TRANSACTIONS</th><th>TOTAL COMMISSION</th></tr></thead>
-     <tbody id="commissionLevelsBody"><tr><td colspan="4" class="commission-loading">Loading commission report...</td></tr></tbody>
-    </table>
-   </div>
-  </section>
- </section>
-
  <section class="panel">
   <div class="panel-head"><h3>Administrator Account</h3></div>
   <div class="account-box">
@@ -449,25 +379,11 @@ td strong{color:var(--navy)}
   </div>
  </section>
 
- <section class="panel">
-  <div class="panel-head">
-   <h3>Recent Orders</h3>
-   <a href="admin/admin-orders.html" class="commission-btn">View All →</a>
-  </div>
-  <div class="table-wrap">
-   <table>
-    <thead><tr><th>ORDER ID</th><th>CUSTOMER</th><th>EMAIL</th><th>AMOUNT</th><th>STATUS</th><th>DATE</th></tr></thead>
-    <tbody id="ordersBody"><tr><td colspan="6" class="empty-state">Loading orders...</td></tr></tbody>
-   </table>
-  </div>
- </section>
-
  <div class="notice">
   <strong>Important:</strong>
   Dashboard figures are loaded from the Rubalia server.
   Pending Deposits refers to Profile Wallet Deposit Requests.
   Pending Withdrawals refers to withdrawal requests awaiting processing.
-  Commission information is loaded separately from the Commission API.
   If an API is unavailable, its figures will remain unavailable rather than showing fabricated data.
  </div>
 
@@ -502,7 +418,6 @@ td strong{color:var(--navy)}
 const API_BASE="https://rubalia.onrender.com/api";
 let adminToken="";
 let dashboardLoading=false;
-let commissionLoading=false;
 let logoutInProgress=false;
 
 const $=id=>document.getElementById(id);
@@ -534,13 +449,6 @@ function formatNumber(value){
  if(value===null||value===undefined||value==="")return "—";
  const number=Number(value);
  return Number.isFinite(number)?number.toLocaleString("en-US"):"—";
-}
-
-function formatMoney(value){
- if(value===null||value===undefined||value==="")return "৳—";
- const number=Number(value);
- if(!Number.isFinite(number))return "৳—";
- return "৳"+number.toLocaleString("en-BD",{minimumFractionDigits:2,maximumFractionDigits:2});
 }
 
 function formatDate(value){
@@ -628,61 +536,6 @@ async function loadAnnouncement(){
  }
 }
 
-function showOrders(orders){
- const body=$("ordersBody");
- body.replaceChildren();
-
- if(!Array.isArray(orders)||orders.length===0){
-  const row=document.createElement("tr");
-  const cell=document.createElement("td");
-  cell.colSpan=6;
-  cell.className="empty-state";
-  cell.textContent="No orders found in the database.";
-  row.appendChild(cell);
-  body.appendChild(row);
-  return;
- }
-
- orders.slice(0,10).forEach(order=>{
-  const row=document.createElement("tr");
-  const values=[
-   order.order_number||("#"+order.id),
-   order.customer_name||"—",
-   order.customer_email||"—",
-   formatMoney(order.total_amount),
-   order.status||"—",
-   formatDate(order.created_at)
-  ];
-
-  values.forEach((value,index)=>{
-   const cell=document.createElement("td");
-
-   if(index===0){
-    const strong=document.createElement("strong");
-    strong.textContent=String(value);
-    cell.appendChild(strong);
-   }else if(index===4){
-    const badge=document.createElement("span");
-    badge.className="status";
-    const status=String(value).toLowerCase();
-
-    if(status==="pending"||status==="processing")badge.classList.add("pending");
-    else if(status==="delivered"||status==="completed")badge.classList.add("complete");
-    else if(status==="cancelled")badge.classList.add("cancelled");
-
-    badge.textContent=String(value);
-    cell.appendChild(badge);
-   }else{
-    cell.textContent=String(value);
-   }
-
-   row.appendChild(cell);
-  });
-
-  body.appendChild(row);
- });
-}
-
 function updateRequestCard(cardId,valueId,noteId,count,label){
  const card=$(cardId);
  const value=$(valueId);
@@ -733,121 +586,6 @@ async function loadPendingWithdrawalCount(){
  }
 }
 
-function showCommissionError(message){
- $("commissionError").style.display="block";
- $("commissionError").textContent=message;
- $("commissionBadge").textContent="REPORT UNAVAILABLE";
- $("commissionBadge").classList.add("offline");
-
- $("commissionGrossProfit").textContent="৳—";
- $("commissionCompanyShare").textContent="৳—";
- $("commissionDistributed").textContent="৳—";
- $("commissionUnallocated").textContent="৳—";
- $("commissionOrders").textContent="—";
-
- const body=$("commissionLevelsBody");
- body.replaceChildren();
-
- const row=document.createElement("tr");
- const cell=document.createElement("td");
- cell.colSpan=4;
- cell.className="commission-loading";
- cell.textContent="Commission report is currently unavailable.";
- row.appendChild(cell);
- body.appendChild(row);
-}
-
-function showCommissionLevels(levels){
- const body=$("commissionLevelsBody");
- body.replaceChildren();
-
- if(!Array.isArray(levels)){
-  showCommissionError("The server returned an invalid commission levels report.");
-  return;
- }
-
- const levelMap=new Map();
-
- levels.forEach(item=>{
-  const level=Number(item.level);
-  if(Number.isInteger(level)&&level>=1&&level<=10)levelMap.set(level,item);
- });
-
- for(let level=1;level<=10;level++){
-  const item=levelMap.get(level);
-  const row=document.createElement("tr");
-
-  const levelCell=document.createElement("td");
-  const pill=document.createElement("span");
-  pill.className="level-pill";
-  pill.textContent="Level "+level;
-  levelCell.appendChild(pill);
-
-  const rateCell=document.createElement("td");
-  const rate=item?.commission_rate??item?.rate;
-  rateCell.textContent=rate===null||rate===undefined?"—":formatNumber(rate)+"%";
-
-  const countCell=document.createElement("td");
-  countCell.textContent=formatNumber(item?.total_transactions);
-
-  const amountCell=document.createElement("td");
-  const strong=document.createElement("strong");
-  strong.textContent=formatMoney(item?.total_commission);
-  amountCell.appendChild(strong);
-
-  row.append(levelCell,rateCell,countCell,amountCell);
-  body.appendChild(row);
- }
-}
-
-async function loadCommissionReport(){
- const button=$("refreshCommissionBtn");
- if(commissionLoading)return;
-
- commissionLoading=true;
- button.disabled=true;
- button.textContent="Loading...";
-
- try{
-  const data=await apiRequest("/commission/admin/report");
-  const report=data.report||{};
-  const totals=report.totals||{};
-  const levels=report.levels||[];
-
-  if(!Array.isArray(levels))throw new Error("Invalid commission levels returned by server.");
-
-  const distributed=levels.reduce((sum,item)=>{
-   const amount=Number(item.total_commission);
-   return sum+(Number.isFinite(amount)?amount:0);
-  },0);
-
-  $("commissionGrossProfit").textContent=formatMoney(totals.gross_profit);
-  $("commissionCompanyShare").textContent=formatMoney(totals.company_share);
-  $("commissionDistributed").textContent=formatMoney(distributed);
-  $("commissionUnallocated").textContent=formatMoney(totals.unallocated_commission);
-  $("commissionOrders").textContent=formatNumber(totals.total_orders);
-
-  showCommissionLevels(levels);
-  $("commissionError").style.display="none";
-  $("commissionBadge").textContent="SERVER REPORT";
-  $("commissionBadge").classList.remove("offline");
-
- }catch(error){
-  if(error.message.includes("session has expired"))return;
-
-  if(error.message.includes("administrator permission")){
-   showError("Access Denied",error.message);
-   return;
-  }
-
-  showCommissionError(error.message+" Please check the Commission API and database migration.");
- }finally{
-  commissionLoading=false;
-  button.disabled=false;
-  button.textContent="↻ Refresh";
- }
-}
-
 async function loadDashboardData(){
  const button=$("refreshBtn");
  if(dashboardLoading)return false;
@@ -857,13 +595,8 @@ async function loadDashboardData(){
  button.textContent="Loading...";
 
  try{
-  const results=await Promise.all([
-   apiRequest("/admin/dashboard"),
-   apiRequest("/admin/orders")
-  ]);
-
-  const dashboard=results[0].dashboard||{};
-  const orders=results[1].orders||[];
+  const result=await apiRequest("/admin/dashboard");
+  const dashboard=result.dashboard||{};
 
   $("totalUsers").textContent=formatNumber(dashboard.total_users);
   $("activeUsers").textContent=formatNumber(dashboard.active_users);
@@ -872,8 +605,6 @@ async function loadDashboardData(){
   $("totalOrders").textContent=formatNumber(dashboard.total_orders);
   $("pendingOrders").textContent=formatNumber(dashboard.pending_orders);
   $("deliveredOrders").textContent=formatNumber(dashboard.delivered_orders);
-
-  showOrders(orders);
 
   $("serverBadge").textContent="● LIVE SERVER DATA";
   $("serverBadge").classList.remove("offline");
@@ -887,7 +618,6 @@ async function loadDashboardData(){
   }else{
    $("serverBadge").textContent="● SERVER DATA UNAVAILABLE";
    $("serverBadge").classList.add("offline");
-   showOrders([]);
    console.error("Dashboard API error:",error);
    showError("Dashboard Data Error",error.message+" Please check the backend deployment and API endpoints.");
   }
@@ -903,8 +633,7 @@ async function refreshAllDashboardData(){
  await Promise.allSettled([
   loadDashboardData(),
   loadPendingDepositCount(),
-  loadPendingWithdrawalCount(),
-  loadCommissionReport()
+  loadPendingWithdrawalCount()
  ]);
 }
 
@@ -946,8 +675,7 @@ async function initializeAdmin(){
   await Promise.allSettled([
    loadDashboardData(),
    loadPendingDepositCount(),
-   loadPendingWithdrawalCount(),
-   loadCommissionReport()
+   loadPendingWithdrawalCount()
   ]);
 
  }catch(error){
@@ -1025,7 +753,6 @@ document.addEventListener("click",event=>{
 $("logoutBtn").addEventListener("click",logout);
 $("mainLogoutBtn").addEventListener("click",logout);
 $("refreshBtn").addEventListener("click",refreshAllDashboardData);
-$("refreshCommissionBtn").addEventListener("click",loadCommissionReport);
 
 initializeAdmin();
 </script>
