@@ -65,18 +65,13 @@ button{cursor:pointer}
 }
 .admin-label{font-size:11px;color:#e7edf6}
 .avatar{
- width:36px;
- height:36px;
- flex-shrink:0;
+ width:36px;height:36px;flex-shrink:0;
  border-radius:50%;
  background:var(--gold);
  color:var(--navy);
- display:grid;
- place-items:center;
+ display:grid;place-items:center;
  font-weight:900;
 }
-
-/* BACK TO DASHBOARD BUTTON */
 .dashboard-btn{
  display:inline-flex;
  align-items:center;
@@ -109,17 +104,14 @@ button{cursor:pointer}
  flex-wrap:wrap;
 }
 .page-head h1{
- font-size:24px;
- color:var(--navy);
+ font-size:24px;color:var(--navy);
  margin:0 0 7px
 }
 .page-head p{font-size:12px;color:var(--muted);margin:0}
 .btn{
- border:0;
- border-radius:8px;
+ border:0;border-radius:8px;
  padding:11px 15px;
- font-size:12px;
- font-weight:800;
+ font-size:12px;font-weight:800;
 }
 .btn-primary{background:var(--navy);color:white}
 .btn-gold{background:var(--gold);color:var(--navy)}
@@ -131,8 +123,7 @@ button{cursor:pointer}
 .stats{
  display:grid;
  grid-template-columns:repeat(5,minmax(0,1fr));
- gap:13px;
- margin-bottom:20px;
+ gap:13px;margin-bottom:20px;
 }
 .stat{
  background:#fff;
@@ -143,10 +134,8 @@ button{cursor:pointer}
 }
 .stat-label{font-size:11px;color:var(--muted);font-weight:700}
 .stat-value{
- font-size:23px;
- font-weight:900;
- color:var(--navy);
- margin-top:9px
+ font-size:23px;font-weight:900;
+ color:var(--navy);margin-top:9px
 }
 .stat-value.gold{color:#b28a36}
 
@@ -163,15 +152,12 @@ button{cursor:pointer}
 }
 .search{flex:1;min-width:190px}
 .search input,.toolbar select{
- width:100%;
- height:42px;
+ width:100%;height:42px;
  border:1px solid var(--border);
  border-radius:8px;
  padding:0 12px;
- outline:none;
- color:var(--text);
- background:#fff;
- font-size:12px;
+ outline:none;color:var(--text);
+ background:#fff;font-size:12px;
 }
 .search input:focus,.toolbar select:focus{border-color:var(--gold)}
 .count{font-size:11px;color:var(--muted);font-weight:700}
@@ -186,7 +172,7 @@ button{cursor:pointer}
 table{
  width:100%;
  border-collapse:collapse;
- min-width:1050px
+ min-width:850px;
 }
 th{
  background:#f6f8fb;
@@ -232,11 +218,9 @@ tr:last-child td{border-bottom:0}
 .status.rejected{background:#ffeded;color:#c83d4b}
 .actions{display:flex;gap:5px;flex-wrap:wrap}
 .action{
- border:0;
- border-radius:6px;
+ border:0;border-radius:6px;
  padding:7px 9px;
- font-size:9px;
- font-weight:900;
+ font-size:9px;font-weight:900;
  white-space:nowrap;
 }
 .action.view{background:#edf2fa;color:#183c68}
@@ -247,18 +231,13 @@ tr:last-child td{border-bottom:0}
 .action.reject{background:#fff0f1;color:#c83d4b}
 
 .empty{
- text-align:center;
- padding:45px 15px;
- color:var(--muted);
- font-size:12px;
+ text-align:center;padding:45px 15px;
+ color:var(--muted);font-size:12px;
 }
 .notice{
- display:none;
- padding:12px 14px;
- border-radius:9px;
- margin-bottom:15px;
- font-size:12px;
- line-height:1.6;
+ display:none;padding:12px 14px;
+ border-radius:9px;margin-bottom:15px;
+ font-size:12px;line-height:1.6;
 }
 .notice.show{display:block}
 .notice.error{background:#fff0f1;color:#a12b36;border:1px solid #f4cbd0}
@@ -269,48 +248,33 @@ tr:last-child td{border-bottom:0}
 
 /* MODAL */
 .modal-backdrop{
- position:fixed;
- inset:0;
- background:#071a3590;
- z-index:50;
- display:none;
- align-items:center;
- justify-content:center;
- padding:15px;
+ position:fixed;inset:0;
+ background:#071a3590;z-index:50;
+ display:none;align-items:center;
+ justify-content:center;padding:15px;
 }
 .modal-backdrop.open{display:flex}
 .modal{
- width:100%;
- max-width:470px;
- background:#fff;
- border-radius:14px;
- overflow:hidden;
- box-shadow:0 20px 60px #0003;
- max-height:90vh;
- overflow-y:auto;
+ width:100%;max-width:470px;
+ background:#fff;border-radius:14px;
+ overflow:hidden;box-shadow:0 20px 60px #0003;
+ max-height:90vh;overflow-y:auto;
 }
 .modal-head{
- background:var(--navy);
- color:#fff;
+ background:var(--navy);color:#fff;
  padding:17px 19px;
- display:flex;
- justify-content:space-between;
+ display:flex;justify-content:space-between;
  align-items:center;
 }
 .modal-head h2{font-size:15px;margin:0}
 .close{
- background:transparent;
- border:0;
- color:white;
- font-size:25px;
- line-height:1;
+ background:transparent;border:0;
+ color:white;font-size:25px;line-height:1;
 }
 .modal-body{padding:19px}
 .detail-row{
- display:flex;
- justify-content:space-between;
- gap:15px;
- padding:11px 0;
+ display:flex;justify-content:space-between;
+ gap:15px;padding:11px 0;
  border-bottom:1px solid #edf0f4;
  font-size:11px;
 }
@@ -318,66 +282,44 @@ tr:last-child td{border-bottom:0}
 .detail-row strong{text-align:right;overflow-wrap:anywhere}
 .field{margin-bottom:14px}
 .field label{
- display:block;
- font-size:11px;
- font-weight:800;
- color:var(--navy);
+ display:block;font-size:11px;
+ font-weight:800;color:var(--navy);
  margin-bottom:7px;
 }
 .field input,.field textarea{
- width:100%;
- border:1px solid var(--border);
- border-radius:8px;
- padding:11px;
- font-size:12px;
+ width:100%;border:1px solid var(--border);
+ border-radius:8px;padding:11px;font-size:12px;
  outline:none;
 }
 .field textarea{min-height:90px;resize:vertical}
 .modal-actions{display:flex;gap:9px;margin-top:17px}
 .modal-actions button{flex:1}
 .account-box{
- background:#f5f7fa;
- border:1px solid var(--border);
- border-radius:9px;
- padding:13px;
- margin-top:13px;
+ background:#f5f7fa;border:1px solid var(--border);
+ border-radius:9px;padding:13px;margin-top:13px;
 }
 .account-number{
- font-size:18px;
- font-weight:900;
- letter-spacing:1px;
- color:var(--navy);
- overflow-wrap:anywhere;
- margin:8px 0;
+ font-size:18px;font-weight:900;
+ letter-spacing:1px;color:var(--navy);
+ overflow-wrap:anywhere;margin:8px 0;
 }
 .security-note{
- background:#fff8e9;
- border:1px solid #f0dfb9;
- color:#805c19;
- border-radius:8px;
- padding:10px;
- margin-top:12px;
- font-size:10px;
- line-height:1.6;
+ background:#fff8e9;border:1px solid #f0dfb9;
+ color:#805c19;border-radius:8px;
+ padding:10px;margin-top:12px;
+ font-size:10px;line-height:1.6;
 }
 
 @media(max-width:900px){
  .stats{grid-template-columns:repeat(3,1fr)}
 }
 @media(max-width:600px){
- .topbar{
-  min-height:59px;
-  padding:7px 10px;
-  gap:7px;
- }
+ .topbar{min-height:59px;padding:7px 10px;gap:7px}
  .brand{font-size:14px}
  .brand small{font-size:8px;letter-spacing:3px}
  .top-right{gap:6px}
  .admin-label{font-size:9px}
- .dashboard-btn{
-  padding:8px 9px;
-  font-size:9px;
- }
+ .dashboard-btn{padding:8px 9px;font-size:9px}
  .avatar{width:31px;height:31px;font-size:12px}
  .layout{padding:14px 10px}
  .page-head h1{font-size:20px}
@@ -393,7 +335,7 @@ tr:last-child td{border-bottom:0}
 @media(max-width:370px){
  .admin-label{display:none}
  .brand{font-size:12px}
- .dashboard-btn{font-size:8px;padding:7px 7px}
+ .dashboard-btn{font-size:8px;padding:7px}
  .top-right{gap:5px}
 }
 </style>
@@ -410,11 +352,8 @@ tr:last-child td{border-bottom:0}
  <div class="top-right">
   <span class="admin-label">ADMIN PANEL</span>
 
-  <button
-   class="dashboard-btn"
-   id="dashboardBtn"
-   type="button"
-   title="Back to Admin Dashboard">
+  <button class="dashboard-btn" id="dashboardBtn"
+   type="button" title="Back to Admin Dashboard">
    ⌂ Back to Dashboard
   </button>
 
@@ -438,41 +377,32 @@ tr:last-child td{border-bottom:0}
  <div class="notice" id="notice" role="status"></div>
 
  <section class="stats">
-
   <div class="stat">
    <div class="stat-label">TOTAL REQUESTS</div>
    <div class="stat-value" id="totalCount">0</div>
   </div>
-
   <div class="stat">
    <div class="stat-label">PENDING</div>
    <div class="stat-value gold" id="pendingCount">0</div>
   </div>
-
   <div class="stat">
    <div class="stat-label">APPROVED</div>
    <div class="stat-value" id="approvedCount">0</div>
   </div>
-
   <div class="stat">
    <div class="stat-label">PROCESSING</div>
    <div class="stat-value" id="processingCount">0</div>
   </div>
-
   <div class="stat">
    <div class="stat-label">PAID</div>
    <div class="stat-value" id="paidCount">0</div>
   </div>
-
  </section>
 
  <section class="toolbar">
-
   <div class="search">
-   <input
-    id="searchInput"
-    type="search"
-    placeholder="Search name, email, reference or account...">
+   <input id="searchInput" type="search"
+    placeholder="Search name, email or account...">
   </div>
 
   <select id="statusFilter" aria-label="Filter by status">
@@ -493,21 +423,17 @@ tr:last-child td{border-bottom:0}
   </select>
 
   <span class="count" id="resultCount">0 requests</span>
-
  </section>
 
  <section class="table-wrap">
   <div class="table-scroll">
    <table>
-
     <thead>
      <tr>
       <th>MEMBER</th>
-      <th>REQUEST REFERENCE</th>
       <th>PAYMENT METHOD</th>
       <th>AMOUNT</th>
       <th>FEE</th>
-      <th>NET AMOUNT</th>
       <th>STATUS</th>
       <th>REQUESTED</th>
       <th>ACTIONS</th>
@@ -516,12 +442,11 @@ tr:last-child td{border-bottom:0}
 
     <tbody id="withdrawalTable">
      <tr>
-      <td colspan="9" class="loading">
+      <td colspan="7" class="loading">
        Loading withdrawal requests...
       </td>
      </tr>
     </tbody>
-
    </table>
   </div>
  </section>
@@ -529,63 +454,50 @@ tr:last-child td{border-bottom:0}
  <div class="footer">
   © RUBALIA NETWORK — Secure Admin Withdrawal Management
  </div>
-
 </main>
 
 <!-- DETAILS MODAL -->
 <div class="modal-backdrop" id="detailsModal">
  <section class="modal">
-
   <div class="modal-head">
    <h2>Withdrawal Request Details</h2>
    <button class="close" data-close="detailsModal" type="button">&times;</button>
   </div>
-
   <div class="modal-body" id="detailsContent"></div>
-
  </section>
 </div>
 
 <!-- PAYMENT DETAILS MODAL -->
 <div class="modal-backdrop" id="paymentModal">
  <section class="modal">
-
   <div class="modal-head">
    <h2>Secure Payment Details</h2>
    <button class="close" data-close="paymentModal" type="button">&times;</button>
   </div>
-
   <div class="modal-body" id="paymentContent"></div>
-
  </section>
 </div>
 
 <!-- ACTION MODAL -->
 <div class="modal-backdrop" id="actionModal">
  <section class="modal">
-
   <div class="modal-head">
    <h2 id="actionTitle">Confirm Action</h2>
    <button class="close" data-close="actionModal" type="button">&times;</button>
   </div>
 
   <div class="modal-body">
-
    <p id="actionDescription" class="sub"></p>
 
    <div class="field" id="referenceField" hidden>
     <label>Payment Reference *</label>
-    <input
-     id="paymentReference"
-     maxlength="150"
+    <input id="paymentReference" maxlength="150"
      placeholder="Enter transaction/payment reference">
    </div>
 
    <div class="field" id="noteField" hidden>
     <label>Admin Note / Rejection Reason</label>
-    <textarea
-     id="adminNote"
-     maxlength="1000"
+    <textarea id="adminNote" maxlength="1000"
      placeholder="Write a note..."></textarea>
    </div>
 
@@ -593,12 +505,10 @@ tr:last-child td{border-bottom:0}
     <button class="btn btn-light" data-close="actionModal" type="button">
      Cancel
     </button>
-
     <button class="btn btn-primary" id="confirmAction" type="button">
      Confirm
     </button>
    </div>
-
   </div>
  </section>
 </div>
@@ -623,20 +533,9 @@ function getToken(){
         sessionStorage.getItem(TOKEN_KEY)||"";
 }
 
-function getStoredUser(){
- try{
-  return JSON.parse(
-   localStorage.getItem(USER_KEY)||
-   sessionStorage.getItem(USER_KEY)||"null"
-  );
- }catch(e){
-  return null;
- }
-}
-
 /* DASHBOARD NAVIGATION */
 function goDashboard(){
- location.href="dashboard.html";
+ location.href="../admin-dashboard.html";
 }
 
 /* UTILITIES */
@@ -652,7 +551,6 @@ function escapeHTML(value){
 
 function money(value){
  const n=Number(value);
-
  if(!Number.isFinite(n))return "৳0.00";
 
  return "৳"+n.toLocaleString("en-BD",{
@@ -663,9 +561,7 @@ function money(value){
 
 function dateTime(value){
  if(!value)return "—";
-
  const d=new Date(value);
-
  if(Number.isNaN(d.getTime()))return "—";
 
  return d.toLocaleString("en-BD",{
@@ -679,7 +575,6 @@ function dateTime(value){
 
 function showNotice(type,message){
  const box=$("notice");
-
  box.className="notice show "+type;
  box.textContent=message;
 }
@@ -712,11 +607,17 @@ document.querySelectorAll(".modal-backdrop").forEach(backdrop=>{
  });
 });
 
+document.addEventListener("keydown",event=>{
+ if(event.key==="Escape"){
+  document.querySelectorAll(".modal-backdrop.open").forEach(modal=>{
+   modal.classList.remove("open");
+  });
+ }
+});
+
 /* API */
 async function apiRequest(path,options={}){
- if(!token){
-  throw new Error("Login required.");
- }
+ if(!token)throw new Error("Login required.");
 
  const headers={
   "Accept":"application/json",
@@ -725,25 +626,31 @@ async function apiRequest(path,options={}){
   ...(options.headers||{})
  };
 
- const response=await fetch(API_BASE+path,{
-  ...options,
-  headers,
-  cache:"no-store"
- });
+ let response;
+
+ try{
+  response=await fetch(API_BASE+path,{
+   ...options,
+   headers,
+   cache:"no-store"
+  });
+ }catch(error){
+  throw new Error("Cannot connect to server. Check your internet connection.");
+ }
 
  const data=await response.json().catch(()=>({}));
 
  if(response.status===401){
   localStorage.removeItem(TOKEN_KEY);
   sessionStorage.removeItem(TOKEN_KEY);
-
-  location.replace("login.html");
-
+  localStorage.removeItem(USER_KEY);
+  sessionStorage.removeItem(USER_KEY);
+  location.replace("../login.html");
   throw new Error("Your session has expired.");
  }
 
  if(response.status===403){
-  throw new Error("Admin permission required.");
+  throw new Error(data.message||"Admin permission required.");
  }
 
  if(!response.ok||data.success===false){
@@ -758,41 +665,37 @@ async function verifyAdmin(){
  token=getToken();
 
  if(!token){
-  location.replace("login.html");
+  location.replace("../login.html");
   throw new Error("Login required.");
  }
 
  const data=await apiRequest("/auth/me");
-
- const user=data.user||data.profile;
+ const user=data.user||data.profile||data;
 
  if(!user){
   throw new Error("Unable to verify your account.");
  }
 
  if(String(user.role||"").toLowerCase()!=="admin"){
-  location.replace("dashboard.html");
+  location.replace("../dashboard.html");
   throw new Error("Admin access required.");
  }
 
  const name=String(
-  user.full_name||
-  user.fullName||
-  "Admin"
+  user.full_name||user.fullName||user.name||"Admin"
  );
 
- $("adminAvatar").textContent=
-  name.split(/\s+/)
-   .slice(0,2)
-   .map(x=>x[0]||"")
-   .join("")
-   .toUpperCase()||"A";
+ $("adminAvatar").textContent=name.split(/\s+/)
+  .slice(0,2)
+  .map(x=>x[0]||"")
+  .join("")
+  .toUpperCase()||"A";
 }
 
 /* STATISTICS */
 function updateStats(){
  const count=status=>withdrawals.filter(
-  item=>String(item.status).toLowerCase()===status
+  item=>String(item.status||"").toLowerCase()===status
  ).length;
 
  $("totalCount").textContent=withdrawals.length;
@@ -825,84 +728,41 @@ function getActions(item){
  const status=String(item.status||"").toLowerCase();
 
  let buttons=`
-  <button
-   class="action view"
-   data-action="view"
-   data-id="${id}"
-   type="button">
-   Details
-  </button>
+  <button class="action view" data-action="view"
+   data-id="${id}" type="button">Details</button>
  `;
 
  if(canViewPaymentDetails(status)){
   buttons+=`
-   <button
-    class="action payment"
-    data-action="payment"
-    data-id="${id}"
-    type="button">
-    Payment Info
-   </button>
+   <button class="action payment" data-action="payment"
+    data-id="${id}" type="button">Payment Info</button>
   `;
  }
 
  if(status==="pending"){
   buttons+=`
-   <button
-    class="action approve"
-    data-action="approve"
-    data-id="${id}"
-    type="button">
-    Approve
-   </button>
-
-   <button
-    class="action reject"
-    data-action="reject"
-    data-id="${id}"
-    type="button">
-    Reject
-   </button>
+   <button class="action approve" data-action="approve"
+    data-id="${id}" type="button">Approve</button>
+   <button class="action reject" data-action="reject"
+    data-id="${id}" type="button">Reject</button>
   `;
  }
 
  if(status==="approved"){
   buttons+=`
-   <button
-    class="action process"
-    data-action="processing"
-    data-id="${id}"
-    type="button">
-    Processing
-   </button>
-
-   <button
-    class="action paid"
-    data-action="paid"
-    data-id="${id}"
-    type="button">
-    Mark Paid
-   </button>
-
-   <button
-    class="action reject"
-    data-action="reject"
-    data-id="${id}"
-    type="button">
-    Reject
-   </button>
+   <button class="action process" data-action="processing"
+    data-id="${id}" type="button">Processing</button>
+   <button class="action paid" data-action="paid"
+    data-id="${id}" type="button">Mark Paid</button>
+   <button class="action reject" data-action="reject"
+    data-id="${id}" type="button">Reject</button>
   `;
  }
 
  if(status==="processing"){
   buttons+=`
-   <button
-    class="action paid"
-    data-action="paid"
-    data-id="${id}"
-    type="button">
-    Mark Paid
-   </button>
+   <button class="action paid" data-action="paid"
+    data-id="${id}" type="button">Mark Paid</button>
   `;
  }
 
@@ -919,44 +779,35 @@ function renderTable(){
   const searchable=[
    item.full_name,
    item.email,
-   item.request_reference,
    item.payment_method,
    item.account_name,
-   item.account_number_masked,
-   item.payment_reference
+   item.account_number_masked
   ].join(" ").toLowerCase();
 
   return (!query||searchable.includes(query))&&
-   (!status||String(item.status).toLowerCase()===status)&&
-   (!method||String(item.payment_method).toLowerCase()===method);
+   (!status||String(item.status||"").toLowerCase()===status)&&
+   (!method||String(item.payment_method||"").toLowerCase()===method);
  });
 
  $("resultCount").textContent=filtered.length+" requests";
 
  if(!filtered.length){
   $("withdrawalTable").innerHTML=`
-   <tr>
-    <td colspan="9" class="empty">
-     No withdrawal requests found.
-    </td>
-   </tr>
+   <tr><td colspan="7" class="empty">
+    No withdrawal requests found.
+   </td></tr>
   `;
   return;
  }
 
  $("withdrawalTable").innerHTML=filtered.map(item=>`
   <tr>
-
    <td>
     <div class="user-name">
      ${escapeHTML(item.full_name||"Member")}
     </div>
     <div class="sub">${escapeHTML(item.email||"")}</div>
     <div class="sub">ID: ${escapeHTML(item.user_id??"—")}</div>
-   </td>
-
-   <td>
-    <strong>${escapeHTML(item.request_reference||"—")}</strong>
    </td>
 
    <td>
@@ -968,20 +819,15 @@ function renderTable(){
     </div>
    </td>
 
-   <td>
-    <span class="amount">${money(item.amount)}</span>
-   </td>
+   <td><span class="amount">${money(item.amount)}</span></td>
 
    <td>${money(item.fee)}</td>
-
-   <td><strong>${money(item.net_amount)}</strong></td>
 
    <td>${statusBadge(item.status)}</td>
 
    <td>${dateTime(item.requested_at)}</td>
 
    <td>${getActions(item)}</td>
-
   </tr>
  `).join("");
 }
@@ -994,11 +840,9 @@ async function loadWithdrawals(){
  $("refreshBtn").textContent="Loading...";
 
  $("withdrawalTable").innerHTML=`
-  <tr>
-   <td colspan="9" class="loading">
-    Loading withdrawal requests...
-   </td>
-  </tr>
+  <tr><td colspan="7" class="loading">
+   Loading withdrawal requests...
+  </td></tr>
  `;
 
  try{
@@ -1009,7 +853,6 @@ async function loadWithdrawals(){
   }
 
   withdrawals=data.withdrawals;
-
   updateStats();
   renderTable();
 
@@ -1017,11 +860,9 @@ async function loadWithdrawals(){
   console.error("Withdrawal loading error:",error);
 
   $("withdrawalTable").innerHTML=`
-   <tr>
-    <td colspan="9" class="empty">
-     ${escapeHTML(error.message)}
-    </td>
-   </tr>
+   <tr><td colspan="7" class="empty">
+    ${escapeHTML(error.message)}
+   </td></tr>
   `;
 
   showNotice("error",error.message);
@@ -1034,9 +875,7 @@ async function loadWithdrawals(){
 
 /* FIND REQUEST */
 function findRequest(id){
- return withdrawals.find(
-  item=>String(item.id)===String(id)
- );
+ return withdrawals.find(item=>String(item.id)===String(id));
 }
 
 /* REQUEST DETAILS */
@@ -1044,18 +883,14 @@ function showDetails(item){
  const status=String(item.status||"").toLowerCase();
 
  const paymentButton=canViewPaymentDetails(status)
-  ?`
-   <button
-    class="btn btn-primary"
-    id="detailsPaymentBtn"
-    type="button">
-    View Full Account Number
-   </button>
-  `
-  :"";
+ ?`
+  <button class="btn btn-primary" id="detailsPaymentBtn" type="button">
+   View Full Account Number
+  </button>
+ `
+ :"";
 
  $("detailsContent").innerHTML=`
-
   <div class="detail-row">
    <span>Member Name</span>
    <strong>${escapeHTML(item.full_name||"—")}</strong>
@@ -1064,11 +899,6 @@ function showDetails(item){
   <div class="detail-row">
    <span>Email</span>
    <strong>${escapeHTML(item.email||"—")}</strong>
-  </div>
-
-  <div class="detail-row">
-   <span>Reference</span>
-   <strong>${escapeHTML(item.request_reference||"—")}</strong>
   </div>
 
   <div class="detail-row">
@@ -1094,11 +924,6 @@ function showDetails(item){
   <div class="detail-row">
    <span>Fee</span>
    <strong>${money(item.fee)}</strong>
-  </div>
-
-  <div class="detail-row">
-   <span>Net Amount</span>
-   <strong>${money(item.net_amount)}</strong>
   </div>
 
   <div class="detail-row">
@@ -1132,21 +957,13 @@ function showDetails(item){
   </div>
 
   <div class="detail-row">
-   <span>Payment Reference</span>
-   <strong>${escapeHTML(item.payment_reference||"—")}</strong>
-  </div>
-
-  <div class="detail-row">
    <span>Admin Note</span>
    <strong>${escapeHTML(item.admin_note||"—")}</strong>
   </div>
 
   ${paymentButton?`
-   <div style="margin-top:16px">
-    ${paymentButton}
-   </div>
+   <div style="margin-top:16px">${paymentButton}</div>
   `:""}
-
  `;
 
  if(paymentButton){
@@ -1162,9 +979,7 @@ function showDetails(item){
 /* SECURE PAYMENT DETAILS */
 async function showPaymentDetails(item){
  $("paymentContent").innerHTML=`
-  <div class="loading">
-   Loading secure payment details...
-  </div>
+  <div class="loading">Loading secure payment details...</div>
  `;
 
  openModal("paymentModal");
@@ -1178,23 +993,10 @@ async function showPaymentDetails(item){
 
   const p=data.payment_details;
 
-  if(!p){
-   throw new Error("Payment details not received.");
-  }
-
-  if(!p.account_number){
-   throw new Error("Full account number is empty.");
-  }
+  if(!p)throw new Error("Payment details not received.");
+  if(!p.account_number)throw new Error("Full account number is empty.");
 
   $("paymentContent").innerHTML=`
-
-   <div class="detail-row">
-    <span>Request Reference</span>
-    <strong>
-     ${escapeHTML(p.request_reference||item.request_reference||"—")}
-    </strong>
-   </div>
-
    <div class="detail-row">
     <span>Payment Method</span>
     <strong>${escapeHTML(p.payment_method||"—")}</strong>
@@ -1206,27 +1008,20 @@ async function showPaymentDetails(item){
    </div>
 
    <div class="account-box">
-
     <div class="sub">FULL PAYMENT ACCOUNT NUMBER</div>
-
     <div class="account-number" id="fullAccountNumber">
      ${escapeHTML(p.account_number)}
     </div>
 
-    <button
-     class="btn btn-primary"
-     id="copyAccountBtn"
-     type="button">
+    <button class="btn btn-primary" id="copyAccountBtn" type="button">
      Copy Account Number
     </button>
-
    </div>
 
    <div class="security-note">
     This full account number is confidential. Use it only to process
     this member's withdrawal payment. Verify the account before sending money.
    </div>
-
   `;
 
   $("copyAccountBtn").addEventListener("click",async()=>{
@@ -1235,28 +1030,22 @@ async function showPaymentDetails(item){
      await navigator.clipboard.writeText(p.account_number);
     }else{
      const input=document.createElement("textarea");
-
      input.value=p.account_number;
      input.style.position="fixed";
      input.style.opacity="0";
-
      document.body.appendChild(input);
      input.select();
 
      const copied=document.execCommand("copy");
-
      input.remove();
 
-     if(!copied){
-      throw new Error("Copy failed");
-     }
+     if(!copied)throw new Error("Copy failed");
     }
 
     $("copyAccountBtn").textContent="Copied Successfully";
 
-   }catch(e){
-    showNotice(
-     "error",
+   }catch(error){
+    showNotice("error",
      "Unable to copy. Please select and copy the number manually."
     );
    }
@@ -1264,10 +1053,7 @@ async function showPaymentDetails(item){
 
  }catch(error){
   $("paymentContent").innerHTML=`
-   <div class="notice show error">
-    ${escapeHTML(error.message)}
-   </div>
-
+   <div class="notice show error">${escapeHTML(error.message)}</div>
    <p class="sub" style="line-height:1.7">
     If this request is Pending, check that the backend payment-details
     route allows pending requests and that the encryption key is configured.
@@ -1278,10 +1064,7 @@ async function showPaymentDetails(item){
 
 /* START ACTION */
 function startAction(action,item){
- currentAction={
-  action,
-  id:item.id
- };
+ currentAction={action,id:item.id};
 
  $("referenceField").hidden=action!=="paid";
  $("noteField").hidden=action!=="reject";
@@ -1321,15 +1104,13 @@ async function executeAction(){
 
  const {action,id}=currentAction;
  const button=$("confirmAction");
-
  let body={};
 
  if(action==="paid"){
   const reference=$("paymentReference").value.trim();
 
   if(reference.length<3||reference.length>150){
-   showNotice(
-    "error",
+   showNotice("error",
     "Enter a valid payment reference (3–150 characters)."
    );
    return;
@@ -1356,8 +1137,7 @@ async function executeAction(){
  try{
   const data=await apiRequest(
    "/wallet/admin/withdrawals/"+
-   encodeURIComponent(id)+
-   paths[action],
+   encodeURIComponent(id)+paths[action],
    {
     method:"POST",
     body:JSON.stringify(body)
@@ -1367,8 +1147,7 @@ async function executeAction(){
   closeModal("actionModal");
   currentAction=null;
 
-  showNotice(
-   "success",
+  showNotice("success",
    data.message||"Withdrawal updated successfully."
   );
 
@@ -1387,13 +1166,9 @@ async function executeAction(){
 /* TABLE ACTION EVENTS */
 $("withdrawalTable").addEventListener("click",event=>{
  const button=event.target.closest("[data-action]");
-
  if(!button)return;
 
- const item=findRequest(
-  decodeURIComponent(button.dataset.id)
- );
-
+ const item=findRequest(decodeURIComponent(button.dataset.id));
  if(!item)return;
 
  const action=button.dataset.action;
@@ -1409,16 +1184,10 @@ $("withdrawalTable").addEventListener("click",event=>{
 
 /* EVENT LISTENERS */
 $("confirmAction").addEventListener("click",executeAction);
-
 $("refreshBtn").addEventListener("click",loadWithdrawals);
-
 $("searchInput").addEventListener("input",renderTable);
-
 $("statusFilter").addEventListener("change",renderTable);
-
 $("methodFilter").addEventListener("change",renderTable);
-
-/* DASHBOARD BUTTON */
 $("dashboardBtn").addEventListener("click",goDashboard);
 
 /* INITIALIZE */
@@ -1426,19 +1195,15 @@ async function initialize(){
  try{
   await verifyAdmin();
   await loadWithdrawals();
-
  }catch(error){
   console.error(error);
-
-  showNotice(
-   "error",
+  showNotice("error",
    error.message||"Unable to initialize admin page."
   );
  }
 }
 
 initialize();
-
 </script>
 
 </body>
