@@ -28,6 +28,10 @@ const ORDER_STATUSES = [
 const MAX_ITEMS = 30;
 const MAX_QUANTITY = 100;
 
+// =====================================================
+// VALIDATION HELPERS
+// =====================================================
+
 function validId(value) {
   return Number.isSafeInteger(Number(value)) && Number(value) > 0;
 }
@@ -72,6 +76,91 @@ function cleanShipping(body) {
     shippingName,
     shippingPhone,
     shippingAddress
+  };
+}
+
+// =====================================================
+// ORDER GPS LOCATION VALIDATION
+// Optional: order can proceed without GPS.
+// No live tracking.
+// =====================================================
+
+function cleanOrderLocation(value) {
+  if (value === undefined || value === null) {
+    return null;
+  }
+
+  if (
+    typeof value !== "object" ||
+    Array.isArray(value)
+  ) {
+    throw Object.assign(
+      new Error("Invalid order location data."),
+      { statusCode: 400 }
+    );
+  }
+
+  const latitude = Number(value.latitude);
+  const longitude = Number(value.longitude);
+  const accuracy = Number(value.accuracy);
+
+  if (
+    !Number.isFinite(latitude) ||
+    latitude < -90 ||
+    latitude > 90
+  ) {
+    throw Object.assign(
+      new Error("Invalid GPS latitude."),
+      { statusCode: 400 }
+    );
+  }
+
+  if (
+    !Number.isFinite(longitude) ||
+    longitude < -180 ||
+    longitude > 180
+  ) {
+    throw Object.assign(
+      new Error("Invalid GPS longitude."),
+      { statusCode: 400 }
+    );
+  }
+
+  if (
+    !Number.isFinite(accuracy) ||
+    accuracy < 0 ||
+    accuracy > 100000
+  ) {
+    throw Object.assign(
+      new Error("Invalid GPS accuracy."),
+      { statusCode: 400 }
+    );
+  }
+
+  const capturedAt = value.capturedAt
+    ? new Date(value.capturedAt)
+    : new Date();
+
+  if (Number.isNaN(capturedAt.getTime())) {
+    throw Object.assign(
+      new Error("Invalid GPS capture time."),
+      { statusCode: 400 }
+    );
+  }
+
+  if (capturedAt.getTime() > Date.now() + 5 * 60 * 1000) {
+    throw Object.assign(
+      new Error("Invalid GPS capture time."),
+      { statusCode: 400 }
+    );
+  }
+
+  return {
+    latitude,
+    longitude,
+    accuracy,
+    capturedAt: capturedAt.toISOString(),
+    source: "gps"
   };
 }
 
@@ -172,6 +261,11 @@ router.post("/", authenticateToken, async (req, res, next) => {
       });
     }
 
+    // GPS location is optional.
+    const orderLocation = cleanOrderLocation(
+      body.orderLocation
+    );
+
     // Combine duplicate items.
     const itemMap = new Map();
 
@@ -257,8 +351,6 @@ router.post("/", authenticateToken, async (req, res, next) => {
       let result;
 
       if (isPackage) {
-        // LEFT JOIN allows packages with 1, 2 or 3 products.
-        // Only the package row is locked here.
         result = await client.query(
           `
           SELECT
@@ -421,11 +513,17 @@ router.post("/", authenticateToken, async (req, res, next) => {
         status,
         payment_method,
         payment_status,
-        commission_status
+        commission_status,
+        order_location_latitude,
+        order_location_longitude,
+        order_location_accuracy,
+        order_location_captured_at,
+        order_location_source
       )
       VALUES (
         $1, $2, $3, $4, $5, $6,
-        'pending', 'wallet', 'paid', 'not_eligible'
+        'pending', 'wallet', 'paid', 'not_eligible',
+        $7, $8, $9, $10, $11
       )
       RETURNING *`,
       [
@@ -434,7 +532,12 @@ router.post("/", authenticateToken, async (req, res, next) => {
         totalAmount.toFixed(2),
         shipping.shippingName,
         shipping.shippingPhone,
-        shipping.shippingAddress
+        shipping.shippingAddress,
+        orderLocation ? orderLocation.latitude : null,
+        orderLocation ? orderLocation.longitude : null,
+        orderLocation ? orderLocation.accuracy : null,
+        orderLocation ? orderLocation.capturedAt : null,
+        orderLocation ? orderLocation.source : null
       ]
     );
 
@@ -523,12 +626,7 @@ router.post("/", authenticateToken, async (req, res, next) => {
     await client.query("COMMIT");
     transactionStarted = false;
 
-    // =================================================
     // ADMIN PUSH: NEW ORDER
-    // Sends only after successful database commit.
-    // Push failure will not cancel the customer's order.
-    // =================================================
-
     sendAdminPush("new_order", {
       reference: orderNumber,
       message: `A new order of ${totalAmount.toFixed(2)} has been placed.`
@@ -554,6 +652,11 @@ router.post("/", authenticateToken, async (req, res, next) => {
         shipping_name: order.shipping_name,
         shipping_phone: order.shipping_phone,
         shipping_address: order.shipping_address,
+        order_location_latitude: order.order_location_latitude,
+        order_location_longitude: order.order_location_longitude,
+        order_location_accuracy: order.order_location_accuracy,
+        order_location_captured_at: order.order_location_captured_at,
+        order_location_source: order.order_location_source,
         items: orderItems.map(item => ({
           type: item.type,
           productId: item.productId,
@@ -610,6 +713,11 @@ router.get("/", authenticateToken, async (req, res, next) => {
         o.refund_requested_at,
         o.refund_confirmed_at,
         o.refund_admin_note,
+        o.order_location_latitude,
+        o.order_location_longitude,
+        o.order_location_accuracy,
+        o.order_location_captured_at,
+        o.order_location_source,
         o.created_at,
         o.updated_at,
 
@@ -681,6 +789,11 @@ router.get(
           o.refund_requested_at,
           o.refund_confirmed_at,
           o.refund_admin_note,
+          o.order_location_latitude,
+          o.order_location_longitude,
+          o.order_location_accuracy,
+          o.order_location_captured_at,
+          o.order_location_source,
           o.created_at,
           o.updated_at,
 
@@ -726,15 +839,6 @@ router.get(
 // =====================================================
 // PATCH /api/orders/:id/status
 // Admin: অর্ডারের অবস্থা পরিবর্তন করবে.
-//
-// Delivered:
-// - Mark order as delivered.
-// - Prepare 10-level commission.
-// - Release eligible commissions.
-//
-// Cancelled:
-// - No automatic refund.
-// - Refund confirmation handled by refund.routes.js.
 // =====================================================
 
 router.patch(
@@ -910,8 +1014,6 @@ router.patch(
         );
 
       } else if (status === "cancelled") {
-        // Cancellation does not automatically refund money.
-        // Refund confirmation is handled separately.
         result = await client.query(
           `UPDATE orders
            SET
