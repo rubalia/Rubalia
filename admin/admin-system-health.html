@@ -3,844 +3,1153 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#071a35">
-<title>System Health | Rubalia Network</title>
+<meta name="description" content="RUBALIA NETWORK Admin System Health">
+<meta http-equiv="Cache-Control" content="no-store">
+<title>System Health | RUBALIA NETWORK</title>
 
 <style>
 :root{
  --navy:#071a35;
  --navy2:#102b50;
- --blue:#1765a8;
- --gold:#d6ad55;
- --gold2:#f1d58e;
- --bg:#f3f6fb;
+ --gold:#d9ad55;
+ --bg:#f3f5f9;
  --white:#fff;
- --text:#17263d;
- --muted:#7b8798;
- --border:#e4eaf2;
- --green:#16865b;
- --red:#d84b4b;
- --orange:#d58a25;
- --shadow:0 8px 24px rgba(7,26,53,.06);
+ --text:#17243a;
+ --muted:#8290a4;
+ --border:#e6eaf0;
+ --green:#159b68;
+ --green-bg:#e8f7ef;
+ --red:#dc4545;
+ --red-bg:#fff0f0;
+ --orange:#d98a20;
+ --orange-bg:#fff6e8;
+ --blue:#3478d4;
+ --blue-bg:#edf4ff;
+ --shadow:0 5px 22px rgba(7,26,53,.055);
 }
+
 *{box-sizing:border-box;margin:0;padding:0}
+
 body{
  font-family:Arial,Helvetica,sans-serif;
  background:var(--bg);
  color:var(--text);
+ min-height:100vh;
 }
-button{font:inherit;cursor:pointer}
-a{text-decoration:none;color:inherit}
 
-.sidebar{
- width:250px;background:var(--navy);color:white;
- position:fixed;left:0;top:0;bottom:0;
- overflow-y:auto;padding:22px 15px;z-index:20;
-}
-.brand{
- display:flex;align-items:center;gap:11px;
- padding:5px 8px 25px;
- border-bottom:1px solid rgba(255,255,255,.12);
- margin-bottom:20px;
-}
-.brand-logo{
- width:42px;height:42px;border-radius:13px;
- background:linear-gradient(135deg,var(--gold),#fff0bd);
- color:var(--navy);display:grid;place-items:center;
- font-weight:900;font-size:22px;
-}
-.brand h2{font-size:17px;letter-spacing:1px}
-.brand small{display:block;color:#b9c8dc;font-size:10px;margin-top:4px}
-.nav-title{
- color:#8498b5;font-size:10px;font-weight:bold;
- letter-spacing:1.5px;padding:13px 10px 8px;
-}
-.nav a{
- display:flex;align-items:center;gap:11px;
- padding:11px 12px;margin:3px 0;border-radius:9px;
- color:#c5d2e4;font-size:12px;transition:.2s;
-}
-.nav a:hover,.nav a.active{
- background:rgba(214,173,85,.15);color:var(--gold2);
-}
-.nav .ico{width:20px;text-align:center;font-size:15px}
-.sidebar-note{
- margin:22px 5px 5px;padding:13px;
- border:1px solid rgba(255,255,255,.12);
- border-radius:10px;color:#b9c8dc;
- font-size:10px;line-height:1.7;
-}
-.main{margin-left:250px;min-height:100vh}
+button{font-family:inherit;cursor:pointer}
+
 .topbar{
- background:white;height:70px;padding:0 28px;
- display:flex;align-items:center;justify-content:space-between;
- border-bottom:1px solid var(--border);
- position:sticky;top:0;z-index:10;
+ background:linear-gradient(120deg,var(--navy),var(--navy2));
+ color:white;
+ padding:15px 18px;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px;
+ position:sticky;
+ top:0;
+ z-index:50;
+ box-shadow:0 4px 15px rgba(0,0,0,.12);
 }
-.top-left{display:flex;align-items:center;gap:13px}
-.menu-btn{
- display:none;border:0;background:#edf2f8;
- padding:9px 12px;border-radius:8px;
-}
-.topbar h3{font-size:16px}
-.topbar small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
-.top-right{display:flex;align-items:center;gap:12px}
-.live-tag{
- background:#e8f7ef;color:var(--green);
- border:1px solid #c9ead8;border-radius:30px;
- padding:7px 11px;font-size:10px;font-weight:bold;
-}
-.admin-avatar{
- width:35px;height:35px;border-radius:50%;
- background:var(--navy2);color:var(--gold2);
- display:grid;place-items:center;font-weight:bold;
-}
-.content{padding:25px 28px 40px;max-width:1500px;margin:auto}
-.page-heading{
- display:flex;justify-content:space-between;
- align-items:flex-start;gap:15px;margin-bottom:20px;
-}
-.page-heading h1{font-size:23px;color:var(--navy)}
-.page-heading p{
- font-size:12px;color:var(--muted);
- margin-top:7px;line-height:1.6;
-}
-.btn{
- border:0;border-radius:8px;padding:10px 14px;
- font-size:11px;font-weight:bold;
- display:inline-flex;align-items:center;gap:7px;
-}
-.btn-primary{background:var(--navy);color:white}
-.btn-gold{background:var(--gold);color:var(--navy)}
-.btn:disabled{opacity:.6;cursor:not-allowed}
 
-.notice{
- padding:13px 15px;border-radius:10px;
- border:1px solid #c9ead8;background:#effaf3;
- color:#276b49;font-size:11px;line-height:1.7;
- margin-bottom:20px;
+.brand{display:flex;align-items:center;gap:11px}
+
+.brand-logo{
+ width:39px;height:39px;border-radius:12px;
+ display:grid;place-items:center;
+ background:linear-gradient(135deg,var(--gold),#f1d58c);
+ color:var(--navy);font-size:19px;font-weight:900;
 }
-.notice.error{
- background:#fff0f0;border-color:#f3cccc;color:#a33;
+
+.brand-name{font-size:14px;font-weight:900;letter-spacing:1px}
+.brand-sub{font-size:10px;color:#c5d2e4;margin-top:4px;letter-spacing:1.2px}
+
+.header-actions{display:flex;gap:8px}
+
+.icon-btn{
+ width:38px;height:38px;
+ border:1px solid rgba(255,255,255,.18);
+ background:rgba(255,255,255,.08);
+ color:white;border-radius:11px;font-size:18px;
 }
-.grid{
- display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
- gap:14px;margin-bottom:20px;
+
+.main{width:100%;max-width:1250px;padding:22px 16px 45px;margin:auto}
+
+.page-heading{
+ display:flex;align-items:flex-start;justify-content:space-between;
+ gap:15px;margin-bottom:20px;
 }
-.stat{
+
+.page-heading h1{color:var(--navy);font-size:23px;font-weight:900}
+.page-heading p{font-size:12px;color:var(--muted);margin-top:7px;line-height:1.5}
+
+.refresh-btn{
+ border:0;border-radius:10px;padding:11px 15px;
+ background:var(--navy);color:white;font-size:12px;font-weight:800;
+ display:flex;align-items:center;gap:7px;white-space:nowrap;
+}
+
+.refresh-btn:disabled{opacity:.6;cursor:wait}
+
+.error-box{
+ display:none;background:var(--red-bg);
+ border:1px solid #ffd4d4;color:#b83232;
+ padding:13px;border-radius:11px;margin-bottom:15px;
+ font-size:12px;line-height:1.6;
+}
+
+.status-banner{
+ background:linear-gradient(120deg,#102b50,#071a35);
+ border-radius:16px;padding:19px;color:white;
+ display:flex;align-items:center;justify-content:space-between;
+ gap:15px;margin-bottom:19px;box-shadow:var(--shadow);
+}
+
+.status-left{display:flex;align-items:center;gap:13px;min-width:0}
+
+.status-indicator{
+ width:45px;height:45px;border-radius:50%;
+ display:grid;place-items:center;
+ background:rgba(21,155,104,.2);
+ border:1px solid rgba(87,224,163,.35);
+ color:#67e2ac;font-size:21px;flex-shrink:0;
+}
+
+.status-banner.degraded .status-indicator{
+ background:rgba(220,69,69,.2);
+ border-color:rgba(255,120,120,.4);color:#ff8585;
+}
+
+.status-banner.loading .status-indicator{color:var(--gold)}
+
+.status-title{font-size:15px;font-weight:900}
+.status-description{font-size:11px;color:#b9c8dc;margin-top:5px;line-height:1.5}
+.last-check{font-size:10px;color:#d0d9e6;margin-top:5px}
+
+.status-badge{
+ padding:7px 11px;border-radius:20px;
+ background:rgba(21,155,104,.18);color:#79e6b4;
+ font-size:10px;font-weight:900;letter-spacing:.6px;white-space:nowrap;
+}
+
+.status-banner.degraded .status-badge{background:rgba(220,69,69,.18);color:#ffaaaa}
+.status-banner.loading .status-badge{background:rgba(217,173,85,.15);color:#f1d58c}
+
+.section-title{
+ color:var(--navy);font-size:14px;font-weight:900;
+ margin:24px 0 12px;display:flex;align-items:center;gap:8px;
+}
+
+.section-title:before{
+ content:"";width:4px;height:17px;
+ background:var(--gold);border-radius:5px;
+}
+
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+
+.metric-card{
  background:white;border:1px solid var(--border);
- border-radius:12px;padding:17px;box-shadow:var(--shadow);
+ border-radius:14px;padding:16px;box-shadow:var(--shadow);min-width:0;
 }
-.stat-top{display:flex;justify-content:space-between;align-items:center}
-.stat-label{font-size:11px;color:var(--muted)}
-.stat-icon{
+
+.metric-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.metric-label{font-size:11px;font-weight:700;color:var(--muted)}
+
+.metric-icon{
  width:34px;height:34px;border-radius:10px;
- background:#edf3fa;display:grid;place-items:center;font-size:16px;
+ display:grid;place-items:center;font-size:16px;
+ background:var(--blue-bg);color:var(--blue);flex-shrink:0;
 }
-.stat-value{
- font-size:23px;font-weight:800;color:var(--navy);
- margin-top:13px;
-}
-.stat-foot{font-size:10px;color:var(--muted);margin-top:7px}
-.section{
- background:white;border:1px solid var(--border);
- border-radius:12px;padding:18px;box-shadow:var(--shadow);
- margin-bottom:18px;
-}
-.section-head{
- display:flex;justify-content:space-between;
- align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px;
-}
-.section-head h3{font-size:14px;color:var(--navy)}
-.section-head p{font-size:10px;color:var(--muted);margin-top:5px}
-.status{
- display:inline-block;padding:5px 8px;border-radius:30px;
- font-size:9px;font-weight:bold;
-}
-.status.good{background:#e8f7ef;color:#16865b}
-.status.warn{background:#fff2df;color:#bd791c}
-.status.off{background:#f1f2f5;color:#697587}
-.status.bad{background:#fff0f0;color:#d84b4b}
-.service-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.service{
- border:1px solid var(--border);border-radius:10px;padding:14px;
-}
-.service-top{
- display:flex;justify-content:space-between;
- gap:8px;align-items:center;
-}
-.service strong{font-size:12px;color:var(--navy)}
-.service p{
- font-size:10px;color:var(--muted);
- line-height:1.5;margin-top:10px;
-}
-.service small{
- display:block;font-size:9px;color:var(--muted);margin-top:9px;
-}
-.two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.metric{
- border:1px solid var(--border);border-radius:10px;padding:15px;
-}
-.metric-label{font-size:10px;color:var(--muted)}
+
+.metric-card.green .metric-icon{background:var(--green-bg);color:var(--green)}
+.metric-card.red .metric-icon{background:var(--red-bg);color:var(--red)}
+.metric-card.gold .metric-icon{background:var(--orange-bg);color:var(--orange)}
+
 .metric-value{
- font-size:20px;color:var(--navy);
- font-weight:bold;margin:10px 0;
+ font-size:24px;font-weight:900;color:var(--navy);
+ margin-top:14px;overflow-wrap:anywhere;
 }
-.metric-note{font-size:10px;color:var(--muted)}
-.health-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+
+.metric-sub{font-size:10px;color:var(--muted);margin-top:7px;line-height:1.5}
+
+.progress-track{
+ width:100%;height:7px;background:#edf0f5;
+ border-radius:10px;margin-top:13px;overflow:hidden;
+}
+
+.progress-fill{
+ height:100%;width:0%;background:var(--blue);
+ border-radius:10px;transition:width .3s;
+}
+
+.progress-fill.warning{background:var(--orange)}
+.progress-fill.danger{background:var(--red)}
+
+.info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+
+.info-card{
+ background:white;border:1px solid var(--border);
+ border-radius:14px;padding:17px;box-shadow:var(--shadow);min-width:0;
+}
+
+.info-card h3{font-size:13px;color:var(--navy);margin-bottom:15px;font-weight:900}
+
 .info-row{
- display:flex;justify-content:space-between;align-items:center;
- gap:10px;padding:12px 0;border-bottom:1px solid #edf0f5;
- font-size:11px;
+ display:flex;justify-content:space-between;gap:12px;
+ padding:11px 0;border-bottom:1px solid #f0f2f6;font-size:11px;
 }
-.info-row:last-child{border:0}
+
+.info-row:last-child{border-bottom:0}
 .info-row span:first-child{color:var(--muted)}
-.table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:580px}
+.info-row strong{color:var(--navy);text-align:right;overflow-wrap:anywhere}
+
+.connection{display:inline-flex;align-items:center;gap:6px;font-weight:900}
+.connection:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green)}
+.connection.offline:before{background:var(--red)}
+
+.table-card{
+ background:white;border:1px solid var(--border);
+ border-radius:14px;overflow:hidden;box-shadow:var(--shadow);
+}
+
+.table-header{
+ padding:15px 16px;display:flex;align-items:center;
+ justify-content:space-between;gap:10px;border-bottom:1px solid var(--border);
+}
+
+.table-header h3{font-size:13px;color:var(--navy)}
+.table-header span{color:var(--muted);font-size:10px}
+
+.table-wrap{width:100%;overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:680px}
+
 th{
- text-align:left;background:#f6f8fb;color:#738096;
- font-size:10px;padding:12px 11px;white-space:nowrap;
+ background:#f8f9fc;color:#8490a2;font-size:10px;
+ text-align:left;padding:12px 13px;white-space:nowrap;
 }
+
 td{
- padding:13px 11px;border-bottom:1px solid #edf0f5;
- font-size:11px;white-space:nowrap;
+ padding:13px;border-top:1px solid #f0f2f6;
+ font-size:11px;color:#3e4d62;white-space:nowrap;
 }
-tr:last-child td{border-bottom:0}
-.footer{
- text-align:center;color:#9aa5b4;font-size:10px;padding:20px 0 5px;
+
+.method{
+ display:inline-block;padding:5px 7px;border-radius:6px;
+ background:var(--blue-bg);color:var(--blue);font-size:9px;font-weight:900;
 }
-.toast{
- position:fixed;bottom:20px;right:20px;background:var(--navy);
- color:white;padding:12px 17px;border-radius:9px;
- font-size:11px;z-index:80;opacity:0;
- transform:translateY(10px);transition:.25s;pointer-events:none;
+
+.method.post{background:#e8f7ef;color:#159b68}
+.method.delete{background:var(--red-bg);color:var(--red)}
+.method.patch,.method.put{background:var(--orange-bg);color:var(--orange)}
+
+.http-status{
+ display:inline-block;padding:5px 8px;border-radius:6px;
+ background:var(--green-bg);color:var(--green);font-weight:900;font-size:10px;
 }
-.toast.show{opacity:1;transform:translateY(0)}
-@media(max-width:1100px){
- .grid{grid-template-columns:repeat(2,1fr)}
- .service-grid{grid-template-columns:repeat(2,1fr)}
+
+.http-status.error{background:var(--red-bg);color:var(--red)}
+
+.empty,.loading-text{
+ text-align:center;padding:27px 15px;color:var(--muted);font-size:12px;
 }
+
+.footer{text-align:center;color:#9aa5b4;font-size:10px;padding:25px 10px 5px}
+
+.spin{display:inline-block;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
 @media(max-width:850px){
- .sidebar{transform:translateX(-100%);transition:.25s}
- .sidebar.open{transform:translateX(0)}
- .main{margin-left:0}
- .menu-btn{display:block}
- .topbar{padding:0 16px}
- .content{padding:20px 15px 35px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-@media(max-width:600px){
- .page-heading{flex-direction:column}
- .two-col,.health-grid{grid-template-columns:1fr}
- .service-grid{grid-template-columns:1fr}
- .grid{gap:10px}
- .stat{padding:13px}
- .stat-value{font-size:20px}
- .topbar h3{font-size:13px}
- .live-tag{font-size:9px}
+
+@media(max-width:520px){
+ .main{padding:18px 12px 35px}
+ .topbar{padding:13px 14px}
+ .page-heading h1{font-size:20px}
+ .page-heading p{font-size:11px}
+ .refresh-btn{padding:10px 11px;font-size:11px}
+ .status-banner{padding:15px}
+ .status-title{font-size:13px}
+ .status-description{font-size:10px}
+ .status-badge{font-size:9px;padding:6px 8px}
+ .metric-card{padding:13px}
+ .metric-value{font-size:21px}
+ .metric-label{font-size:10px}
+ .metric-icon{width:30px;height:30px}
+ .info-grid{grid-template-columns:1fr}
 }
 </style>
 </head>
 
 <body>
 
-<aside class="sidebar" id="sidebar">
+<header class="topbar">
  <div class="brand">
   <div class="brand-logo">R</div>
   <div>
-   <h2>RUBALIA</h2>
-   <small>NETWORK ADMIN PANEL</small>
+   <div class="brand-name">RUBALIA NETWORK</div>
+   <div class="brand-sub">ADMIN CONTROL CENTER</div>
   </div>
  </div>
 
- <nav class="nav">
-  <div class="nav-title">MAIN MENU</div>
-  <a href="admin-dashboard.html"><span class="ico">▦</span> Dashboard</a>
-  <a href="admin-users.html"><span class="ico">♙</span> Users</a>
-  <a href="admin-partners.html"><span class="ico">♧</span> Partners</a>
-  <a href="admin-applications.html"><span class="ico">▤</span> Applications</a>
-
-  <div class="nav-title">BUSINESS MANAGEMENT</div>
-  <a href="admin-products.html"><span class="ico">▣</span> Products</a>
-  <a href="admin-orders.html"><span class="ico">▤</span> Orders</a>
-  <a href="admin-payments.html"><span class="ico">৳</span> Payments</a>
-  <a href="admin-withdrawals.html"><span class="ico">⇧</span> Withdrawals</a>
-  <a href="admin-commissions.html"><span class="ico">％</span> Commissions</a>
-
-  <div class="nav-title">COMMUNICATION</div>
-  <a href="admin-announcements.html"><span class="ico">♢</span> Announcements</a>
-  <a href="admin-support.html"><span class="ico">✉</span> Support</a>
-
-  <div class="nav-title">SYSTEM MANAGEMENT</div>
-  <a href="admin-settings.html"><span class="ico">⚙</span> Settings</a>
-  <a href="admin-reports.html"><span class="ico">▥</span> Reports</a>
-  <a href="admin-audit-logs.html"><span class="ico">◷</span> Audit Logs</a>
-  <a href="admin-roles.html"><span class="ico">♙</span> Roles & Permissions</a>
-  <a href="admin-security.html"><span class="ico">⬡</span> Security Center</a>
-  <a href="admin-backup.html"><span class="ico">▧</span> Backup & Restore</a>
-  <a href="admin-database.html"><span class="ico">▤</span> Database Management</a>
-  <a class="active" href="admin-system-health.html"><span class="ico">♥</span> System Health</a>
-
-  <div class="nav-title">WEBSITE</div>
-  <a href="index.html"><span class="ico">⌂</span> Visit Website</a>
- </nav>
-
- <div class="sidebar-note">
-  <strong>LIVE MONITORING</strong><br>
-  Backend and database status are checked using the Rubalia health API.
- </div>
-</aside>
-
-<main class="main">
-
-<header class="topbar">
- <div class="top-left">
-  <button class="menu-btn" onclick="toggleSidebar()">☰</button>
-  <div>
-   <h3>System Health Monitoring</h3>
-   <small>System Management / Health Monitor</small>
-  </div>
- </div>
- <div class="top-right">
-  <span class="live-tag">LIVE MONITORING</span>
-  <div class="admin-avatar">A</div>
+ <div class="header-actions">
+  <button class="icon-btn" onclick="goBack()" title="Back to Admin">←</button>
  </div>
 </header>
 
-<div class="content">
+<main class="main">
 
  <div class="page-heading">
   <div>
-   <h1>System Health Center</h1>
-   <p>Live backend API and PostgreSQL connectivity monitoring.</p>
+   <h1>System Health</h1>
+   <p>Monitor your server, database and API performance.</p>
   </div>
-  <button class="btn btn-gold" id="refreshBtn" onclick="checkHealth(true)">
-   ↻ Check Now
+
+  <button class="refresh-btn" id="refreshBtn" onclick="loadSystemHealth()">
+   <span id="refreshIcon">↻</span> Refresh
   </button>
  </div>
 
- <div class="notice" id="connectionNotice">
-  Connecting to Rubalia backend. Please wait...
+ <div class="error-box" id="errorBox"></div>
+
+ <div class="status-banner loading" id="statusBanner">
+  <div class="status-left">
+   <div class="status-indicator" id="statusIcon">◌</div>
+   <div>
+    <div class="status-title" id="statusTitle">Checking System...</div>
+    <div class="status-description" id="statusDescription">
+     Connecting to Rubalia Network API.
+    </div>
+    <div class="last-check" id="lastCheck">Waiting for first response...</div>
+   </div>
+  </div>
+  <div class="status-badge" id="statusBadge">CHECKING</div>
  </div>
 
- <!-- TOP STATS -->
+ <div class="section-title">API Request Statistics</div>
+
  <div class="grid">
 
-  <div class="stat">
-   <div class="stat-top">
-    <span class="stat-label">Server Status</span>
-    <span class="stat-icon">🖥️</span>
+  <div class="metric-card">
+   <div class="metric-top">
+    <div class="metric-label">Total Requests</div>
+    <div class="metric-icon">↗</div>
    </div>
-   <div class="stat-value" id="serverStatus">Checking...</div>
-   <div class="stat-foot" id="serverFoot">Waiting for health check</div>
+   <div class="metric-value" id="totalRequests">—</div>
+   <div class="metric-sub">All recorded API requests</div>
   </div>
 
-  <div class="stat">
-   <div class="stat-top">
-    <span class="stat-label">API Status</span>
-    <span class="stat-icon">🔗</span>
+  <div class="metric-card green">
+   <div class="metric-top">
+    <div class="metric-label">Successful Requests</div>
+    <div class="metric-icon">✓</div>
    </div>
-   <div class="stat-value" id="apiStatus">Checking...</div>
-   <div class="stat-foot" id="apiFoot">Waiting for response</div>
+   <div class="metric-value" id="successfulRequests">—</div>
+   <div class="metric-sub">HTTP status below 400</div>
   </div>
 
-  <div class="stat">
-   <div class="stat-top">
-    <span class="stat-label">Database Status</span>
-    <span class="stat-icon">🗄️</span>
+  <div class="metric-card red">
+   <div class="metric-top">
+    <div class="metric-label">Failed Requests</div>
+    <div class="metric-icon">!</div>
    </div>
-   <div class="stat-value" id="databaseStatus">Checking...</div>
-   <div class="stat-foot" id="databaseFoot">Waiting for database result</div>
+   <div class="metric-value" id="failedRequests">—</div>
+   <div class="metric-sub">HTTP status 400 or above</div>
   </div>
 
-  <div class="stat">
-   <div class="stat-top">
-    <span class="stat-label">API Response Time</span>
-    <span class="stat-icon">⚡</span>
+  <div class="metric-card gold">
+   <div class="metric-top">
+    <div class="metric-label">Requests (24 Hours)</div>
+    <div class="metric-icon">◷</div>
    </div>
-   <div class="stat-value" id="responseTime">--</div>
-   <div class="stat-foot">Latest health API request</div>
+   <div class="metric-value" id="requests24h">—</div>
+   <div class="metric-sub">Recorded in the last 24 hours</div>
+  </div>
+
+  <div class="metric-card red">
+   <div class="metric-top">
+    <div class="metric-label">Errors (24 Hours)</div>
+    <div class="metric-icon">⚠</div>
+   </div>
+   <div class="metric-value" id="errors24h">—</div>
+   <div class="metric-sub">Failed API requests in 24 hours</div>
+  </div>
+
+  <div class="metric-card">
+   <div class="metric-top">
+    <div class="metric-label">API Success Rate</div>
+    <div class="metric-icon">%</div>
+   </div>
+   <div class="metric-value" id="successRate">—</div>
+   <div class="progress-track">
+    <div class="progress-fill" id="successProgress"></div>
+   </div>
+   <div class="metric-sub">Based on recorded requests</div>
+  </div>
+
+  <div class="metric-card">
+   <div class="metric-top">
+    <div class="metric-label">Database Response</div>
+    <div class="metric-icon">◉</div>
+   </div>
+   <div class="metric-value" id="dbResponse">—</div>
+   <div class="metric-sub">PostgreSQL health check</div>
+  </div>
+
+  <div class="metric-card">
+   <div class="metric-top">
+    <div class="metric-label">API Response Time</div>
+    <div class="metric-icon">◷</div>
+   </div>
+   <div class="metric-value" id="apiResponse">—</div>
+   <div class="metric-sub">Health endpoint duration</div>
   </div>
 
  </div>
 
- <!-- SERVICE STATUS -->
- <section class="section">
-  <div class="section-head">
-   <div>
-    <h3>Service Status Overview</h3>
-    <p>Live results from the backend health endpoint.</p>
+ <div class="section-title">Server Information</div>
+
+ <div class="info-grid">
+
+  <div class="info-card">
+   <h3>Server Details</h3>
+
+   <div class="info-row">
+    <span>Server Status</span>
+    <strong class="connection" id="serverStatus">Online</strong>
    </div>
-   <span class="status off" id="overallBadge">CHECKING</span>
+
+   <div class="info-row">
+    <span>Service</span>
+    <strong>RUBALIA NETWORK API</strong>
+   </div>
+
+   <div class="info-row">
+    <span>Node.js Version</span>
+    <strong id="nodeVersion">—</strong>
+   </div>
+
+   <div class="info-row">
+    <span>Environment</span>
+    <strong id="environment">—</strong>
+   </div>
+
+   <div class="info-row">
+    <span>Platform</span>
+    <strong id="platform">—</strong>
+   </div>
+
+   <div class="info-row">
+    <span>Architecture</span>
+    <strong id="architecture">—</strong>
+   </div>
+
+   <div class="info-row">
+    <span>Process Uptime</span>
+    <strong id="processUptime">—</strong>
+   </div>
+
+   <div class="info-row">
+    <span>System Uptime</span>
+    <strong id="systemUptime">—</strong>
+   </div>
   </div>
 
-  <div class="service-grid">
+  <div class="info-card">
+   <h3>Database Information</h3>
 
-   <div class="service">
-    <div class="service-top">
-     <strong>Backend Server</strong>
-     <span class="status off" id="backendBadge">CHECKING</span>
-    </div>
-    <p>Node.js / Express backend availability.</p>
-    <small id="backendDetail">Waiting for server response</small>
+   <div class="info-row">
+    <span>Database</span>
+    <strong>PostgreSQL</strong>
    </div>
 
-   <div class="service">
-    <div class="service-top">
-     <strong>REST API</strong>
-     <span class="status off" id="restBadge">CHECKING</span>
-    </div>
-    <p>Health endpoint response status.</p>
-    <small id="restDetail">Waiting for API response</small>
+   <div class="info-row">
+    <span>Connection</span>
+    <strong class="connection" id="databaseStatus">Checking</strong>
    </div>
 
-   <div class="service">
-    <div class="service-top">
-     <strong>PostgreSQL</strong>
-     <span class="status off" id="dbBadge">CHECKING</span>
-    </div>
-    <p>Database connection test from backend.</p>
-    <small id="dbDetail">Waiting for database result</small>
+   <div class="info-row">
+    <span>Response Time</span>
+    <strong id="databaseTime">—</strong>
    </div>
 
-   <div class="service">
-    <div class="service-top">
-     <strong>Frontend Website</strong>
-     <span class="status off">NOT TESTED</span>
-    </div>
-    <p>Website availability.</p>
-    <small>Not included in current health endpoint</small>
+   <div class="info-row">
+    <span>Health Check</span>
+    <strong id="databaseHealth">—</strong>
    </div>
 
-   <div class="service">
-    <div class="service-top">
-     <strong>Media Storage</strong>
-     <span class="status off">NOT TESTED</span>
-    </div>
-    <p>Product image and media storage.</p>
-    <small>Separate storage check required</small>
+   <div class="info-row">
+    <span>Last Checked</span>
+    <strong id="databaseChecked">—</strong>
    </div>
-
-   <div class="service">
-    <div class="service-top">
-     <strong>Email Service</strong>
-     <span class="status off">NOT TESTED</span>
-    </div>
-    <p>Email provider availability.</p>
-    <small>Separate email monitoring required</small>
-   </div>
-
-  </div>
- </section>
-
- <!-- RESOURCE MONITORING -->
- <section class="section">
-  <div class="section-head">
-   <div>
-    <h3>Server Resource Monitoring</h3>
-    <p>These metrics are not supplied by the current health endpoint.</p>
-   </div>
-   <span class="status off">NOT AVAILABLE</span>
   </div>
 
-  <div class="health-grid">
-   <div class="metric">
-    <div class="metric-label">CPU Usage</div>
-    <div class="metric-value">Not Available</div>
-    <div class="metric-note">Requires server metrics API</div>
+  <div class="info-card">
+   <h3>Memory Usage</h3>
+
+   <div class="info-row">
+    <span>RSS Memory</span>
+    <strong id="memoryRss">—</strong>
    </div>
-   <div class="metric">
-    <div class="metric-label">RAM Usage</div>
-    <div class="metric-value">Not Available</div>
-    <div class="metric-note">Requires server metrics API</div>
+
+   <div class="info-row">
+    <span>Heap Total</span>
+    <strong id="memoryHeapTotal">—</strong>
    </div>
-   <div class="metric">
-    <div class="metric-label">Disk Usage</div>
-    <div class="metric-value">Not Available</div>
-    <div class="metric-note">Requires server metrics API</div>
+
+   <div class="info-row">
+    <span>Heap Used</span>
+    <strong id="memoryHeapUsed">—</strong>
+   </div>
+
+   <div class="info-row">
+    <span>External Memory</span>
+    <strong id="memoryExternal">—</strong>
+   </div>
+
+   <div class="progress-track">
+    <div class="progress-fill" id="memoryProgress"></div>
+   </div>
+
+   <div class="metric-sub" id="memoryPercentage">Heap usage information</div>
+  </div>
+
+  <div class="info-card">
+   <h3>CPU Information</h3>
+
+   <div class="info-row">
+    <span>CPU Cores</span>
+    <strong id="cpuCores">—</strong>
+   </div>
+
+   <div class="info-row">
+    <span>Load Average (1 min)</span>
+    <strong id="cpuLoad1">—</strong>
+   </div>
+
+   <div class="info-row">
+    <span>Load Average (5 min)</span>
+    <strong id="cpuLoad5">—</strong>
+   </div>
+
+   <div class="info-row">
+    <span>Load Average (15 min)</span>
+    <strong id="cpuLoad15">—</strong>
+   </div>
+
+   <div class="metric-sub">
+    CPU load average is not a direct CPU usage percentage.
    </div>
   </div>
- </section>
-
- <!-- SERVER INFORMATION -->
- <div class="two-col">
-
-  <section class="section">
-   <div class="section-head">
-    <div>
-     <h3>Live Health Check Information</h3>
-     <p>Latest actual health API result.</p>
-    </div>
-   </div>
-
-   <div class="info-row">
-    <span>Health Endpoint</span>
-    <strong>/api/health</strong>
-   </div>
-   <div class="info-row">
-    <span>HTTP Status</span>
-    <strong id="httpStatus">Not checked</strong>
-   </div>
-   <div class="info-row">
-    <span>API Service</span>
-    <strong id="serviceName">Not checked</strong>
-   </div>
-   <div class="info-row">
-    <span>API Status</span>
-    <strong id="apiState">Not checked</strong>
-   </div>
-   <div class="info-row">
-    <span>Database Result</span>
-    <strong id="dbState">Not checked</strong>
-   </div>
-   <div class="info-row">
-    <span>Last Health Check</span>
-    <strong id="lastCheck">Not checked</strong>
-   </div>
-  </section>
-
-  <section class="section">
-   <div class="section-head">
-    <div>
-     <h3>Monitoring Configuration</h3>
-     <p>Current browser monitoring settings.</p>
-    </div>
-   </div>
-
-   <div class="info-row">
-    <span>Live API Check</span>
-    <span class="status good">ENABLED</span>
-   </div>
-   <div class="info-row">
-    <span>Automatic Refresh</span>
-    <span class="status good">60 SECONDS</span>
-   </div>
-   <div class="info-row">
-    <span>Manual Refresh</span>
-    <span class="status good">ENABLED</span>
-   </div>
-   <div class="info-row">
-    <span>Database Check</span>
-    <span class="status good">API BASED</span>
-   </div>
-   <div class="info-row">
-    <span>CPU / RAM Metrics</span>
-    <span class="status off">NOT CONFIGURED</span>
-   </div>
-   <div class="info-row">
-    <span>Error History</span>
-    <span class="status off">NOT CONFIGURED</span>
-   </div>
-  </section>
 
  </div>
 
- <!-- CHECK HISTORY -->
- <section class="section">
-  <div class="section-head">
-   <div>
-    <h3>Recent Health Checks</h3>
-    <p>Health check results collected while this page is open.</p>
-   </div>
-   <span class="status good">LIVE SESSION</span>
+ <div class="section-title">Recent API Activity</div>
+
+ <div class="table-card">
+
+  <div class="table-header">
+   <h3>Latest API Requests</h3>
+   <span>Latest 20 recorded requests</span>
   </div>
 
   <div class="table-wrap">
    <table>
     <thead>
      <tr>
-      <th>TIME</th>
-      <th>SERVER</th>
-      <th>DATABASE</th>
-      <th>RESPONSE</th>
-      <th>HTTP</th>
-      <th>RESULT</th>
+      <th>METHOD</th>
+      <th>ENDPOINT</th>
+      <th>STATUS</th>
+      <th>RESPONSE TIME</th>
+      <th>DATE & TIME</th>
      </tr>
     </thead>
-    <tbody id="historyBody">
+
+    <tbody id="recentRequests">
      <tr>
-      <td colspan="6">Waiting for first health check...</td>
+      <td colspan="5" class="loading-text">Loading API activity...</td>
      </tr>
     </tbody>
    </table>
   </div>
- </section>
 
- <div class="footer">
-  © <span id="year"></span> Rubalia Network · Live System Health Center
  </div>
 
-</div>
+ <div class="footer">
+  RUBALIA NETWORK · ADMIN SYSTEM HEALTH
+  <br><br>
+  Auto refresh every 30 seconds
+  <br>
+  <span id="footerTime">Waiting for server...</span>
+ </div>
+
 </main>
 
-<div class="toast" id="toast"></div>
-
 <script>
-const API_HEALTH_URL =
- "https://rubalia.onrender.com/api/health";
+"use strict";
 
-const REFRESH_INTERVAL = 60 * 1000;
+/* =====================================================
+   CONFIGURATION
+===================================================== */
 
-let healthTimer = null;
-let checking = false;
-let historyItems = [];
+const API_BASE = "https://rubalia.onrender.com/api";
+const HEALTH_ENDPOINT = "/admin/system-health";
+const REFRESH_INTERVAL = 30000;
 
-function toggleSidebar(){
- document.getElementById("sidebar").classList.toggle("open");
+let adminToken = "";
+let refreshTimer = null;
+let isLoading = false;
+let isPageActive = true;
+
+
+/* =====================================================
+   AUTHENTICATION
+===================================================== */
+
+function getStoredToken(){
+ return localStorage.getItem("rubalia_token") ||
+        sessionStorage.getItem("rubalia_token") ||
+        "";
+}
+
+function clearLocalSession(){
+ [
+  "rubalia_token",
+  "rubalia_user",
+  "rubalia_last_activity",
+  "token"
+ ].forEach(key=>{
+  localStorage.removeItem(key);
+  sessionStorage.removeItem(key);
+ });
+}
+
+async function validateAdmin(){
+
+ adminToken = getStoredToken();
+
+ if(!adminToken){
+  redirectToLogin();
+  return false;
+ }
+
+ try{
+
+  const response = await fetch(API_BASE + "/auth/me",{
+   method:"GET",
+   headers:{
+    "Authorization":"Bearer " + adminToken,
+    "Accept":"application/json"
+   },
+   cache:"no-store"
+  });
+
+  if(response.status === 401){
+   clearLocalSession();
+   redirectToLogin();
+   return false;
+  }
+
+  if(!response.ok){
+   throw new Error("Unable to verify administrator session.");
+  }
+
+  const data = await response.json();
+
+  const user = data.user || data.profile;
+
+  if(!data.success || !user){
+   throw new Error("Invalid administrator session.");
+  }
+
+  if(String(user.role || "").toLowerCase() !== "admin"){
+   window.location.replace("../dashboard.html");
+   return false;
+  }
+
+  return true;
+
+ }catch(error){
+
+  showError(error.message || "Session verification failed.");
+
+  return false;
+ }
+}
+
+function redirectToLogin(){
+ window.location.replace("../login.html");
+}
+
+
+/* =====================================================
+   API REQUEST
+===================================================== */
+
+async function apiRequest(path){
+
+ if(!adminToken){
+  throw new Error("Administrator session not found.");
+ }
+
+ const response = await fetch(API_BASE + path,{
+  method:"GET",
+  headers:{
+   "Authorization":"Bearer " + adminToken,
+   "Accept":"application/json"
+  },
+  cache:"no-store"
+ });
+
+ if(response.status === 401){
+  clearLocalSession();
+  redirectToLogin();
+  throw new Error("Session expired. Please login again.");
+ }
+
+ if(response.status === 403){
+  throw new Error("You do not have administrator permission.");
+ }
+
+ const data = await response.json().catch(()=>({}));
+
+ if(!response.ok || data.success === false){
+  throw new Error(
+   data.message || "Unable to load system health information."
+  );
+ }
+
+ return data;
+}
+
+
+/* =====================================================
+   HELPERS
+===================================================== */
+
+function byId(id){
+ return document.getElementById(id);
 }
 
 function setText(id,value){
- const el=document.getElementById(id);
- if(el) el.textContent=value;
+ byId(id).textContent = value ?? "—";
 }
 
-function setBadge(id,text,type){
- const el=document.getElementById(id);
- if(!el) return;
- el.textContent=text;
- el.className="status "+type;
+function numberFormat(value){
+ return Number(value || 0).toLocaleString("en-US");
 }
 
-function showToast(message){
- const toast=document.getElementById("toast");
- toast.textContent=message;
- toast.classList.add("show");
- setTimeout(()=>toast.classList.remove("show"),3000);
+function formatMB(value){
+ return numberFormat(value) + " MB";
 }
 
-function formatTime(date){
- return date.toLocaleTimeString([],{
+function formatDate(value){
+
+ if(!value) return "—";
+
+ const date = new Date(value);
+
+ if(Number.isNaN(date.getTime())) return "—";
+
+ return date.toLocaleString("en-GB",{
+  day:"2-digit",
+  month:"short",
+  year:"numeric",
   hour:"2-digit",
   minute:"2-digit",
   second:"2-digit"
  });
 }
 
-function setConnectionNotice(message,isError=false){
- const el=document.getElementById("connectionNotice");
- el.textContent=message;
- el.className=isError?"notice error":"notice";
+function formatDuration(value){
+
+ if(!value) return "—";
+
+ return value.formatted ||
+  `${value.days || 0}d ${value.hours || 0}h ${value.minutes || 0}m`;
 }
 
-function updateHistory(item){
- historyItems.unshift(item);
- historyItems=historyItems.slice(0,10);
+function escapeHTML(value){
 
- const tbody=document.getElementById("historyBody");
-
- tbody.innerHTML=historyItems.map(row=>`
-  <tr>
-   <td>${row.time}</td>
-   <td>${row.server}</td>
-   <td>${row.database}</td>
-   <td>${row.response}</td>
-   <td>${row.http}</td>
-   <td>
-    <span class="status ${row.ok?"good":"bad"}">
-     ${row.ok?"HEALTHY":"FAILED"}
-    </span>
-   </td>
-  </tr>
- `).join("");
+ return String(value ?? "").replace(/[&<>"']/g,char=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#039;"
+ })[char]);
 }
 
-function renderSuccess(data,responseMs,httpCode){
- const serverOk=true;
+function showError(message){
+ const box = byId("errorBox");
+ box.textContent = message;
+ box.style.display = "block";
+}
 
- const dbValue=String(data.database||"").toLowerCase();
- const databaseOk=
-  dbValue==="connected" ||
-  dbValue==="ok" ||
-  dbValue==="available";
+function hideError(){
+ byId("errorBox").style.display = "none";
+}
 
- const apiStatus=String(data.status||"").toLowerCase();
- const apiOk=
-  data.success===true ||
-  apiStatus==="operational" ||
-  apiStatus==="ok";
 
- const overallOk=serverOk && databaseOk && apiOk;
+/* =====================================================
+   STATUS DISPLAY
+===================================================== */
 
- setText("serverStatus","Online");
- setText("serverFoot","Backend responded successfully");
+function updateStatus(data){
 
- setText("apiStatus",apiOk?"Operational":"Degraded");
- setText("apiFoot","HTTP "+httpCode+" response received");
+ const banner = byId("statusBanner");
+ const degraded = data.status !== "operational";
+
+ banner.classList.remove("loading","degraded");
+
+ if(degraded){
+  banner.classList.add("degraded");
+  setText("statusIcon","!");
+  setText("statusTitle","System Degraded");
+  setText("statusDescription",
+   "The server is responding, but one or more services need attention.");
+  setText("statusBadge","DEGRADED");
+ }else{
+  setText("statusIcon","✓");
+  setText("statusTitle","All Systems Operational");
+  setText("statusDescription",
+   "Rubalia Network API and PostgreSQL are responding.");
+  setText("statusBadge","OPERATIONAL");
+ }
+
+ setText("lastCheck","Last checked: " + formatDate(data.checkedAt));
+}
+
+
+/* =====================================================
+   API STATISTICS
+===================================================== */
+
+function updateApiStats(data){
+
+ const api = data.api || {};
+
+ const total = Number(api.totalRequests || 0);
+ const success = Number(api.successfulRequests || 0);
+ const failed = Number(api.failedRequests || 0);
+ const requests24h = Number(api.requests24h || 0);
+ const errors24h = Number(api.errors24h || 0);
+
+ const rate = total > 0 ? (success / total) * 100 : 0;
+
+ setText("totalRequests",numberFormat(total));
+ setText("successfulRequests",numberFormat(success));
+ setText("failedRequests",numberFormat(failed));
+ setText("requests24h",numberFormat(requests24h));
+ setText("errors24h",numberFormat(errors24h));
+ setText("successRate",total > 0 ? rate.toFixed(2) + "%" : "—");
+
+ const progress = byId("successProgress");
+ progress.style.width = rate + "%";
+
+ progress.classList.remove("warning","danger");
+
+ if(rate < 90 && total > 0){
+  progress.classList.add(rate < 70 ? "danger" : "warning");
+ }
 
  setText(
-  "databaseStatus",
-  databaseOk?"Connected":"Unavailable"
+  "dbResponse",
+  data.database?.responseTimeMs != null
+   ? Number(data.database.responseTimeMs).toFixed(2) + " ms"
+   : "Unavailable"
  );
+
  setText(
-  "databaseFoot",
-  "Database: "+(data.database||"Unknown")
+  "apiResponse",
+  data.responseTimeMs != null
+   ? Number(data.responseTimeMs).toFixed(2) + " ms"
+   : "—"
  );
-
- setText("responseTime",responseMs+" ms");
-
- setBadge("overallBadge",overallOk?"OPERATIONAL":"DEGRADED",
-  overallOk?"good":"warn");
-
- setBadge("backendBadge","ONLINE","good");
- setText("backendDetail","Backend health endpoint responded");
-
- setBadge("restBadge",apiOk?"OPERATIONAL":"DEGRADED",
-  apiOk?"good":"warn");
- setText("restDetail","HTTP "+httpCode+" · "+responseMs+" ms");
-
- setBadge("dbBadge",databaseOk?"CONNECTED":"UNAVAILABLE",
-  databaseOk?"good":"bad");
- setText("dbDetail","Database result: "+(data.database||"Unknown"));
-
- setText("httpStatus",httpCode);
- setText("serviceName",data.service||"Not provided");
- setText("apiState",data.status||"Not provided");
- setText("dbState",data.database||"Not provided");
-
- setConnectionNotice(
-  overallOk
-   ? "Live connection successful. Backend API and database health information received."
-   : "Backend responded, but one or more health checks report a problem.",
-  !overallOk
- );
-
- updateHistory({
-  time:formatTime(new Date()),
-  server:"Online",
-  database:databaseOk?"Connected":"Unavailable",
-  response:responseMs+" ms",
-  http:httpCode,
-  ok:overallOk
- });
 }
 
-function renderFailure(error){
- setText("serverStatus","Offline");
- setText("serverFoot","No successful health response");
 
- setText("apiStatus","Unavailable");
- setText("apiFoot","Health request failed");
+/* =====================================================
+   SERVER INFORMATION
+===================================================== */
 
- setText("databaseStatus","Unknown");
- setText("databaseFoot","Database status could not be checked");
+function updateServer(data){
 
- setText("responseTime","--");
+ const server = data.server || {};
 
- setBadge("overallBadge","UNAVAILABLE","bad");
- setBadge("backendBadge","OFFLINE","bad");
- setBadge("restBadge","FAILED","bad");
- setBadge("dbBadge","UNKNOWN","off");
+ setText("nodeVersion",server.nodeVersion);
+ setText("environment",server.environment);
+ setText("platform",server.platform);
+ setText("architecture",server.architecture);
 
- setText("backendDetail","Could not reach health endpoint");
- setText("restDetail","Request failed or was blocked");
- setText("dbDetail","No database result received");
+ setText("processUptime",formatDuration(server.processUptime));
+ setText("systemUptime",formatDuration(server.systemUptime));
 
- setText("httpStatus","No response");
- setText("serviceName","Not available");
- setText("apiState","Unavailable");
- setText("dbState","Unknown");
+ const serverStatus = byId("serverStatus");
 
- setConnectionNotice(
-  "Could not connect to the Rubalia health API. The server may be unavailable, waking up, or the browser request may be blocked.",
-  true
- );
-
- updateHistory({
-  time:formatTime(new Date()),
-  server:"Offline",
-  database:"Unknown",
-  response:"--",
-  http:"--",
-  ok:false
- });
+ serverStatus.textContent = "Online";
+ serverStatus.classList.remove("offline");
 }
 
-async function checkHealth(manual=false){
- if(checking) return;
 
- checking=true;
+/* =====================================================
+   DATABASE INFORMATION
+===================================================== */
 
- const button=document.getElementById("refreshBtn");
- button.disabled=true;
- button.textContent="Checking...";
+function updateDatabase(data){
 
- const started=performance.now();
- const controller=new AbortController();
- const timeout=setTimeout(()=>controller.abort(),25000);
+ const db = data.database || {};
+
+ const status = byId("databaseStatus");
+
+ if(db.connected){
+
+  status.textContent = "Connected";
+  status.classList.remove("offline");
+
+  setText("databaseHealth","Healthy");
+
+ }else{
+
+  status.textContent = "Disconnected";
+  status.classList.add("offline");
+
+  setText("databaseHealth","Unavailable");
+ }
+
+ setText(
+  "databaseTime",
+  db.responseTimeMs != null
+   ? Number(db.responseTimeMs).toFixed(2) + " ms"
+   : "Unavailable"
+ );
+
+ setText(
+  "databaseChecked",
+  formatDate(data.checkedAt)
+ );
+}
+
+
+/* =====================================================
+   MEMORY INFORMATION
+===================================================== */
+
+function updateMemory(data){
+
+ const memory = data.server?.memory || {};
+
+ const rss = Number(memory.rss || 0);
+ const heapTotal = Number(memory.heapTotal || 0);
+ const heapUsed = Number(memory.heapUsed || 0);
+ const external = Number(memory.external || 0);
+
+ setText("memoryRss",formatMB(rss));
+ setText("memoryHeapTotal",formatMB(heapTotal));
+ setText("memoryHeapUsed",formatMB(heapUsed));
+ setText("memoryExternal",formatMB(external));
+
+ const percentage = heapTotal > 0
+  ? Math.min(100,(heapUsed / heapTotal) * 100)
+  : 0;
+
+ const progress = byId("memoryProgress");
+
+ progress.style.width = percentage + "%";
+ progress.classList.remove("warning","danger");
+
+ if(percentage >= 90){
+  progress.classList.add("danger");
+ }else if(percentage >= 75){
+  progress.classList.add("warning");
+ }
+
+ setText(
+  "memoryPercentage",
+  `Heap usage: ${percentage.toFixed(1)}%`
+ );
+}
+
+
+/* =====================================================
+   CPU INFORMATION
+===================================================== */
+
+function updateCPU(data){
+
+ const cpu = data.server?.cpu || {};
+ const load = cpu.loadAverage || [];
+
+ setText("cpuCores",cpu.cores || "—");
+ setText("cpuLoad1",load[0] ?? "—");
+ setText("cpuLoad5",load[1] ?? "—");
+ setText("cpuLoad15",load[2] ?? "—");
+}
+
+
+/* =====================================================
+   RECENT API REQUESTS
+===================================================== */
+
+function updateRecentRequests(requests){
+
+ const tbody = byId("recentRequests");
+
+ if(!Array.isArray(requests) || requests.length === 0){
+
+  tbody.innerHTML = `
+   <tr>
+    <td colspan="5" class="empty">
+     No API request records found.
+    </td>
+   </tr>
+  `;
+
+  return;
+ }
+
+ tbody.innerHTML = requests.map(item=>{
+
+  const method = String(item.method || "GET").toLowerCase();
+  const status = Number(item.statusCode || 0);
+
+  const methodClass = [
+   "get","post","put","patch","delete"
+  ].includes(method) ? method : "get";
+
+  const statusClass = status >= 400 ? "error" : "";
+
+  return `
+   <tr>
+    <td>
+     <span class="method ${methodClass}">
+      ${escapeHTML(method.toUpperCase())}
+     </span>
+    </td>
+
+    <td>${escapeHTML(item.endpoint)}</td>
+
+    <td>
+     <span class="http-status ${statusClass}">
+      ${escapeHTML(status)}
+     </span>
+    </td>
+
+    <td>
+     ${Number(item.responseTimeMs || 0).toFixed(2)} ms
+    </td>
+
+    <td>${escapeHTML(formatDate(item.createdAt))}</td>
+   </tr>
+  `;
+
+ }).join("");
+}
+
+
+/* =====================================================
+   LOAD SYSTEM HEALTH
+===================================================== */
+
+async function loadSystemHealth(){
+
+ if(isLoading || !isPageActive) return;
+
+ isLoading = true;
+
+ const button = byId("refreshBtn");
+ const icon = byId("refreshIcon");
+
+ button.disabled = true;
+ icon.classList.add("spin");
+ icon.textContent = "↻";
 
  try{
-  const response=await fetch(API_HEALTH_URL,{
-   method:"GET",
-   cache:"no-store",
-   headers:{
-    "Accept":"application/json"
-   },
-   signal:controller.signal
-  });
 
-  const responseMs=Math.round(performance.now()-started);
-  const text=await response.text();
+  hideError();
 
-  let data;
+  const data = await apiRequest(HEALTH_ENDPOINT);
 
-  try{
-   data=JSON.parse(text);
-  }catch(e){
-   throw new Error("Invalid JSON response from health API");
-  }
+  updateStatus(data);
+  updateApiStats(data);
+  updateServer(data);
+  updateDatabase(data);
+  updateMemory(data);
+  updateCPU(data);
+  updateRecentRequests(data.recentRequests);
 
-  setText("lastCheck",formatTime(new Date()));
-
-  if(!response.ok){
-   renderFailure(new Error("HTTP "+response.status));
-   setText("httpStatus",response.status);
-   if(manual) showToast("Health check failed: HTTP "+response.status);
-   return;
-  }
-
-  renderSuccess(data,responseMs,response.status);
-
-  if(manual){
-   showToast("Live health check completed");
-  }
+  setText(
+   "footerTime",
+   "Last updated: " + formatDate(data.checkedAt)
+  );
 
  }catch(error){
-  setText("lastCheck",formatTime(new Date()));
-  renderFailure(error);
 
-  if(manual){
-   showToast("Health check failed. Please try again.");
-  }
+  showError(error.message || "Unable to connect to server.");
 
  }finally{
-  clearTimeout(timeout);
-  checking=false;
-  button.disabled=false;
-  button.textContent="↻ Check Now";
+
+  isLoading = false;
+  button.disabled = false;
+  icon.classList.remove("spin");
+  icon.textContent = "↻";
  }
 }
 
-function startAutoRefresh(){
- if(healthTimer) clearInterval(healthTimer);
 
- healthTimer=setInterval(()=>{
-  if(document.visibilityState==="visible"){
-   checkHealth(false);
+/* =====================================================
+   NAVIGATION
+===================================================== */
+
+function goBack(){
+ window.location.href = "../admin-dashboard.html";
+}
+
+
+/* =====================================================
+   INITIALIZATION
+===================================================== */
+
+async function initializePage(){
+
+ const authenticated = await validateAdmin();
+
+ if(!authenticated) return;
+
+ await loadSystemHealth();
+
+ if(refreshTimer){
+  clearInterval(refreshTimer);
+ }
+
+ refreshTimer = setInterval(()=>{
+  if(isPageActive){
+   loadSystemHealth();
   }
  },REFRESH_INTERVAL);
 }
 
 document.addEventListener("visibilitychange",()=>{
- if(document.visibilityState==="visible"){
-  checkHealth(false);
+
+ isPageActive = !document.hidden;
+
+ if(isPageActive && adminToken){
+  loadSystemHealth();
  }
 });
 
-document.getElementById("year").textContent=
- new Date().getFullYear();
+window.addEventListener("pagehide",()=>{
+ if(refreshTimer){
+  clearInterval(refreshTimer);
+  refreshTimer = null;
+ }
+});
 
-checkHealth(false);
-startAutoRefresh();
+initializePage();
+
 </script>
 
 </body>
