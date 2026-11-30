@@ -46,6 +46,10 @@ const GATEWAYS = {
 const MAX_ITEMS = 30;
 const MAX_QUANTITY = 100;
 
+// =====================================================
+// VALIDATION HELPERS
+// =====================================================
+
 function validId(value) {
   return (
     Number.isSafeInteger(Number(value)) &&
@@ -84,6 +88,90 @@ function cleanShipping(body) {
     shippingName,
     shippingPhone,
     shippingAddress
+  };
+}
+
+// =====================================================
+// ORDER GPS LOCATION VALIDATION
+// Optional GPS. No live tracking.
+// =====================================================
+
+function cleanOrderLocation(value) {
+  if (value === undefined || value === null) {
+    return null;
+  }
+
+  if (
+    typeof value !== "object" ||
+    Array.isArray(value)
+  ) {
+    throw Object.assign(
+      new Error("Invalid order location data."),
+      { statusCode: 400 }
+    );
+  }
+
+  const latitude = Number(value.latitude);
+  const longitude = Number(value.longitude);
+  const accuracy = Number(value.accuracy);
+
+  if (
+    !Number.isFinite(latitude) ||
+    latitude < -90 ||
+    latitude > 90
+  ) {
+    throw Object.assign(
+      new Error("Invalid GPS latitude."),
+      { statusCode: 400 }
+    );
+  }
+
+  if (
+    !Number.isFinite(longitude) ||
+    longitude < -180 ||
+    longitude > 180
+  ) {
+    throw Object.assign(
+      new Error("Invalid GPS longitude."),
+      { statusCode: 400 }
+    );
+  }
+
+  if (
+    !Number.isFinite(accuracy) ||
+    accuracy < 0 ||
+    accuracy > 100000
+  ) {
+    throw Object.assign(
+      new Error("Invalid GPS accuracy."),
+      { statusCode: 400 }
+    );
+  }
+
+  const capturedAt = value.capturedAt
+    ? new Date(value.capturedAt)
+    : new Date();
+
+  if (Number.isNaN(capturedAt.getTime())) {
+    throw Object.assign(
+      new Error("Invalid GPS capture time."),
+      { statusCode: 400 }
+    );
+  }
+
+  if (capturedAt.getTime() > Date.now() + 5 * 60 * 1000) {
+    throw Object.assign(
+      new Error("Invalid GPS capture time."),
+      { statusCode: 400 }
+    );
+  }
+
+  return {
+    latitude,
+    longitude,
+    accuracy,
+    capturedAt: capturedAt.toISOString(),
+    source: "gps"
   };
 }
 
@@ -201,7 +289,6 @@ function sendError(res, status, message) {
   });
 }
 
-
 // =========================================================
 // CUSTOMER: AVAILABLE PAYMENT METHODS
 // GET /api/payment/methods
@@ -269,7 +356,6 @@ router.get(
   }
 );
 
-
 // =========================================================
 // CUSTOMER: CREATE PAYMENT REQUEST
 // POST /api/payment/request
@@ -318,6 +404,11 @@ router.post(
           "Please provide valid delivery information."
         );
       }
+
+      // GPS location is optional.
+      const orderLocation = cleanOrderLocation(
+        req.body.orderLocation
+      );
 
       const settingResult = await pool.query(
         `SELECT
@@ -463,6 +554,10 @@ router.post(
       const checkoutData = {
         items: verifiedItems,
         shipping,
+
+        // Save GPS until Admin approves payment.
+        orderLocation,
+
         totalAmount,
         currency: "BDT",
         expectedUsdt,
@@ -475,13 +570,6 @@ router.post(
       };
 
       const paymentReference = makeReference();
-
-      /*
-       * IMPORTANT:
-       * amount is always BDT.
-       * currency is always BDT.
-       * expected_usdt stores the separate USDT amount.
-       */
 
       const insertResult = await pool.query(
         `INSERT INTO payment_requests (
@@ -551,11 +639,14 @@ router.post(
         );
       }
 
+      if (error.statusCode) {
+        return sendError(res, error.statusCode, error.message);
+      }
+
       next(error);
     }
   }
 );
-
 
 // =========================================================
 // CUSTOMER: MY PAYMENT REQUESTS
@@ -598,7 +689,6 @@ router.get(
   }
 );
 
-
 // =========================================================
 // ADMIN ROUTES
 // =========================================================
@@ -608,7 +698,6 @@ router.use(
   authenticateToken,
   requireAdmin
 );
-
 
 // =========================================================
 // ADMIN: PAYMENT REQUEST LIST
@@ -683,7 +772,6 @@ router.get(
   }
 );
 
-
 // =========================================================
 // ADMIN: PAYMENT REQUEST DETAILS
 // GET /api/payment/admin/requests/:id
@@ -730,7 +818,6 @@ router.get(
     }
   }
 );
-
 
 // =========================================================
 // ADMIN: APPROVE PAYMENT AND CREATE ORDER
@@ -818,6 +905,11 @@ router.patch(
         );
       }
 
+      // Validate the saved optional GPS location.
+      const orderLocation = cleanOrderLocation(
+        checkoutData.orderLocation
+      );
+
       let totalCents = 0;
       const orderItems = [];
 
@@ -892,26 +984,25 @@ router.patch(
           throw new Error("Invalid order total.");
         }
 
-        // =================================================
         // IMMUTABLE COST SNAPSHOT
-        // =================================================
-
         let costSnapshot;
 
         if (isPackage) {
+          const componentIds = [
+            item.product_1_id,
+            item.product_2_id,
+            item.product_3_id
+          ].filter(id => id !== null && id !== undefined);
+
           const componentResult = await client.query(
             `SELECT id, cost_price
              FROM products
              WHERE id = ANY($1::int[])
              ORDER BY array_position($1::int[], id)`,
-            [[
-              item.product_1_id,
-              item.product_2_id,
-              item.product_3_id
-            ]]
+            [componentIds]
           );
 
-          if (componentResult.rows.length !== 3) {
+          if (componentResult.rows.length !== componentIds.length) {
             throw Object.assign(
               new Error(
                 "Package component cost information is incomplete."
@@ -994,7 +1085,6 @@ router.patch(
         );
       }
 
-      // All requests store their order amount in BDT.
       if (payment.currency !== "BDT") {
         throw Object.assign(
           new Error(
@@ -1082,9 +1172,18 @@ router.patch(
           shipping_address,
           status,
           payment_method,
-          payment_status
+          payment_status,
+          order_location_latitude,
+          order_location_longitude,
+          order_location_accuracy,
+          order_location_captured_at,
+          order_location_source
         )
-        VALUES ($1, $2, $3, $4, $5, $6, 'pending', $7, 'paid')
+        VALUES (
+          $1, $2, $3, $4, $5, $6,
+          'pending', $7, 'paid',
+          $8, $9, $10, $11, $12
+        )
         RETURNING *`,
         [
           payment.user_id,
@@ -1093,7 +1192,12 @@ router.patch(
           shipping.shippingName,
           shipping.shippingPhone,
           shipping.shippingAddress,
-          gateway
+          gateway,
+          orderLocation ? orderLocation.latitude : null,
+          orderLocation ? orderLocation.longitude : null,
+          orderLocation ? orderLocation.accuracy : null,
+          orderLocation ? orderLocation.capturedAt : null,
+          orderLocation ? orderLocation.source : null
         ]
       );
 
@@ -1182,6 +1286,11 @@ router.patch(
           payment_method: gateway,
           payment_status: "paid",
           status: order.status,
+          order_location_latitude: order.order_location_latitude,
+          order_location_longitude: order.order_location_longitude,
+          order_location_accuracy: order.order_location_accuracy,
+          order_location_captured_at: order.order_location_captured_at,
+          order_location_source: order.order_location_source,
           items: orderItems
         }
       });
@@ -1205,7 +1314,6 @@ router.patch(
     }
   }
 );
-
 
 // =========================================================
 // ADMIN: REJECT PAYMENT
@@ -1279,7 +1387,6 @@ router.patch(
   }
 );
 
-
 // =========================================================
 // ADMIN: VIEW GATEWAY SETTINGS
 // GET /api/payment/admin/settings
@@ -1314,7 +1421,6 @@ router.get(
     }
   }
 );
-
 
 // =========================================================
 // ADMIN: UPDATE GATEWAY SETTINGS
