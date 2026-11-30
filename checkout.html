@@ -88,6 +88,25 @@ main{width:100%;max-width:1050px;margin:30px auto;padding:0 17px 45px}
 footer{text-align:center;padding:25px;background:#21152f;color:#d9cbd9;font-size:10px}
 footer strong{color:#f5dda0}
 [hidden]{display:none!important}
+
+/* ORDER LOCATION */
+.location-card{
+ margin:20px 0;padding:15px;border:1px solid #eadfe8;
+ border-radius:12px;background:linear-gradient(135deg,#fffafd,#f8f5fb)
+}
+.location-title{font-size:13px;font-weight:900;color:#30243e}
+.location-description{font-size:11px;color:var(--muted);line-height:1.7;margin:7px 0 12px}
+.location-btn{
+ width:100%;padding:12px;border:1px solid #a71952;border-radius:9px;
+ color:#a71952;background:#fff;font-size:11px;font-weight:900;cursor:pointer
+}
+.location-btn:disabled{opacity:.55;cursor:wait}
+.location-status{margin-top:10px;font-size:11px;line-height:1.7;color:#858196}
+.location-status.success{color:#17633b}
+.location-status.error{color:#a12b36}
+.location-map{display:none;margin-top:10px;color:#a71952;font-size:11px;font-weight:bold;text-decoration:underline}
+.location-map.show{display:inline-block}
+
 @media(max-width:750px){.checkout-grid{grid-template-columns:1fr}main{margin:22px auto}.package-image{height:205px}}
 </style>
 </head>
@@ -130,6 +149,24 @@ footer strong{color:#f5dda0}
 <label for="customerAddress">Full Delivery Address *</label>
 <textarea id="customerAddress" minlength="5" maxlength="2000" autocomplete="street-address" required placeholder="House, Road, Village, Union, Upazila, District"></textarea>
 </div>
+
+<!-- ORDER GPS LOCATION -->
+<div class="location-card">
+<div class="location-title">📍 Order Location (Optional)</div>
+<div class="location-description">
+Share your current GPS location to help Admin identify your order location. This location is captured only once when you press the button. No live tracking.
+</div>
+<button type="button" class="location-btn" id="locationBtn">
+USE MY CURRENT LOCATION
+</button>
+<div class="location-status" id="locationStatus">
+Location not added. You can continue checkout without GPS.
+</div>
+<a href="#" class="location-map" id="locationMap" target="_blank" rel="noopener">
+View selected location on Google Maps
+</a>
+</div>
+
 <div class="form-group">
 <label>Quantity *</label>
 <div class="quantity-control">
@@ -178,8 +215,14 @@ After confirmation, the selected payment method will open on a separate page. Ga
 
 <script>
 "use strict";
+
 const API_BASE="https://rubalia.onrender.com/api";
-let token="",packageData=null,packageId=0,walletBalance=0,walletLoaded=false,methodsLoaded=false,paymentMethods=[],selectedMethod="",redirecting=false;
+
+let token="",packageData=null,packageId=0,walletBalance=0;
+let walletLoaded=false,methodsLoaded=false,paymentMethods=[];
+let selectedMethod="",redirecting=false;
+let orderLocation=null;
+
 const $=id=>document.getElementById(id);
 
 const LOGOS={
@@ -191,182 +234,549 @@ const LOGOS={
  redotpay:"https://cdn.simpleicons.org/redotpay/111111",
  usdt_bep20:"https://cdn.simpleicons.org/tether/26A17B"
 };
-const NAMES={bkash:"bKash",nagad:"Nagad",rocket:"Rocket",upay:"upay",redotpay:"RedotPay",binance:"Binance",bank_transfer:"Bank Transfer",usdt_bep20:"USDT (BEP20)"};
 
-function showMessage(text){const box=$("pageMessage");box.className="message error";box.textContent=text;box.style.display="block";}
-function clearMessage(){$("pageMessage").style.display="none";}
-function money(v){const n=Number(v);return "৳ "+(Number.isFinite(n)?n:0).toLocaleString("en-BD",{minimumFractionDigits:2,maximumFractionDigits:2});}
+const NAMES={
+ bkash:"bKash",nagad:"Nagad",rocket:"Rocket",upay:"upay",
+ redotpay:"RedotPay",binance:"Binance",
+ bank_transfer:"Bank Transfer",usdt_bep20:"USDT (BEP20)"
+};
+
+function showMessage(text){
+ const box=$("pageMessage");
+ box.className="message error";
+ box.textContent=text;
+ box.style.display="block";
+}
+
+function clearMessage(){
+ $("pageMessage").style.display="none";
+}
+
+function money(v){
+ const n=Number(v);
+ return "৳ "+(Number.isFinite(n)?n:0).toLocaleString("en-BD",{
+  minimumFractionDigits:2,
+  maximumFractionDigits:2
+ });
+}
 
 async function api(path,options={}){
- const r=await fetch(API_BASE+path,{...options,headers:{
-  "Accept":"application/json",
-  ...(options.body?{"Content-Type":"application/json"}:{}),
-  ...(token?{"Authorization":"Bearer "+token}:{}),
-  ...(options.headers||{})
- },cache:"no-store"});
+ const r=await fetch(API_BASE+path,{
+  ...options,
+  headers:{
+   "Accept":"application/json",
+   ...(options.body?{"Content-Type":"application/json"}:{}),
+   ...(token?{"Authorization":"Bearer "+token}:{}),
+   ...(options.headers||{})
+  },
+  cache:"no-store"
+ });
+
  const d=await r.json().catch(()=>({}));
- if(r.status===401){sessionStorage.removeItem("rubalia_token");sessionStorage.removeItem("rubalia_user");location.replace("login.html");throw Error("Your login session has expired. Please login again.");}
- if(!r.ok||d.success===false)throw Error(d.message||"Request failed. Please try again.");
+
+ if(r.status===401){
+  sessionStorage.removeItem("rubalia_token");
+  sessionStorage.removeItem("rubalia_user");
+  location.replace("login.html");
+  throw Error("Your login session has expired. Please login again.");
+ }
+
+ if(!r.ok||d.success===false){
+  throw Error(d.message||"Request failed. Please try again.");
+ }
+
  return d;
 }
-function qty(){return Number($("quantity").value);}
-function total(){return packageData?Number(packageData.price)*qty():0;}
-function selectedGateway(){return paymentMethods.find(m=>m.gateway===selectedMethod)||null;}
+
+function qty(){
+ return Number($("quantity").value);
+}
+
+function total(){
+ return packageData?Number(packageData.price)*qty():0;
+}
+
+function selectedGateway(){
+ return paymentMethods.find(m=>m.gateway===selectedMethod)||null;
+}
+
+// =====================================================
+// ONE-TIME GPS LOCATION CAPTURE
+// =====================================================
+
+function captureOrderLocation(){
+ clearMessage();
+
+ const button=$("locationBtn");
+ const status=$("locationStatus");
+ const map=$("locationMap");
+
+ if(!navigator.geolocation){
+  orderLocation=null;
+  status.className="location-status error";
+  status.textContent="GPS is not supported by this browser. You can continue without location.";
+  map.classList.remove("show");
+  return;
+ }
+
+ button.disabled=true;
+ button.textContent="GETTING LOCATION...";
+ status.className="location-status";
+ status.textContent="Please allow location permission and wait...";
+
+ navigator.geolocation.getCurrentPosition(
+  position=>{
+   const latitude=Number(position.coords.latitude);
+   const longitude=Number(position.coords.longitude);
+   const accuracy=Number(position.coords.accuracy);
+
+   if(
+    !Number.isFinite(latitude)||
+    !Number.isFinite(longitude)||
+    !Number.isFinite(accuracy)
+   ){
+    orderLocation=null;
+    status.className="location-status error";
+    status.textContent="Unable to read GPS information. You can continue without location.";
+    button.disabled=false;
+    button.textContent="TRY AGAIN";
+    return;
+   }
+
+   orderLocation={
+    latitude,
+    longitude,
+    accuracy,
+    capturedAt:new Date(position.timestamp||Date.now()).toISOString()
+   };
+
+   status.className="location-status success";
+   status.textContent=
+    "✓ Location captured successfully. Accuracy: approximately "+
+    Math.round(accuracy)+" metres.";
+
+   map.href=
+    "https://www.google.com/maps?q="+
+    encodeURIComponent(latitude+","+longitude);
+
+   map.classList.add("show");
+
+   button.disabled=false;
+   button.textContent="UPDATE MY LOCATION";
+  },
+
+  error=>{
+   orderLocation=null;
+   map.classList.remove("show");
+
+   status.className="location-status error";
+
+   if(error.code===1){
+    status.textContent="Location permission was denied. You can still place your order without GPS.";
+   }else if(error.code===2){
+    status.textContent="Current location is unavailable. Please try again or continue without GPS.";
+   }else if(error.code===3){
+    status.textContent="Location request timed out. Please try again or continue without GPS.";
+   }else{
+    status.textContent="Unable to get location. You can continue without GPS.";
+   }
+
+   button.disabled=false;
+   button.textContent="TRY AGAIN";
+  },
+
+  {
+   enableHighAccuracy:true,
+   timeout:20000,
+   maximumAge:0
+  }
+ );
+}
 
 function renderPackage(p){
  packageData=p;
+
  $("packageName").textContent=p.name||"Package";
  $("packageDescription").textContent=p.description||"RUBALIA NETWORK package.";
  $("packagePrice").textContent=money(p.price);
  $("stockText").textContent="Available Stock: "+Number(p.stock||0);
+
  if(p.image_url){
-  const img=document.createElement("img");img.src=p.image_url;img.alt=p.name||"Package";img.loading="lazy";
+  const img=document.createElement("img");
+  img.src=p.image_url;
+  img.alt=p.name||"Package";
+  img.loading="lazy";
   img.onerror=()=>{$("packageImage").textContent="📦";};
   $("packageImage").replaceChildren(img);
- }else $("packageImage").textContent="📦";
- const list=$("includedProducts");list.replaceChildren();
+ }else{
+  $("packageImage").textContent="📦";
+ }
+
+ const list=$("includedProducts");
+ list.replaceChildren();
+
  if(Array.isArray(p.products)&&p.products.length){
   p.products.forEach(x=>{
-   const row=document.createElement("div");row.className="product-item";
-   const n=document.createElement("span");n.textContent=x.name||"Product";
-   const pr=document.createElement("span");pr.textContent=money(x.price);
-   row.append(n,pr);list.append(row);
+   const row=document.createElement("div");
+   row.className="product-item";
+
+   const n=document.createElement("span");
+   n.textContent=x.name||"Product";
+
+   const pr=document.createElement("span");
+   pr.textContent=money(x.price);
+
+   row.append(n,pr);
+   list.append(row);
   });
- }else list.textContent="Product details are not available.";
+ }else{
+  list.textContent="Product details are not available.";
+ }
+
  $("quantity").max=Math.max(1,Math.min(100,Number(p.stock)||1));
  updateTotal();
 }
+
 function updateTotal(){
  if(!packageData)return;
+
  $("summaryPrice").textContent=money(packageData.price);
  $("summaryQuantity").textContent=qty();
  $("summaryTotal").textContent=money(total());
+
  updateStatus();
 }
+
 function bankIcon(){
  return '<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M5 17L24 6l19 11H5Z" fill="#A71952"/><path d="M8 20h32M10 39h28M7 43h34" stroke="#A71952" stroke-width="3" stroke-linecap="round"/><path d="M13 21v16m8-16v16m8-16v16m8-16v16" stroke="#A71952" stroke-width="3"/></svg>';
 }
+
 function renderOptions(){
- const box=$("paymentOptions");box.replaceChildren();
- const methods=[{gateway:"wallet",enabled:true,display_name:"RUBALIA Wallet"},...paymentMethods.filter(m=>m.enabled===true)];
+ const box=$("paymentOptions");
+ box.replaceChildren();
+
+ const methods=[
+  {gateway:"wallet",enabled:true,display_name:"RUBALIA Wallet"},
+  ...paymentMethods.filter(m=>m.enabled===true)
+ ];
+
  methods.forEach(m=>{
-  const id=m.gateway,label=document.createElement("label");
-  label.className="payment-option";label.dataset.method=id;
-  const radio=document.createElement("input");radio.type="radio";radio.name="paymentMethod";radio.value=id;radio.checked=selectedMethod===id;
+  const id=m.gateway;
+  const label=document.createElement("label");
+  label.className="payment-option";
+  label.dataset.method=id;
+
+  const radio=document.createElement("input");
+  radio.type="radio";
+  radio.name="paymentMethod";
+  radio.value=id;
+  radio.checked=selectedMethod===id;
   radio.addEventListener("change",()=>selectMethod(id));
-  const logo=document.createElement("span");logo.className="payment-logo";
-  if(id==="bank_transfer"||id.includes("bank"))logo.innerHTML=bankIcon();
-  else if(id==="wallet")logo.textContent="👛";
-  else{
+
+  const logo=document.createElement("span");
+  logo.className="payment-logo";
+
+  if(id==="bank_transfer"||id.includes("bank")){
+   logo.innerHTML=bankIcon();
+  }else if(id==="wallet"){
+   logo.textContent="👛";
+  }else{
    const src=LOGOS[id];
+
    if(src){
-    const img=document.createElement("img");img.src=src;img.alt=(NAMES[id]||m.display_name||id)+" logo";
+    const img=document.createElement("img");
+    img.src=src;
+    img.alt=(NAMES[id]||m.display_name||id)+" logo";
     img.onerror=()=>{logo.textContent=NAMES[id]||m.display_name||"Payment";};
     logo.append(img);
-   }else logo.textContent=NAMES[id]||m.display_name||"Payment";
+   }else{
+    logo.textContent=NAMES[id]||m.display_name||"Payment";
+   }
   }
-  const text=document.createElement("span"),strong=document.createElement("strong"),small=document.createElement("small");
-  strong.textContent=id==="wallet"?"RUBALIA Wallet":(NAMES[id]||m.display_name||m.name||id);
-  small.textContent=id==="wallet"?"Pay using your available wallet balance.":id==="usdt_bep20"?"USDT payment • BEP20 network":"Manual transaction verification";
-  text.append(strong,small);label.append(radio,logo,text);box.append(label);
+
+  const text=document.createElement("span");
+  const strong=document.createElement("strong");
+  const small=document.createElement("small");
+
+  strong.textContent=id==="wallet"
+   ?"RUBALIA Wallet"
+   :(NAMES[id]||m.display_name||m.name||id);
+
+  small.textContent=id==="wallet"
+   ?"Pay using your available wallet balance."
+   :id==="usdt_bep20"
+    ?"USDT payment • BEP20 network"
+    :"Manual transaction verification";
+
+  text.append(strong,small);
+  label.append(radio,logo,text);
+  box.append(label);
  });
- if(!methods.length)box.textContent="No payment method is currently available.";
+
+ if(!methods.length){
+  box.textContent="No payment method is currently available.";
+ }
+
  updateOptionStyles();
 }
+
 function updateOptionStyles(){
- document.querySelectorAll(".payment-option").forEach(x=>x.classList.toggle("selected",x.dataset.method===selectedMethod));
+ document.querySelectorAll(".payment-option").forEach(x=>{
+  x.classList.toggle("selected",x.dataset.method===selectedMethod);
+ });
 }
+
 function selectMethod(id){
- selectedMethod=id;updateOptionStyles();
+ selectedMethod=id;
+ updateOptionStyles();
+
  const wallet=id==="wallet";
+
  $("walletCard").style.display=wallet?"block":"none";
  $("walletStatus").style.display=wallet?"block":"none";
+
  updateStatus();
 }
+
 function updateStatus(){
  const b=$("submitBtn");
- if(!packageData||!walletLoaded||!methodsLoaded||redirecting){b.disabled=true;return;}
- const q=qty(),stock=Number(packageData.stock),sum=total();
- if(!Number.isInteger(q)||q<1||q>stock||q>100||!Number.isFinite(sum)||sum<=0){
-  b.disabled=true;b.textContent="INVALID QUANTITY";return;
+
+ if(!packageData||!walletLoaded||!methodsLoaded||redirecting){
+  b.disabled=true;
+  return;
  }
- if(!selectedMethod){b.disabled=true;b.textContent="SELECT PAYMENT METHOD";return;}
+
+ const q=qty();
+ const stock=Number(packageData.stock);
+ const sum=total();
+
+ if(!Number.isInteger(q)||q<1||q>stock||q>100||!Number.isFinite(sum)||sum<=0){
+  b.disabled=true;
+  b.textContent="INVALID QUANTITY";
+  return;
+ }
+
+ if(!selectedMethod){
+  b.disabled=true;
+  b.textContent="SELECT PAYMENT METHOD";
+  return;
+ }
+
  if(selectedMethod==="wallet"){
   if(walletBalance>=sum){
    $("walletStatus").className="status good";
    $("walletStatus").textContent="Your wallet balance is sufficient. You can continue.";
-   b.disabled=false;b.textContent="CONFIRM & CONTINUE";
+   b.disabled=false;
+   b.textContent="CONFIRM & CONTINUE";
   }else{
    $("walletStatus").className="status bad";
    $("walletStatus").textContent="Insufficient wallet balance. Please choose another payment method or add funds.";
-   b.disabled=true;b.textContent="INSUFFICIENT WALLET BALANCE";
+   b.disabled=true;
+   b.textContent="INSUFFICIENT WALLET BALANCE";
   }
   return;
  }
+
  const method=selectedGateway();
- if(!method||method.enabled!==true){b.disabled=true;b.textContent="PAYMENT METHOD UNAVAILABLE";return;}
- b.disabled=false;b.textContent="CONFIRM & CONTINUE";
+
+ if(!method||method.enabled!==true){
+  b.disabled=true;
+  b.textContent="PAYMENT METHOD UNAVAILABLE";
+  return;
+ }
+
+ b.disabled=false;
+ b.textContent="CONFIRM & CONTINUE";
 }
+
 async function loadWallet(){
  const d=await api("/wallet");
+
  if(!d.wallet)throw Error("Wallet information was not returned.");
+
  walletBalance=Number(d.wallet.balance);
- if(!Number.isFinite(walletBalance)||walletBalance<0)throw Error("Invalid wallet balance.");
- walletLoaded=true;$("walletBalance").textContent=money(walletBalance);updateStatus();
+
+ if(!Number.isFinite(walletBalance)||walletBalance<0){
+  throw Error("Invalid wallet balance.");
+ }
+
+ walletLoaded=true;
+ $("walletBalance").textContent=money(walletBalance);
+ updateStatus();
 }
+
 async function loadMethods(){
  const d=await api("/payment/methods");
- if(!Array.isArray(d.methods))throw Error("Payment methods were not returned by the server.");
- paymentMethods=d.methods;methodsLoaded=true;selectedMethod="wallet";
- renderOptions();updateStatus();
+
+ if(!Array.isArray(d.methods)){
+  throw Error("Payment methods were not returned by the server.");
+ }
+
+ paymentMethods=d.methods;
+ methodsLoaded=true;
+ selectedMethod="wallet";
+
+ renderOptions();
+ updateStatus();
 }
+
 async function initialize(){
  token=sessionStorage.getItem("rubalia_token")||"";
- if(!token){const back=location.pathname+location.search;location.replace("login.html?redirect="+encodeURIComponent(back));return;}
+
+ if(!token){
+  const back=location.pathname+location.search;
+  location.replace("login.html?redirect="+encodeURIComponent(back));
+  return;
+ }
+
  const params=new URLSearchParams(location.search);
- if(params.get("type")!=="package"){showMessage("Invalid package link. Please return to the shop.");return;}
+
+ if(params.get("type")!=="package"){
+  showMessage("Invalid package link. Please return to the shop.");
+  return;
+ }
+
  packageId=Number(params.get("id"));
- if(!Number.isSafeInteger(packageId)||packageId<1){showMessage("Invalid package ID.");return;}
+
+ if(!Number.isSafeInteger(packageId)||packageId<1){
+  showMessage("Invalid package ID.");
+  return;
+ }
+
  try{
   const me=await api("/auth/me");
+
   if(!me.user)throw Error("Unable to verify your account.");
-  if(String(me.user.role).toLowerCase()==="admin"){location.replace("admin-dashboard.html");return;}
+
+  if(String(me.user.role).toLowerCase()==="admin"){
+   location.replace("admin-dashboard.html");
+   return;
+  }
+
   $("customerName").value=me.user.full_name||me.user.fullName||"";
+
   const p=await api("/packages/"+packageId);
+
   if(!p.package)throw Error("Package information was not returned.");
+
   renderPackage(p.package);
+
   await Promise.all([loadWallet(),loadMethods()]);
-  $("checkoutGrid").hidden=false;updateTotal();
- }catch(e){showMessage(e.message);$("submitBtn").disabled=true;$("submitBtn").textContent="CHECKOUT UNAVAILABLE";}
+
+  $("checkoutGrid").hidden=false;
+  updateTotal();
+
+ }catch(e){
+  showMessage(e.message);
+  $("submitBtn").disabled=true;
+  $("submitBtn").textContent="CHECKOUT UNAVAILABLE";
+ }
 }
-$("minusBtn").addEventListener("click",()=>{if(qty()>1){$("quantity").value=qty()-1;updateTotal();}});
-$("plusBtn").addEventListener("click",()=>{if(qty()<Number($("quantity").max)&&qty()<100){$("quantity").value=qty()+1;updateTotal();}});
+
+$("locationBtn").addEventListener("click",captureOrderLocation);
+
+$("minusBtn").addEventListener("click",()=>{
+ if(qty()>1){
+  $("quantity").value=qty()-1;
+  updateTotal();
+ }
+});
+
+$("plusBtn").addEventListener("click",()=>{
+ if(qty()<Number($("quantity").max)&&qty()<100){
+  $("quantity").value=qty()+1;
+  updateTotal();
+ }
+});
 
 $("checkoutForm").addEventListener("submit",e=>{
- e.preventDefault();clearMessage();
+ e.preventDefault();
+ clearMessage();
+
  if(redirecting)return;
- if(!packageData||!walletLoaded||!methodsLoaded){showMessage("Checkout information is not ready.");return;}
+
+ if(!packageData||!walletLoaded||!methodsLoaded){
+  showMessage("Checkout information is not ready.");
+  return;
+ }
+
  const shippingName=$("customerName").value.trim();
  const shippingPhone=$("customerPhone").value.trim();
  const shippingAddress=$("customerAddress").value.trim();
- const quantity=qty(),amount=total();
- if(shippingName.length<2||shippingPhone.length<6||shippingAddress.length<5){showMessage("Please complete all delivery information.");return;}
- if(!Number.isInteger(quantity)||quantity<1||quantity>Number(packageData.stock)||quantity>100){showMessage("Please select a valid quantity.");return;}
- if(!selectedMethod){showMessage("Please select a payment method.");return;}
- if(selectedMethod==="wallet"&&walletBalance<amount){showMessage("Insufficient wallet balance.");return;}
- if(selectedMethod!=="wallet"&&!selectedGateway()){showMessage("Selected payment method is unavailable.");return;}
+
+ const quantity=qty();
+ const amount=total();
+
+ if(
+  shippingName.length<2||
+  shippingPhone.length<6||
+  shippingAddress.length<5
+ ){
+  showMessage("Please complete all delivery information.");
+  return;
+ }
+
+ if(
+  !Number.isInteger(quantity)||
+  quantity<1||
+  quantity>Number(packageData.stock)||
+  quantity>100
+ ){
+  showMessage("Please select a valid quantity.");
+  return;
+ }
+
+ if(!selectedMethod){
+  showMessage("Please select a payment method.");
+  return;
+ }
+
+ if(selectedMethod==="wallet"&&walletBalance<amount){
+  showMessage("Insufficient wallet balance.");
+  return;
+ }
+
+ if(selectedMethod!=="wallet"&&!selectedGateway()){
+  showMessage("Selected payment method is unavailable.");
+  return;
+ }
+
  const intent={
-  packageId,quantity,method:selectedMethod,
-  shippingName,shippingPhone,shippingAddress,
+  packageId,
+  quantity,
+  method:selectedMethod,
+  shippingName,
+  shippingPhone,
+  shippingAddress,
   packageName:packageData.name||"Package",
-  amount,createdAt:Date.now()
+  amount,
+  createdAt:Date.now(),
+
+  // Optional one-time GPS location.
+  orderLocation:orderLocation
  };
- try{sessionStorage.setItem("rubalia_checkout_intent",JSON.stringify(intent));}
- catch(_){showMessage("Unable to save checkout information. Please try again.");return;}
- redirecting=true;$("submitBtn").disabled=true;$("submitBtn").textContent="PLEASE WAIT...";
+
+ try{
+  sessionStorage.setItem(
+   "rubalia_checkout_intent",
+   JSON.stringify(intent)
+  );
+ }catch(_){
+  showMessage("Unable to save checkout information. Please try again.");
+  return;
+ }
+
+ redirecting=true;
+ $("submitBtn").disabled=true;
+ $("submitBtn").textContent="PLEASE WAIT...";
+
  $("loadingOverlay").classList.add("show");
- setTimeout(()=>{location.href="payment.html";},3000);
+
+ setTimeout(()=>{
+  location.href="payment.html";
+ },3000);
 });
+
 initialize();
 </script>
 </body>
