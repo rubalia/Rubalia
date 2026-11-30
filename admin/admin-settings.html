@@ -411,7 +411,7 @@ h1{font-size:25px;color:var(--navy);margin:0 0 6px}
         <div class="section-body">
           <div id="notificationFields"></div>
           <div class="section-actions">
-            <button class="btn btn-primary" id="saveNotifications">Save Notification Preferences</button>
+            <button class="btn btn-primary" id="saveNotifications" type="button">Save Notification Preferences</button>
           </div>
           <div class="info-box">
             These preferences are stored in the database. Existing notification delivery services
@@ -531,27 +531,50 @@ h1{font-size:25px;color:var(--navy);margin:0 0 6px}
 "use strict";
 
 /*
-  IMPORTANT:
-  This page expects the login token to be stored in localStorage
-  using the key "token". If your login page uses another key,
-  change TOKEN_STORAGE_KEY to that exact key.
+  AUTHENTICATION CONFIGURATION
+
+  Login page stores the token using:
+  rubalia_token
+
+  This page checks both localStorage and sessionStorage.
 */
 
 const API_BASE = "https://rubalia.onrender.com/api";
-const TOKEN_STORAGE_KEY = "token";
+const TOKEN_STORAGE_KEY = "rubalia_token";
 
 let currentSettings = null;
 let currentProfile = null;
 
 const $ = id => document.getElementById(id);
 
+/* =====================================================
+   AUTHENTICATION TOKEN
+===================================================== */
+
 function getToken(){
-  return localStorage.getItem(TOKEN_STORAGE_KEY) || "";
+  try{
+    return (
+      localStorage.getItem(TOKEN_STORAGE_KEY) ||
+      sessionStorage.getItem(TOKEN_STORAGE_KEY) ||
+      ""
+    );
+  }catch(error){
+    console.error("Token storage access error:",error);
+    return "";
+  }
 }
+
+/* =====================================================
+   SIDEBAR
+===================================================== */
 
 function toggleSidebar(){
   $("sidebar").classList.toggle("open");
 }
+
+/* =====================================================
+   TOAST
+===================================================== */
 
 function showToast(message){
   const toast = $("toast");
@@ -559,16 +582,25 @@ function showToast(message){
   toast.classList.add("show");
 
   clearTimeout(window.toastTimer);
+
   window.toastTimer = setTimeout(() => {
     toast.classList.remove("show");
   }, 3000);
 }
+
+/* =====================================================
+   STATUS
+===================================================== */
 
 function setStatus(message, type = ""){
   const el = $("pageStatus");
   el.textContent = message;
   el.className = "status-bar" + (type ? " " + type : "");
 }
+
+/* =====================================================
+   TAB NAVIGATION
+===================================================== */
 
 function showTab(tabId, button){
   document.querySelectorAll(".settings-section").forEach(section => {
@@ -583,24 +615,40 @@ function showTab(tabId, button){
   if (!section) return;
 
   section.classList.add("active");
-  button.classList.add("active");
+
+  if(button){
+    button.classList.add("active");
+  }else{
+    document.querySelector(
+      '.settings-nav button[data-tab="' + tabId + '"]'
+    )?.classList.add("active");
+  }
 
   if (window.innerWidth <= 700) {
     section.scrollIntoView({behavior:"smooth",block:"start"});
   }
 }
 
+/* =====================================================
+   API REQUEST
+===================================================== */
+
 async function apiRequest(path, method = "GET", body = null){
+
   const token = getToken();
 
   if (!token) {
-    throw new Error("Login token not found. Please log in again.");
+    throw new Error(
+      "Login token not found. Please log in again."
+    );
   }
 
   const options = {
     method,
+    cache:"no-store",
     headers:{
-      "Authorization":"Bearer " + token
+      "Authorization":"Bearer " + token,
+      "Accept":"application/json"
     }
   };
 
@@ -609,23 +657,42 @@ async function apiRequest(path, method = "GET", body = null){
     options.body = JSON.stringify(body);
   }
 
-  const response = await fetch(API_BASE + path, options);
+  let response;
+
+  try{
+    response = await fetch(API_BASE + path, options);
+  }catch(error){
+    throw new Error(
+      "Unable to connect to Rubalia server. Please check your internet connection."
+    );
+  }
+
   const data = await response.json().catch(() => ({}));
 
   if (response.status === 401) {
-    throw new Error("Your session has expired. Please log in again.");
+    throw new Error(
+      "Your session has expired. Please log in again."
+    );
   }
 
   if (response.status === 403) {
-    throw new Error(data.message || "Admin permission denied.");
+    throw new Error(
+      data.message || "Admin permission denied."
+    );
   }
 
   if (!response.ok || data.success === false) {
-    throw new Error(data.message || "Server request failed.");
+    throw new Error(
+      data.message || "Server request failed."
+    );
   }
 
   return data;
 }
+
+/* =====================================================
+   ADMIN PROFILE
+===================================================== */
 
 function setProfile(profile){
   currentProfile = profile;
@@ -634,13 +701,19 @@ function setProfile(profile){
   $("adminEmail").value = profile.email || "";
   $("adminRole").value = profile.role || "admin";
   $("adminStatus").value = profile.status || "";
-  $("profileRole").textContent = profile.role === "admin"
-    ? "Super Administrator"
-    : "Administrator";
+
+  $("profileRole").textContent =
+    String(profile.role || "").toLowerCase() === "admin"
+      ? "Super Administrator"
+      : "Administrator";
 
   $("avatarPreview").textContent =
     (profile.full_name || "A").trim().charAt(0).toUpperCase() || "A";
 }
+
+/* =====================================================
+   COMPANY SETTINGS
+===================================================== */
 
 function setCompany(data){
   $("companyName").value = data.name || "";
@@ -651,6 +724,10 @@ function setCompany(data){
   $("companyAddress").value = data.address || "";
   $("companyDescription").value = data.description || "";
 }
+
+/* =====================================================
+   WEBSITE SETTINGS
+===================================================== */
 
 function setWebsite(data){
   $("siteTitle").value = data.title || "";
@@ -663,21 +740,47 @@ function setWebsite(data){
   $("contactToggle").checked = data.contactEnabled === true;
 }
 
+/* =====================================================
+   NOTIFICATION SETTINGS
+===================================================== */
+
 const notificationLabels = {
-  newUsers:["New User Registration","Notify administrators about new registrations."],
-  applications:["Partner Applications","Notify administrators about partner applications."],
-  orders:["New Orders","Receive alerts about new product orders."],
-  payments:["Payment Updates","Receive payment verification alerts."],
-  withdrawals:["Withdrawal Requests","Receive withdrawal request alerts."],
-  support:["Support Tickets","Receive alerts about new support tickets."],
-  security:["Security Alerts","Receive suspicious activity alerts."]
+  newUsers:[
+    "New User Registration",
+    "Notify administrators about new registrations."
+  ],
+  applications:[
+    "Partner Applications",
+    "Notify administrators about partner applications."
+  ],
+  orders:[
+    "New Orders",
+    "Receive alerts about new product orders."
+  ],
+  payments:[
+    "Payment Updates",
+    "Receive payment verification alerts."
+  ],
+  withdrawals:[
+    "Withdrawal Requests",
+    "Receive withdrawal request alerts."
+  ],
+  support:[
+    "Support Tickets",
+    "Receive alerts about new support tickets."
+  ],
+  security:[
+    "Security Alerts",
+    "Receive suspicious activity alerts."
+  ]
 };
 
 function setNotifications(data){
   const container = $("notificationFields");
-  container.innerHTML = "";
+  container.replaceChildren();
 
   Object.entries(notificationLabels).forEach(([key, info]) => {
+
     const row = document.createElement("div");
     row.className = "setting-row";
 
@@ -703,6 +806,10 @@ function setNotifications(data){
   });
 }
 
+/* =====================================================
+   SYSTEM SETTINGS
+===================================================== */
+
 function setSystem(data){
   $("dateFormat").value = data.dateFormat || "DD/MM/YYYY";
   $("numberFormat").value = data.numberFormat || "International";
@@ -711,6 +818,10 @@ function setSystem(data){
   $("compactLayout").checked = data.compactLayout === true;
   $("deleteConfirm").checked = data.deleteConfirm !== false;
 }
+
+/* =====================================================
+   LAST UPDATED
+===================================================== */
 
 function updateLastUpdated(value){
   if (!value) {
@@ -725,14 +836,21 @@ function updateLastUpdated(value){
     : "Last updated: " + date.toLocaleString();
 }
 
+/* =====================================================
+   LOAD SETTINGS
+===================================================== */
+
 async function loadSettings(){
   try {
+
     setStatus("Loading settings from the Rubalia server...");
 
     const data = await apiRequest("/admin/settings");
 
     if (!data.profile || !data.settings) {
-      throw new Error("Invalid settings response from server.");
+      throw new Error(
+        "Invalid settings response from server."
+      );
     }
 
     setProfile(data.profile);
@@ -746,45 +864,74 @@ async function loadSettings(){
 
     updateLastUpdated(currentSettings.updated_at);
 
-    setStatus("Connected. Settings loaded from the server.", "success");
+    setStatus(
+      "Connected. Settings loaded from the server.",
+      "success"
+    );
 
   } catch (error) {
+
     setStatus(error.message, "error");
     showToast(error.message);
+
   }
 }
 
+/* =====================================================
+   SAVE REQUEST
+===================================================== */
+
 async function saveRequest(path, body, successMessage){
   try {
+
     document.body.classList.add("loading");
 
-    const result = await apiRequest(path, "PUT", body);
+    const result = await apiRequest(
+      path,
+      "PUT",
+      body
+    );
 
     showToast(result.message || successMessage);
-    setStatus(result.message || successMessage, "success");
+
+    setStatus(
+      result.message || successMessage,
+      "success"
+    );
 
     await loadSettings();
 
   } catch (error) {
+
     setStatus(error.message, "error");
     showToast(error.message);
 
   } finally {
+
     document.body.classList.remove("loading");
+
   }
 }
 
+/* =====================================================
+   SAVE ADMIN PROFILE
+===================================================== */
+
 $("profileForm").addEventListener("submit", async event => {
+
   event.preventDefault();
 
   const fullName = $("adminName").value.trim();
 
   if (fullName.length < 2 || fullName.length > 120) {
-    showToast("Name must be between 2 and 120 characters.");
+    showToast(
+      "Name must be between 2 and 120 characters."
+    );
     return;
   }
 
   try {
+
     document.body.classList.add("loading");
 
     const result = await apiRequest(
@@ -793,22 +940,41 @@ $("profileForm").addEventListener("submit", async event => {
       {fullName}
     );
 
-    setProfile(result.profile);
-    showToast(result.message);
+    if(result.profile){
+      setProfile(result.profile);
+    }
+
+    showToast(
+      result.message || "Admin profile updated."
+    );
+
+    setStatus(
+      result.message || "Admin profile updated.",
+      "success"
+    );
 
   } catch (error) {
+
     setStatus(error.message, "error");
     showToast(error.message);
 
   } finally {
+
     document.body.classList.remove("loading");
+
   }
 });
 
+/* =====================================================
+   SAVE COMPANY
+===================================================== */
+
 $("companyForm").addEventListener("submit", event => {
+
   event.preventDefault();
 
   saveRequest("/admin/settings/company", {
+
     name:$("companyName").value.trim(),
     email:$("companyEmail").value.trim(),
     phone:$("companyPhone").value.trim(),
@@ -816,13 +982,21 @@ $("companyForm").addEventListener("submit", event => {
     currency:$("companyCurrency").value,
     address:$("companyAddress").value.trim(),
     description:$("companyDescription").value.trim()
+
   }, "Company information saved.");
+
 });
 
+/* =====================================================
+   SAVE WEBSITE
+===================================================== */
+
 $("websiteForm").addEventListener("submit", event => {
+
   event.preventDefault();
 
   saveRequest("/admin/settings/website", {
+
     title:$("siteTitle").value.trim(),
     tagline:$("siteTagline").value.trim(),
     language:$("siteLanguage").value,
@@ -831,10 +1005,17 @@ $("websiteForm").addEventListener("submit", event => {
     footerText:$("footerText").value.trim(),
     bannerEnabled:$("bannerToggle").checked,
     contactEnabled:$("contactToggle").checked
+
   }, "Website settings saved.");
+
 });
 
+/* =====================================================
+   SAVE NOTIFICATIONS
+===================================================== */
+
 $("saveNotifications").addEventListener("click", () => {
+
   const notifications = {};
 
   Object.keys(notificationLabels).forEach(key => {
@@ -846,20 +1027,33 @@ $("saveNotifications").addEventListener("click", () => {
     notifications,
     "Notification preferences saved."
   );
+
 });
 
+/* =====================================================
+   SAVE SYSTEM SETTINGS
+===================================================== */
+
 $("systemForm").addEventListener("submit", event => {
+
   event.preventDefault();
 
   saveRequest("/admin/settings/system", {
+
     dateFormat:$("dateFormat").value,
     numberFormat:$("numberFormat").value,
     itemsPerPage:Number($("itemsPerPage").value),
     theme:$("themeMode").value,
     compactLayout:$("compactLayout").checked,
     deleteConfirm:$("deleteConfirm").checked
+
   }, "System preferences saved.");
+
 });
+
+/* =====================================================
+   PASSWORD FIELDS
+===================================================== */
 
 function clearPasswordFields(){
   $("oldPassword").value = "";
@@ -867,7 +1061,12 @@ function clearPasswordFields(){
   $("confirmPassword").value = "";
 }
 
+/* =====================================================
+   CHANGE ADMIN PASSWORD
+===================================================== */
+
 $("passwordForm").addEventListener("submit", async event => {
+
   event.preventDefault();
 
   const currentPassword = $("oldPassword").value;
@@ -875,43 +1074,76 @@ $("passwordForm").addEventListener("submit", async event => {
   const confirmPassword = $("confirmPassword").value;
 
   if (newPassword.length < 8 || newPassword.length > 72) {
-    showToast("New password must be 8 to 72 characters.");
+    showToast(
+      "New password must be 8 to 72 characters."
+    );
     return;
   }
 
   if (newPassword !== confirmPassword) {
-    showToast("New passwords do not match.");
+    showToast(
+      "New passwords do not match."
+    );
     return;
   }
 
   try {
+
     document.body.classList.add("loading");
 
     const result = await apiRequest(
       "/admin/settings/change-password",
       "POST",
-      {currentPassword,newPassword,confirmPassword}
+      {
+        currentPassword,
+        newPassword,
+        confirmPassword
+      }
     );
 
     clearPasswordFields();
-    showToast(result.message);
+
+    showToast(
+      result.message || "Password changed successfully."
+    );
+
+    setStatus(
+      result.message || "Password changed successfully.",
+      "success"
+    );
 
   } catch (error) {
+
     setStatus(error.message, "error");
     showToast(error.message);
 
   } finally {
+
     document.body.classList.remove("loading");
+
   }
+
 });
+
+/* =====================================================
+   ADMIN NAME AVATAR PREVIEW
+===================================================== */
 
 $("adminName").addEventListener("input", function(){
+
   const name = this.value.trim();
+
   $("avatarPreview").textContent =
     name ? name.charAt(0).toUpperCase() : "A";
+
 });
 
+/* =====================================================
+   START
+===================================================== */
+
 loadSettings();
+
 </script>
 </body>
 </html>
