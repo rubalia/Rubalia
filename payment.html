@@ -389,7 +389,6 @@ footer strong{color:#f5dda0}
 
  <div id="paymentContent" hidden>
 
-  <!-- Payment Banner -->
   <div class="payment-banner" id="paymentBanner">
    <div class="payment-logo" id="paymentLogo"></div>
    <div class="payment-banner-text">
@@ -398,18 +397,14 @@ footer strong{color:#f5dda0}
    </div>
   </div>
 
-  <!-- Amount -->
   <div class="amount-box">
    <div class="amount-label">আপনাকে মোট যে পরিমাণ টাকা পাঠাতে হবে</div>
    <div class="amount-value" id="amountValue">৳ 0.00</div>
   </div>
 
-  <!-- Wallet Number -->
   <div id="walletSection">
-
    <label class="field-title" id="walletLabel">Wallet No*</label>
 
-   <!-- Warning is now directly below Wallet No -->
    <div class="notice" id="topNotice">
     অনুগ্রহ করে নির্ধারিত পেমেন্টের পরিমাণ সঠিকভাবে অনুসরণ করুন।
    </div>
@@ -427,10 +422,8 @@ footer strong{color:#f5dda0}
    </div>
   </div>
 
-  <!-- Bank Details -->
   <div class="bank-details" id="bankSection" hidden></div>
 
-  <!-- Transaction Reference -->
   <div id="transactionSection">
    <div class="transaction-label">
     ক্যাশআউটের TrxID নাম্বারটি লিখুন
@@ -447,24 +440,20 @@ footer strong{color:#f5dda0}
    >
   </div>
 
-  <!-- Wallet Payment -->
   <div id="walletPaymentSection" hidden>
    <div class="wallet-payment">
     আপনার RUBALIA Wallet থেকে এই অর্ডারের টাকা কেটে নেওয়া হবে।
    </div>
   </div>
 
-  <!-- Payment Instructions -->
   <div class="instruction-box" id="paymentInstructions"></div>
 
-  <!-- Confirm -->
   <div class="confirm-wrap">
    <button type="button" class="confirm-btn" id="confirmBtn">
     নিশ্চিত
    </button>
   </div>
 
-  <!-- Warning -->
   <div class="warning-title">⚠ সতর্কতা:</div>
 
   <div class="warning-red" id="warningRed">
@@ -838,9 +827,10 @@ async function initialize(){
  }catch(error){
   showMessage("error",error.message);
  }
-}
 
 /* Copy wallet number */
+}
+
 $("copyBtn").addEventListener("click",async()=>{
  const value=$("walletNumber").textContent.trim();
 
@@ -903,12 +893,17 @@ $("confirmBtn").addEventListener("click",async()=>{
    quantity:Number(intent.quantity)
   }];
 
+  // Checkout থেকে পাওয়া GPS লোকেশন একইভাবে Backend-এ পাঠানো হবে।
+  // লোকেশন না থাকলে null যাবে; অর্ডার বন্ধ হবে না।
+  const orderLocation=intent.orderLocation||null;
+
   if(intent.method==="wallet"){
    const result=await api("/orders",{
     method:"POST",
     body:JSON.stringify({
      paymentMethod:"wallet",
      items,
+     orderLocation,
      ...shipping
     })
    });
@@ -944,6 +939,7 @@ $("confirmBtn").addEventListener("click",async()=>{
      gateway:method.gateway,
      transactionReference:reference,
      items,
+     orderLocation,
      ...shipping
     })
    });
