@@ -62,6 +62,11 @@ const {
   runEmailManagementMigration
 } = require("./database/email-management-migration");
 
+// ORDER LOCATION MIGRATION
+const {
+  runOrderLocationMigration
+} = require("./database/order-location-migration");
+
 // =====================================================
 // ROUTES
 // =====================================================
@@ -373,8 +378,6 @@ app.use(
 // LIVE ADMIN SETTINGS API
 // =====================================================
 
-// Must be registered before the general admin router.
-
 app.use(
   "/api/admin/settings",
   adminSettingsRoutes
@@ -383,9 +386,6 @@ app.use(
 // =====================================================
 // ADMIN SYSTEM HEALTH API
 // =====================================================
-
-// Main Admin only
-// PostgreSQL + Node.js + API Request Monitoring
 
 app.use(
   "/api/admin/system-health",
@@ -406,9 +406,6 @@ app.use("/api/push", pushRoutes);
 // SYSTEM NOTIFICATIONS API
 // =====================================================
 
-// Admin System Notifications
-// PostgreSQL + Firebase Push
-
 app.use(
   "/api/system-notifications",
   systemNotificationRoutes
@@ -417,9 +414,6 @@ app.use(
 // =====================================================
 // EMAIL MANAGEMENT API
 // =====================================================
-
-// Admin Email Management
-// PostgreSQL + Resend Email Service
 
 app.use(
   "/api/email-management",
@@ -586,6 +580,14 @@ async function startServer() {
     console.log("Email management migration completed.");
 
     // -----------------------------------------------
+    // ORDER LOCATION DATABASE MIGRATION
+    // -----------------------------------------------
+
+    await runOrderLocationMigration();
+
+    console.log("Order GPS location migration completed.");
+
+    // -----------------------------------------------
     // START COMMISSION WORKER
     // -----------------------------------------------
 
@@ -662,6 +664,8 @@ async function startServer() {
           ? "Resend email provider configuration detected."
           : "Resend email provider is not configured."
       );
+
+      console.log("One-time checkout GPS location system enabled.");
 
     });
 
