@@ -1,3 +1,4 @@
+
 package com.rubalia.network;
 
 import android.app.AlertDialog;
@@ -73,8 +74,27 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // Android Back Button এবং Back Swipe
-        // নিয়ন্ত্রণ করার ব্যবস্থা
+        // =====================================
+        // START SERVER KEEP-ALIVE SERVICE
+        // =====================================
+
+        Intent keepAliveIntent =
+            new Intent(this, KeepAliveService.class);
+
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                startForegroundService(keepAliveIntent);
+            } else {
+                startService(keepAliveIntent);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        // =====================================
+        // BACK BUTTON AND BACK SWIPE
+        // =====================================
+
         getOnBackPressedDispatcher().addCallback(
             this,
             new OnBackPressedCallback(true) {
@@ -88,17 +108,19 @@ public class MainActivity extends BridgeActivity {
                         bridge.getWebView().canGoBack()
                     ) {
 
-                        // আগের পেজে ফিরে যাবে
                         bridge.getWebView().goBack();
 
                     } else {
 
-                        // Home/root পেজে Exit Confirmation
                         showExitConfirmation();
                     }
                 }
             }
         );
+
+        // =====================================
+        // DOWNLOAD MANAGER
+        // =====================================
 
         downloadManager = (DownloadManager)
             getSystemService(DOWNLOAD_SERVICE);
@@ -116,6 +138,10 @@ public class MainActivity extends BridgeActivity {
         } else {
             registerReceiver(downloadReceiver, filter);
         }
+
+        // =====================================
+        // AUTO UPDATE CHECK
+        // =====================================
 
         getWindow().getDecorView().postDelayed(
             this::checkForUpdate, 2500
@@ -609,6 +635,10 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+    // =====================================
+    // RESUME
+    // =====================================
+
     @Override
     public void onResume() {
 
@@ -628,6 +658,10 @@ public class MainActivity extends BridgeActivity {
             );
         }
     }
+
+    // =====================================
+    // DESTROY
+    // =====================================
 
     @Override
     public void onDestroy() {
