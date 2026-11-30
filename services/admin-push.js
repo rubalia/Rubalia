@@ -1,59 +1,67 @@
-
 "use strict";
 
 const pool = require("../config/database");
+const { sendPush } = require("./firebase-admin");
 
-const {
-  sendPush
-} = require("./firebase-admin");
-
-/* =====================================================
-   RUBALIA NETWORK
-   ADMIN EVENT PUSH SERVICE
-
-   Sends important system events to active Admin devices.
-
-   Supported events:
-     - new_order
-     - new_deposit
-     - new_withdrawal
-     - new_message
-
-   IMPORTANT:
-     Push failure must never interrupt the main
-     order, wallet or messaging operation.
-===================================================== */
+const SITE = "https://rubalia.github.io/Rubalia/";
 
 const EVENT_CONFIG = {
   new_order: {
     title: "New Order Received",
-    link: "https://rubalia.github.io/Rubalia/admin/orders.html"
+    message: "A new customer order has been received.",
+    link: SITE + "admin/admin-orders.html"
   },
-
   new_deposit: {
     title: "New Deposit Request",
-    link: "https://rubalia.github.io/Rubalia/admin/deposits.html"
+    message: "A new wallet deposit request has been submitted.",
+    link: SITE + "admin/admin-payments.html"
   },
-
   new_withdrawal: {
     title: "New Withdrawal Request",
-    link: "https://rubalia.github.io/Rubalia/admin/withdrawals.html"
+    message: "A new withdrawal request has been submitted.",
+    link: SITE + "admin/admin-withdrawals.html"
   },
-
   new_message: {
-    title: "New Member Message",
-    link: "https://rubalia.github.io/Rubalia/admin/support.html"
+    title: "New Support Message",
+    message: "A member is waiting for Live Customer Support.",
+    link: SITE + "admin/admin-support.html"
+  },
+  new_payment: {
+    title: "New Payment Submitted",
+    message: "A customer has submitted a payment for verification.",
+    link: SITE + "admin/admin-payments.html"
+  },
+  new_member: {
+    title: "New Member Registered",
+    message: "A new member has registered on Rubalia Network.",
+    link: SITE + "admin/admin-users.html"
+  },
+  new_refund: {
+    title: "New Refund Request",
+    message: "A customer has requested a refund.",
+    link: SITE + "admin/admin-refunds.html"
+  },
+  system_alert: {
+    title: "Rubalia System Alert",
+    message: "A system event requires administrator attention.",
+    link: SITE + "admin/admin-system-health.html"
+  },
+  new_announcement: {
+    title: "New Admin Announcement",
+    message: "A new announcement has been published.",
+    link: SITE + "admin/admin-announcements.html"
   }
 };
 
-/* =====================================================
-   CLEAN INVALID DEVICE TOKENS
-===================================================== */
+function clean(value, max = 1000) {
+  return String(value || "")
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "")
+    .trim()
+    .slice(0, max);
+}
 
 async function removeInvalidTokens(tokens) {
-  if (!Array.isArray(tokens) || !tokens.length) {
-    return;
-  }
+  if (!Array.isArray(tokens) || !tokens.length) return;
 
   try {
     await pool.query(
@@ -63,63 +71,39 @@ async function removeInvalidTokens(tokens) {
     );
   } catch (error) {
     console.error(
-      "Admin Push: Invalid token cleanup failed:",
+      "[Admin Push] Invalid token cleanup failed:",
       error.message
     );
   }
 }
-
-/* =====================================================
-   SEND PUSH TO ALL ACTIVE ADMINS
-
-   event:
-     new_order
-     new_deposit
-     new_withdrawal
-     new_message
-
-   details:
-     Optional additional event information.
-===================================================== */
 
 async function sendAdminPush(event, details = {}) {
   try {
     const config = EVENT_CONFIG[event];
 
     if (!config) {
-      console.warn(
-        "Admin Push: Unknown event:",
-        event
-      );
-
+      console.warn("[Admin Push] Unknown event:", event);
       return {
         success: false,
         reason: "unknown_event"
       };
     }
 
-    /* -----------------------------------------------
-       GET ACTIVE ADMIN DEVICE TOKENS
-    ----------------------------------------------- */
-
     const result = await pool.query(
       `SELECT DISTINCT d.token
        FROM push_devices d
-       INNER JOIN users u
-         ON u.id = d.user_id
+       INNER JOIN users u ON u.id = d.user_id
        WHERE LOWER(u.role) = 'admin'
          AND LOWER(u.status) = 'active'
          AND d.token IS NOT NULL
          AND d.token <> ''`
     );
 
-    const tokens = result.rows.map(
-      row => row.token
-    );
+    const tokens = result.rows.map(row => row.token);
 
     if (!tokens.length) {
       console.log(
-        "Admin Push: No registered Admin devices."
+        "[Admin Push] No registered active Admin devices."
       );
 
       return {
@@ -130,65 +114,32 @@ async function sendAdminPush(event, details = {}) {
       };
     }
 
-    /* -----------------------------------------------
-       BUILD MESSAGE
-    ----------------------------------------------- */
-
-    const reference = String(
-      details.reference || ""
-    ).trim();
-
-    let message = String(
-      details.message || ""
-    ).trim();
-
-    if (!message) {
-      const defaults = {
-        new_order: "A new customer order has been received.",
-        new_deposit: "A new wallet deposit request has been submitted.",
-        new_withdrawal: "A new wallet withdrawal request has been submitted.",
-        new_message: "A member has sent a new message."
-      };
-
-      message = defaults[event];
-    }
+    let message = clean(details.message || config.message, 900);
+    const reference = clean(details.reference, 100);
 
     if (reference) {
       message += " Reference: " + reference;
     }
 
-    message = message.slice(0, 1000);
-
-    /* -----------------------------------------------
-       SEND FIREBASE PUSH
-    ----------------------------------------------- */
-
-    const pushResult = await sendPush(
-      tokens,
-      {
-        title: config.title,
-        message,
-        link: config.link
-      }
-    );
-
-    /* -----------------------------------------------
-       REMOVE INVALID TOKENS
-    ----------------------------------------------- */
+    const pushResult = await sendPush(tokens, {
+      title: config.title,
+      message,
+      link: config.link
+    });
 
     if (
       Array.isArray(pushResult.invalidTokens) &&
       pushResult.invalidTokens.length
     ) {
-      await removeInvalidTokens(
-        pushResult.invalidTokens
-      );
+      await removeInvalidTokens(pushResult.invalidTokens);
     }
 
     console.log(
-      "Admin Push:",
+      "[Admin Push]",
       event,
-      "Sent:",
+      "Devices:",
+      tokens.length,
+      "Success:",
       pushResult.successCount,
       "Failed:",
       pushResult.failureCount
@@ -203,7 +154,8 @@ async function sendAdminPush(event, details = {}) {
 
   } catch (error) {
     console.error(
-      "Admin Push delivery failed:",
+      "[Admin Push] Delivery failed:",
+      event,
       error.message
     );
 
@@ -215,10 +167,7 @@ async function sendAdminPush(event, details = {}) {
   }
 }
 
-/* =====================================================
-   EXPORTS
-===================================================== */
-
 module.exports = {
-  sendAdminPush
+  sendAdminPush,
+  EVENT_CONFIG
 };
