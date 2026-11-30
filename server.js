@@ -107,6 +107,10 @@ const systemNotificationRoutes =
 const emailManagementRoutes =
   require("./routes/email-management.routes");
 
+// SYSTEM HEALTH ROUTE
+const systemHealthRoutes =
+  require("./routes/system-health.routes");
+
 // API Request Logger
 const apiLogger = require("./middleware/apiLogger");
 
@@ -377,6 +381,18 @@ app.use(
 );
 
 // =====================================================
+// ADMIN SYSTEM HEALTH API
+// =====================================================
+
+// Main Admin only
+// PostgreSQL + Node.js + API Request Monitoring
+
+app.use(
+  "/api/admin/system-health",
+  systemHealthRoutes
+);
+
+// =====================================================
 // EXISTING ADMIN API
 // =====================================================
 
@@ -631,6 +647,12 @@ async function startServer() {
       console.log("API request logger enabled.");
       console.log("API management database enabled.");
       console.log("Admin API management routes registered.");
+
+      // SYSTEM HEALTH
+      console.log("Admin System Health API registered.");
+      console.log("Server monitoring enabled.");
+      console.log("PostgreSQL health monitoring enabled.");
+      console.log("API request statistics monitoring enabled.");
 
       // EMAIL MANAGEMENT
       console.log("Email management API registered.");
