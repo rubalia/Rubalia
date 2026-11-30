@@ -357,7 +357,7 @@ td strong{color:var(--navy)}
         <div class="field">
           <label>Daily Sending Limit</label>
           <input id="dailyLimit" type="number" min="0" max="100000" placeholder="100">
-          <small>Backend test-email sending limit. 0 means no limit in the current backend implementation.</small>
+          <small>Maximum number of test emails per day. Set to 0 to disable email sending.</small>
         </div>
       </div>
       <div class="notice notice-blue">
@@ -593,12 +593,15 @@ function setButtonLoading(buttonId, loading, loadingText){
   if(!button) return;
 
   if(loading){
-    button.dataset.originalText = button.textContent;
+    if(!button.dataset.originalText){
+      button.dataset.originalText = button.textContent;
+    }
     button.textContent = loadingText || "Please wait...";
     button.disabled = true;
   }else{
     button.textContent = button.dataset.originalText || button.textContent;
     button.disabled = false;
+    delete button.dataset.originalText;
   }
 }
 
@@ -737,7 +740,9 @@ function updateDashboard(data){
     configured ? "badge badge-green" : "badge badge-gray";
 
   const sender = data.sender_email || provider.sender_email || "";
-  document.getElementById("overviewSender").textContent = sender || "Not configured";
+
+  document.getElementById("overviewSender").textContent =
+    sender || "Not configured";
 
   document.getElementById("senderBadge").textContent =
     sender ? "Available" : "Missing";
@@ -793,6 +798,7 @@ function openTemplateModal(){
 
 async function saveTemplate(){
   const id = document.getElementById("editTemplateId").value;
+
   const payload = {
     name:document.getElementById("newTemplateName").value.trim(),
     category:document.getElementById("newTemplateCategory").value,
