@@ -1,1999 +1,905 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
-<meta name="theme-color" content="#310d35">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#160d20">
 <meta name="description" content="RUBALIA NETWORK Live Customer Support">
-<title>Live Support - RUBALIA NETWORK</title>
+<title>Live Support | RUBALIA NETWORK</title>
 
 <style>
 :root{
-  --red:#a71952;
-  --pink:#e72c76;
-  --dark:#21172f;
-  --gold:#e5bd68;
-  --bg:#f7f5f9;
+  --bg:#f5f2f7;
+  --navy:#1b1025;
+  --navy2:#2b1838;
+  --purple:#7541a5;
+  --purple2:#9b65c5;
+  --gold:#d9b66d;
+  --text:#292132;
+  --muted:#887e91;
   --white:#fff;
-  --text:#29243a;
-  --muted:#858196;
-  --border:#eae6ee;
-  --green:#16865b;
+  --border:#e9e2ee;
+  --green:#1b9b68;
+  --red:#d84d5b;
+  --shadow:0 12px 35px rgba(35,17,49,.09);
 }
-
 *{box-sizing:border-box}
-
 body{
   margin:0;
   font-family:Arial,Helvetica,sans-serif;
   background:var(--bg);
   color:var(--text);
 }
-
-a{text-decoration:none;color:inherit}
-button,input,textarea{font-family:inherit}
+button,input,textarea{font:inherit}
 button{cursor:pointer}
-body.menu-open{overflow:hidden}
-
-/* HEADER */
-
-.app-header{
-  height:76px;
+a{text-decoration:none;color:inherit}
+.topbar{
+  height:66px;
+  background:linear-gradient(110deg,var(--navy),#382044);
+  color:#fff;
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:12px;
   padding:0 22px;
-  color:white;
-  background:linear-gradient(110deg,#24112f,#4b104f,#a51e43);
-  box-shadow:0 4px 15px #230a2d2e;
-  position:relative;
-  z-index:100;
+  position:sticky;
+  top:0;
+  z-index:20;
+  box-shadow:0 5px 20px #1b102522;
 }
-
-.header-left{
-  display:flex;
-  align-items:center;
-  gap:13px;
-  min-width:0;
-}
-
-.menu-toggle{
-  width:48px;
-  height:48px;
-  flex-shrink:0;
-  border:1px solid #ffffff38;
-  background:#ffffff14;
-  color:white;
-  border-radius:12px;
-  font-size:25px;
-}
-
 .brand{
   display:flex;
   align-items:center;
   gap:10px;
-  min-width:0;
+  font-weight:800;
+  letter-spacing:.7px;
 }
-
-.brand-icon{
-  width:48px;
-  height:48px;
-  border-radius:14px;
-  background:linear-gradient(140deg,#ffe58a,#e6a928);
-  display:flex;
-  justify-content:center;
-  align-items:center;
-  color:#512a83;
-  font-size:27px;
-  font-weight:900;
-  flex-shrink:0;
+.brand-mark{
+  width:36px;height:36px;border-radius:11px;
+  display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--gold),#f3dca4);
+  color:#2a1735;font-weight:900;font-size:19px;
 }
-
-.brand-text{
-  font-size:17px;
-  font-weight:900;
-  letter-spacing:1px;
-  white-space:nowrap;
-}
-
-.brand-text span{color:#ffe58a}
-
-.brand-text small{
-  display:block;
-  font-size:9px;
-  letter-spacing:3px;
-  color:#f5dca4;
-  margin-top:4px;
-}
-
-.header-label{
-  border:1px solid #ffffff4d;
-  background:#ffffff14;
-  color:white;
-  border-radius:11px;
-  padding:12px 15px;
+.top-actions{display:flex;align-items:center;gap:12px}
+.top-link{
+  border:1px solid #ffffff35;
+  border-radius:9px;
+  padding:9px 13px;
+  color:#fff;
   font-size:12px;
-  font-weight:bold;
-  white-space:nowrap;
 }
-
-/* SIDEBAR */
-
-.drawer-overlay{
-  position:fixed;
-  inset:0;
-  background:#0c051896;
-  z-index:200;
-  opacity:0;
-  visibility:hidden;
-  transition:.25s;
+.menu-btn{
+  display:none;background:none;border:0;color:white;
+  font-size:25px;padding:5px;
 }
-
-.drawer-overlay.show{
-  opacity:1;
-  visibility:visible;
-}
-
-.sidebar{
-  position:fixed;
-  top:0;
-  bottom:0;
-  left:0;
-  width:285px;
-  max-width:85vw;
-  overflow-y:auto;
-  padding:20px 14px 25px;
-  color:white;
-  background:linear-gradient(180deg,#211653,#49217e,#7138a7);
-  z-index:201;
-  transform:translateX(-105%);
-  transition:transform .28s ease;
-  box-shadow:10px 0 35px #0003;
-}
-
-.sidebar.open{transform:translateX(0)}
-
-.drawer-top{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  padding:4px 7px 22px;
-}
-
-.drawer-brand{
-  font-size:22px;
-  font-weight:900;
-  color:#ffe58a;
-  letter-spacing:1px;
-}
-
-.drawer-brand small{
-  display:block;
-  font-size:10px;
-  letter-spacing:4px;
-  color:white;
-  margin-top:4px;
-}
-
-.drawer-close{
-  width:36px;
-  height:36px;
-  border:1px solid #ffffff40;
-  border-radius:9px;
-  color:white;
-  background:#ffffff1a;
-  font-size:22px;
-}
-
-.menu-title{
-  color:#c8b5e9;
-  font-size:10px;
-  font-weight:bold;
-  padding:15px 12px 8px;
-  letter-spacing:1.5px;
-}
-
-.menu a{
-  display:flex;
-  align-items:center;
-  gap:13px;
-  padding:13px 12px;
-  margin:3px 0;
-  border-radius:9px;
-  color:#eee8fa;
-  font-size:13px;
-  border-bottom:1px solid #ffffff14;
-  transition:.2s;
-}
-
-.menu a:hover,
-.menu a.active{
-  background:linear-gradient(100deg,#e64c9a,#a14de0);
-  color:white;
-}
-
-.menu-icon{
-  width:23px;
-  text-align:center;
-  font-size:17px;
-}
-
-/* MAIN */
-
-main{
-  max-width:1150px;
-  margin:auto;
-  padding:25px 20px 45px;
-}
-
-.page-heading{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:15px;
-  margin-bottom:22px;
-  flex-wrap:wrap;
-}
-
-h1{
-  font-size:25px;
-  color:var(--dark);
-  margin:0 0 7px;
-}
-
-.subtitle{
-  color:var(--muted);
-  font-size:13px;
-}
-
-.tag{
-  background:#fff3d6;
-  color:#91691e;
-  padding:8px 12px;
-  border-radius:20px;
-  font-size:10px;
-  font-weight:bold;
-}
-
-.notice{
-  padding:13px;
-  border-radius:9px;
-  font-size:12px;
-  line-height:1.7;
-  margin-bottom:16px;
-  background:#fff8e8;
-  border:1px solid #f0dfb8;
-  color:#806322;
-}
-
-.notice.error{
-  background:#fff0f1;
-  color:#a12b36;
-  border-color:#f4cbd0;
-}
-
-.notice.success{
-  background:#effaf3;
-  color:#17633b;
-  border-color:#c6ead2;
-}
-
-/* HERO */
-
-.hero{
-  background:
-    radial-gradient(circle at 90% 20%,#ffffff21,transparent 30%),
-    linear-gradient(120deg,#211653,#49217e,#a51e43);
-  color:white;
-  padding:27px;
-  border-radius:14px;
-  margin-bottom:22px;
-  box-shadow:0 7px 20px #1f14311f;
-}
-
-.hero h2{
-  font-size:21px;
-  margin:0 0 10px;
-}
-
-.hero p{
-  color:#eee4f4;
-  font-size:13px;
-  line-height:1.7;
-  max-width:650px;
-  margin:0;
-}
-
-.hero strong{color:#ffe58a}
-
-/* LAYOUT */
-
-.grid{
+.layout{
+  max-width:1250px;
+  margin:24px auto;
+  padding:0 18px;
   display:grid;
-  grid-template-columns:1fr 1.15fr;
-  gap:18px;
-  align-items:start;
+  grid-template-columns:245px minmax(0,1fr);
+  gap:22px;
 }
-
+.sidebar{
+  background:linear-gradient(160deg,var(--navy),#34203e);
+  color:#fff;border-radius:17px;
+  padding:20px 14px;
+  height:max-content;min-height:400px;
+  box-shadow:var(--shadow);
+}
+.side-title{
+  font-size:10px;color:#c8b5d2;
+  letter-spacing:1.5px;font-weight:700;
+  padding:8px 11px 13px;
+}
+.side-link{
+  display:flex;align-items:center;gap:11px;
+  padding:12px 11px;border-radius:10px;
+  font-size:13px;color:#e6dce9;
+  margin-bottom:5px;
+}
+.side-link:hover,.side-link.active{
+  background:#ffffff18;color:#fff;
+}
+.side-icon{width:22px;text-align:center;font-size:16px}
+.sidebar-note{
+  margin-top:30px;padding:14px;
+  border:1px solid #ffffff20;border-radius:12px;
+  color:#d7c8df;font-size:11px;line-height:1.7;
+}
+main{min-width:0}
+.page-heading{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;margin:3px 0 18px;
+}
+.page-heading h1{font-size:24px;margin:0;color:var(--navy)}
+.page-heading p{margin:6px 0 0;color:var(--muted);font-size:12px}
+.online-pill{
+  display:flex;align-items:center;gap:7px;
+  background:#e6f7ef;color:#178457;
+  border-radius:30px;padding:8px 12px;
+  font-size:11px;font-weight:700;white-space:nowrap;
+}
+.online-dot{width:8px;height:8px;border-radius:50%;background:#20b779}
+.hero{
+  background:linear-gradient(115deg,#281735,#55316d);
+  color:white;border-radius:17px;padding:23px;
+  display:flex;justify-content:space-between;align-items:center;
+  gap:20px;box-shadow:var(--shadow);margin-bottom:18px;
+}
+.hero h2{font-size:19px;margin:0 0 8px}
+.hero p{font-size:12px;color:#e0d4e8;line-height:1.7;margin:0;max-width:510px}
+.hero-icon{
+  flex:0 0 66px;width:66px;height:66px;
+  display:grid;place-items:center;border-radius:20px;
+  background:#ffffff18;font-size:31px;
+}
+.content-grid{
+  display:grid;grid-template-columns:minmax(0,1fr) 260px;
+  gap:18px;align-items:start;
+}
 .panel{
-  background:white;
-  border:1px solid var(--border);
-  border-radius:12px;
-  padding:21px;
-  margin-bottom:18px;
-  box-shadow:0 5px 18px #1f143109;
-}
-
-.panel h3{
-  color:var(--dark);
-  font-size:16px;
-  margin:0 0 17px;
-}
-
-/* BUTTONS */
-
-.btn{
-  display:inline-flex;
-  justify-content:center;
-  align-items:center;
-  gap:7px;
-  background:linear-gradient(110deg,#e72c76,#9b164f);
-  color:white;
-  border:0;
-  padding:12px 18px;
-  border-radius:8px;
-  font-size:12px;
-  font-weight:bold;
-}
-
-.btn:disabled{
-  background:#b5bbc5;
-  cursor:not-allowed;
-}
-
-.btn.secondary{
-  background:#eee8f6;
-  color:#512a83;
-}
-
-.btn.small{
-  padding:8px 11px;
-}
-
-.btn.full{width:100%}
-
-/* CHAT STATUS */
-
-.chat-status{
-  display:flex;
-  align-items:center;
-  gap:9px;
-  padding:12px;
-  border-radius:9px;
-  background:#f7f5f9;
-  margin-bottom:15px;
-  font-size:12px;
-  font-weight:bold;
-  color:#55466c;
-}
-
-.status-dot{
-  width:9px;
-  height:9px;
-  background:#e0a12b;
-  border-radius:50%;
-  flex-shrink:0;
-}
-
-.status-dot.active{
-  background:#19a86c;
-  box-shadow:0 0 0 4px #19a86c1c;
-}
-
-.status-dot.closed{background:#96909e}
-
-/* QUEUE */
-
-.queue-card{
-  display:none;
-  padding:17px;
-  border:1px solid #eadcf4;
-  background:linear-gradient(120deg,#faf4ff,#fff7fa);
-  border-radius:11px;
-  margin-bottom:15px;
-}
-
-.queue-card.show{display:block}
-
-.queue-number{
-  font-size:35px;
-  font-weight:900;
-  color:#9b2a83;
-  margin:5px 0;
-}
-
-.queue-label{
-  font-size:10px;
-  color:#84728d;
-  font-weight:bold;
-  letter-spacing:1px;
-}
-
-.queue-info{
-  font-size:12px;
-  color:#685873;
-  line-height:1.7;
-}
-
-/* CHAT AREA */
-
-.chat-panel{
-  padding:0;
+  background:#fff;border:1px solid var(--border);
+  border-radius:15px;box-shadow:var(--shadow);
   overflow:hidden;
 }
-
-.chat-top{
-  padding:17px 18px;
-  background:linear-gradient(110deg,#27144a,#6d286e,#a51e43);
-  color:white;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:10px;
+.panel-head{
+  padding:16px 18px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
 }
-
-.chat-top h3{
-  color:white;
-  margin:0 0 5px;
-  font-size:15px;
+.panel-head h3{font-size:14px;margin:0;color:var(--navy)}
+.panel-body{padding:18px}
+.status-label{
+  font-size:10px;font-weight:700;border-radius:20px;
+  padding:6px 10px;background:#f1edf4;color:#75687e;
 }
-
-.chat-top p{
-  margin:0;
-  color:#f0ddeb;
-  font-size:10px;
+.status-label.waiting{background:#fff4df;color:#a36b12}
+.status-label.active{background:#e5f7ee;color:#168356}
+.status-label.closed{background:#fcebed;color:#c04451}
+.chat-placeholder{
+  text-align:center;padding:32px 15px 26px;
 }
-
-.chat-top .chat-status{
-  padding:7px 10px;
-  margin:0;
-  background:#ffffff19;
-  color:white;
-  white-space:nowrap;
-  font-size:10px;
+.placeholder-icon{
+  width:65px;height:65px;margin:0 auto 14px;
+  border-radius:20px;background:#f3eafa;
+  display:grid;place-items:center;font-size:28px;
 }
-
-.chat-top .status-dot{background:#e5bd68}
-.chat-top .status-dot.active{background:#4df1a0}
-.chat-top .status-dot.closed{background:#d3cbd6}
-
-.chat-body{
-  min-height:340px;
-  max-height:440px;
-  overflow-y:auto;
-  padding:17px 13px;
-  background:
-    radial-gradient(circle at 10% 10%,#f3eaf5 0,transparent 35%),
-    #fcfbfd;
-  display:flex;
-  flex-direction:column;
-  gap:12px;
+.chat-placeholder h3{font-size:16px;color:var(--navy);margin:0 0 8px}
+.chat-placeholder p{
+  font-size:12px;color:var(--muted);
+  line-height:1.7;max-width:390px;margin:0 auto 17px;
 }
-
-.empty-state{
-  text-align:center;
-  padding:30px 12px;
-  border:1px dashed #ded5e5;
-  border-radius:10px;
-  background:#fcfbfd;
-  color:var(--muted);
-  font-size:12px;
-  line-height:1.8;
-  margin:auto;
-  width:100%;
+.primary-btn{
+  border:0;border-radius:10px;padding:12px 18px;
+  color:white;font-size:12px;font-weight:700;
+  background:linear-gradient(110deg,var(--purple),#a66bc7);
+  box-shadow:0 6px 15px #7541a533;
 }
-
-.empty-icon{
-  font-size:34px;
-  margin-bottom:10px;
+.primary-btn:disabled{opacity:.55;cursor:not-allowed}
+.start-area{
+  display:none;padding:0 18px 18px;
 }
-
-.bubble-row{
-  display:flex;
-  flex-direction:column;
-  max-width:88%;
-  align-self:flex-start;
+.start-area.show{display:block}
+.start-area textarea,.message-input{
+  width:100%;resize:vertical;min-height:95px;
+  border:1px solid #e4dce9;border-radius:11px;
+  padding:12px;font-size:13px;outline:none;
+  color:var(--text);background:#fff;
 }
-
-.bubble-row.member{align-self:flex-end}
-
-.bubble-name{
-  font-size:9px;
-  color:#8b8194;
-  margin:0 7px 5px;
+.start-area textarea:focus,.message-input:focus{
+  border-color:var(--purple2);
+  box-shadow:0 0 0 3px #9b65c51a;
 }
-
+.start-actions{
+  display:flex;justify-content:space-between;
+  align-items:center;gap:10px;margin-top:10px;
+}
+.small-muted{font-size:10px;color:var(--muted)}
+.chat-area{display:none}
+.chat-area.show{display:block}
+.chat-info{
+  padding:12px 16px;background:#faf8fb;
+  border-bottom:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+}
+.chat-ref{font-size:11px;color:var(--muted)}
+.chat-ref strong{color:var(--navy)}
+.queue-info{
+  font-size:11px;color:#8b5c16;
+  background:#fff4df;border-radius:8px;padding:7px 10px;
+}
+.messages{
+  height:360px;overflow-y:auto;padding:17px;
+  background:#fcfbfd;display:flex;flex-direction:column;gap:12px;
+}
+.message-row{display:flex;flex-direction:column;max-width:82%;align-self:flex-start}
+.message-row.mine{align-self:flex-end;align-items:flex-end}
+.message-sender{font-size:10px;color:var(--muted);margin:0 5px 5px}
 .bubble{
-  padding:11px 13px;
-  border-radius:13px;
-  background:#eee8f6;
-  color:#3e3151;
-  font-size:12px;
-  line-height:1.65;
-  white-space:pre-wrap;
+  padding:10px 13px;border-radius:13px 13px 13px 4px;
+  background:#f0eaf4;color:#33263b;
+  font-size:12px;line-height:1.6;white-space:pre-wrap;
   overflow-wrap:anywhere;
-  border-bottom-left-radius:4px;
 }
-
-.bubble-row.member .bubble{
-  background:linear-gradient(120deg,#e72c76,#a71952);
-  color:white;
-  border-bottom-left-radius:13px;
-  border-bottom-right-radius:4px;
+.message-row.mine .bubble{
+  background:linear-gradient(120deg,#71419a,#9560b7);
+  color:white;border-radius:13px 13px 4px 13px;
 }
-
-.bubble-time{
-  font-size:9px;
-  color:#968da0;
-  margin:5px 6px 0;
+.message-time{font-size:9px;color:#a49aa9;margin:5px 4px 0}
+.message-form{
+  display:flex;align-items:flex-end;gap:9px;
+  padding:13px;border-top:1px solid var(--border);
 }
-
-.bubble-row.member .bubble-time{text-align:right}
-
-/* CHAT INPUT */
-
-.chat-compose{
-  padding:13px;
-  border-top:1px solid var(--border);
-  background:white;
+.message-form textarea{
+  min-height:43px;max-height:110px;resize:vertical;
+  flex:1;border:1px solid #e4dce9;border-radius:10px;
+  padding:11px;font-size:12px;outline:none;
 }
-
-.chat-compose textarea{
-  width:100%;
-  min-height:75px;
-  max-height:140px;
-  resize:vertical;
-  border:1px solid var(--border);
-  border-radius:9px;
-  padding:12px;
-  font-size:12px;
-  outline:none;
-  color:var(--text);
+.send-btn{
+  width:45px;height:43px;border:0;border-radius:10px;
+  color:#fff;background:var(--purple);font-size:18px;
 }
-
-.chat-compose textarea:focus{
-  border-color:var(--pink);
+.send-btn:disabled{opacity:.5}
+.closed-note{
+  display:none;padding:14px;text-align:center;
+  font-size:12px;color:#a33f4b;background:#fff1f2;
 }
-
-.compose-bottom{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:10px;
-  margin-top:10px;
+.closed-note.show{display:block}
+.error-box,.success-box{
+  display:none;padding:11px 13px;border-radius:9px;
+  margin:0 18px 14px;font-size:11px;line-height:1.5;
 }
-
-.compose-help{
-  font-size:9px;
-  color:var(--muted);
-  line-height:1.5;
+.error-box.show{display:block;background:#fff0f1;color:#bd3949}
+.success-box.show{display:block;background:#eaf8f0;color:#168356}
+.side-card{padding:16px;margin-bottom:15px}
+.side-card h3{font-size:13px;color:var(--navy);margin:0 0 12px}
+.help-item{font-size:11px;line-height:1.7;color:#756b7c;margin-bottom:11px}
+.help-item:last-child{margin-bottom:0}
+.help-item strong{color:#392b43}
+.faq-item{padding:11px 0;border-bottom:1px solid #f0ebf3}
+.faq-item:last-child{border:0;padding-bottom:0}
+.faq-item strong{display:block;font-size:11px;color:#3c2c47;margin-bottom:5px}
+.faq-item span{font-size:10px;color:var(--muted);line-height:1.6;display:block}
+.notice{
+  padding:13px;border-radius:11px;
+  background:#fff8e9;color:#85601e;
+  font-size:10px;line-height:1.7;
 }
-
-.chat-disabled{
-  display:none;
-  text-align:center;
-  padding:15px;
-  background:#f7f5f9;
-  border-top:1px solid var(--border);
-  color:#81768c;
-  font-size:11px;
-  line-height:1.7;
+.footer{
+  text-align:center;color:#a49aaa;font-size:10px;
+  padding:24px 10px 35px;
 }
-
-/* FAQ */
-
-.faq-item{border-bottom:1px solid var(--border)}
-.faq-item:last-child{border-bottom:0}
-
-.faq-question{
-  display:flex;
-  justify-content:space-between;
-  gap:10px;
-  width:100%;
-  border:0;
-  background:white;
-  padding:15px 0;
-  text-align:left;
-  color:var(--dark);
-  font-size:12px;
-  font-weight:bold;
+.help{font-size:11px;color:var(--muted);line-height:1.7}
+.drawer-backdrop{
+  display:none;position:fixed;inset:0;background:#120b1a88;z-index:29;
 }
-
-.faq-answer{
-  display:none;
-  padding:0 0 15px;
-  color:var(--muted);
-  font-size:12px;
-  line-height:1.7;
+.drawer-backdrop.show{display:block}
+@media(max-width:900px){
+  .content-grid{grid-template-columns:1fr}
+  .sidebar{min-height:0}
 }
-
-.faq-item.open .faq-answer{display:block}
-
-/* SAFETY */
-
-.contact-card{
-  display:flex;
-  align-items:center;
-  gap:12px;
-  padding:13px;
-  background:#f7f5f9;
-  border-radius:9px;
-  margin-bottom:10px;
-}
-
-.contact-icon{
-  width:38px;
-  height:38px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  background:#eee8f6;
-  border-radius:9px;
-  font-size:17px;
-  flex-shrink:0;
-}
-
-.contact-card strong{
-  display:block;
-  color:var(--dark);
-  font-size:12px;
-}
-
-.contact-card span{
-  display:block;
-  color:var(--muted);
-  font-size:10px;
-  margin-top:4px;
-  line-height:1.5;
-}
-
-/* FOOTER */
-
-footer{
-  padding:25px 15px;
-  background:linear-gradient(110deg,#17152f,#74133e);
-  color:#d9cbd9;
-  text-align:center;
-  font-size:10px;
-}
-
-footer strong{color:#f4d58c}
-
-/* RESPONSIVE */
-
-@media(max-width:850px){
-  .grid{grid-template-columns:1fr}
-}
-
-@media(max-width:700px){
-  .app-header{
-    height:65px;
-    padding:0 11px;
-    gap:7px;
+@media(max-width:680px){
+  .topbar{height:58px;padding:0 14px}
+  .menu-btn{display:block}
+  .top-link{font-size:10px;padding:8px}
+  .layout{display:block;margin:16px auto;padding:0 12px}
+  .sidebar{
+    position:fixed;z-index:30;left:-270px;top:0;bottom:0;
+    width:250px;border-radius:0 16px 16px 0;
+    transition:left .25s ease;overflow:auto;
   }
-
-  .header-left{gap:9px}
-
-  .menu-toggle{
-    width:41px;
-    height:41px;
-    font-size:22px;
-    border-radius:10px;
-  }
-
-  .brand{gap:7px}
-
-  .brand-icon{
-    width:40px;
-    height:40px;
-    font-size:23px;
-    border-radius:12px;
-  }
-
-  .brand-text{
-    font-size:13px;
-    letter-spacing:.5px;
-  }
-
-  .brand-text small{
-    font-size:7px;
-    letter-spacing:2.5px;
-    margin-top:3px;
-  }
-
-  .header-label{
-    padding:10px 9px;
-    font-size:10px;
-    border-radius:9px;
-  }
-
-  main{padding:18px 11px 35px}
-
-  .page-heading{align-items:flex-start}
-
-  h1{font-size:22px}
-
-  .hero{padding:20px}
-
-  .panel{padding:16px}
-
-  .chat-panel{padding:0}
-
-  .chat-body{
-    min-height:300px;
-    max-height:420px;
-  }
-
-  .chat-top{padding:14px}
-}
-
-@media(max-width:360px){
-  .brand-text{font-size:11px}
-  .brand-icon{width:36px;height:36px}
-  .header-label{font-size:9px;padding:9px 7px}
-  .queue-number{font-size:29px}
+  .sidebar.open{left:0}
+  .page-heading h1{font-size:21px}
+  .hero{padding:18px}
+  .hero h2{font-size:16px}
+  .hero-icon{width:52px;height:52px;flex-basis:52px;font-size:24px}
+  .panel-body{padding:14px}
+  .messages{height:330px;padding:13px}
+  .message-row{max-width:90%}
+  .chat-info{align-items:flex-start;flex-direction:column}
+  .footer{padding-bottom:25px}
 }
 </style>
 </head>
 
 <body>
 
-<header class="app-header">
-  <div class="header-left">
-
-    <button class="menu-toggle" id="menuToggle"
-      type="button" aria-label="Open menu" aria-expanded="false">☰</button>
-
-    <a href="dashboard.html" class="brand">
-      <div class="brand-icon">R</div>
-      <div class="brand-text">
-        RUBALIA <span>NETWORK</span>
-        <small>GROW WITH TRUST</small>
-      </div>
-    </a>
-
+<header class="topbar">
+  <div class="brand">
+    <button class="menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
+    <div class="brand-mark">R</div>
+    <span>RUBALIA NETWORK</span>
   </div>
-
-  <div class="header-label">🎧 Live Support</div>
+  <div class="top-actions">
+    <a class="top-link" href="dashboard.html">← Dashboard</a>
+  </div>
 </header>
 
-<div class="drawer-overlay" id="drawerOverlay"></div>
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
 
-<aside class="sidebar" id="sidebar">
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="side-title">MEMBER MENU</div>
+    <a class="side-link" href="dashboard.html"><span class="side-icon">⌂</span> Dashboard</a>
+    <a class="side-link" href="profile.html"><span class="side-icon">♙</span> My Profile</a>
+    <a class="side-link" href="wallet.html"><span class="side-icon">▣</span> My Wallet</a>
+    <a class="side-link" href="packages.html"><span class="side-icon">◇</span> Packages</a>
+    <a class="side-link" href="contact.html"><span class="side-icon">✉</span> Contact</a>
+    <a class="side-link active" href="contact.html"><span class="side-icon">◉</span> Customer Support</a>
 
-  <div class="drawer-top">
-    <div class="drawer-brand">
-      RUBALIA
-      <small>NETWORK</small>
+    <div class="sidebar-note">
+      <strong>Need assistance?</strong><br>
+      Our support team is available to help you with your account and services.
+    </div>
+  </aside>
+
+  <main>
+    <div class="page-heading">
+      <div>
+        <h1>Live Customer Support</h1>
+        <p>Chat directly with the RUBALIA NETWORK support team.</p>
+      </div>
+      <div class="online-pill"><span class="online-dot"></span> Support System</div>
     </div>
 
-    <button class="drawer-close" id="drawerClose"
-      type="button" aria-label="Close menu">×</button>
-  </div>
+    <section class="hero">
+      <div>
+        <h2>We're here to help you</h2>
+        <p>Start a live conversation with our support team. Please explain your issue clearly so our team can assist you faster.</p>
+      </div>
+      <div class="hero-icon">🎧</div>
+    </section>
 
-  <div class="menu-title">MAIN MENU</div>
+    <div class="content-grid">
+      <section class="panel">
+        <div class="panel-head">
+          <h3>Your Support Conversation</h3>
+          <span class="status-label" id="statusLabel">No Chat</span>
+        </div>
 
-  <nav class="menu">
-    <a href="dashboard.html"><span class="menu-icon">⌂</span>Dashboard</a>
-    <a href="profile.html"><span class="menu-icon">♙</span>My Profile</a>
-    <a href="dashboard.html"><span class="menu-icon">▣</span>Packages</a>
-    <a href="orders.html"><span class="menu-icon">▤</span>My Orders</a>
-    <a href="team.html"><span class="menu-icon">♧</span>My Team</a>
-    <a href="income.html"><span class="menu-icon">৳</span>Income Details</a>
-    <a href="wallet.html"><span class="menu-icon">◈</span>My Wallet</a>
-    <a href="withdraw.html"><span class="menu-icon">⇧</span>Withdraw</a>
-  </nav>
+        <div class="chat-placeholder" id="chatPlaceholder">
+          <div class="placeholder-icon">💬</div>
+          <h3>How can we help you today?</h3>
+          <p>Start a new live support conversation. Your message will be added to the support queue and a team member will assist you.</p>
+          <button class="primary-btn" id="openStartBtn">Start New Conversation</button>
+        </div>
 
-  <div class="menu-title">ACCOUNT</div>
+        <div class="start-area" id="startArea">
+          <textarea id="firstMessageInput" maxlength="5000" placeholder="Write your issue here..."></textarea>
+          <div class="start-actions">
+            <span class="small-muted">Maximum 5000 characters</span>
+            <button class="primary-btn" id="startChatBtn">Send & Start Chat</button>
+          </div>
+        </div>
 
-  <nav class="menu">
-    <a href="settings.html"><span class="menu-icon">⚙</span>Settings</a>
-    <a href="contact.html"><span class="menu-icon">✉</span>Contact</a>
-    <a href="support.html" class="active"><span class="menu-icon">🎧</span>Customer Support</a>
-    <a href="#" id="logoutLink"><span class="menu-icon">↪</span>Logout</a>
-  </nav>
+        <div class="error-box" id="errorBox"></div>
+        <div class="success-box" id="successBox"></div>
 
-</aside>
+        <div class="chat-area" id="chatArea">
+          <div class="chat-info">
+            <div class="chat-ref">Conversation: <strong id="chatReference">—</strong></div>
+            <div class="queue-info" id="queueInfo">Waiting for support team</div>
+          </div>
 
-<main>
+          <div class="messages" id="messages">
+            <div class="help">Loading messages...</div>
+          </div>
 
-  <section class="page-heading">
-    <div>
-      <h1>Live Customer Support</h1>
-      <div class="subtitle">Chat directly with our authorized support team.</div>
+          <div class="closed-note" id="closedNote">
+            This conversation has been closed by the support team.
+          </div>
+
+          <form class="message-form" id="messageForm">
+            <textarea id="messageInput" maxlength="5000" placeholder="Type your message..." required></textarea>
+            <button class="send-btn" id="sendBtn" type="submit" aria-label="Send message">➤</button>
+          </form>
+        </div>
+      </section>
+
+      <aside>
+        <section class="panel side-card">
+          <h3>Support Information</h3>
+          <div class="help-item"><strong>Queue System</strong><br>Your conversation is handled according to queue position.</div>
+          <div class="help-item"><strong>Response Time</strong><br>Response time depends on the number of waiting conversations and staff availability.</div>
+          <div class="help-item"><strong>Chat Safety</strong><br>Never share your password, PIN, OTP or private payment credentials.</div>
+        </section>
+
+        <section class="panel side-card">
+          <h3>Frequently Asked Questions</h3>
+          <div class="faq-item">
+            <strong>How do I start a chat?</strong>
+            <span>Tap Start New Conversation and send your issue.</span>
+          </div>
+          <div class="faq-item">
+            <strong>Why am I in the queue?</strong>
+            <span>Support staff may be assisting other members first.</span>
+          </div>
+          <div class="faq-item">
+            <strong>Can I send more messages?</strong>
+            <span>Yes. You can send messages while your conversation is waiting or active.</span>
+          </div>
+        </section>
+
+        <div class="notice">
+          <strong>Security Notice</strong><br>
+          RUBALIA support will never ask for your account password, OTP, card PIN or wallet PIN.
+        </div>
+      </aside>
     </div>
 
-    <span class="tag" id="connectionTag">CHECKING ACCOUNT</span>
-  </section>
-
-  <div class="notice" id="pageNotice" role="status" aria-live="polite">
-    Checking your account...
-  </div>
-
-  <section class="hero">
-    <h2>We're here to help you!</h2>
-    <p>
-      Start a direct conversation with our support team.
-      If all staff members are busy, you will receive a queue serial number.
-      <strong>Never share passwords, OTPs, PINs or payment credentials.</strong>
-    </p>
-  </section>
-
-  <div class="grid">
-
-    <!-- LEFT COLUMN -->
-
-    <div>
-
-      <section class="panel">
-
-        <h3>Support Connection</h3>
-
-        <div class="chat-status">
-          <span class="status-dot" id="mainStatusDot"></span>
-          <span id="mainStatusText">Checking support status...</span>
-        </div>
-
-        <div class="queue-card" id="queueCard">
-
-          <div class="queue-label">YOUR SUPPORT QUEUE SERIAL</div>
-
-          <div class="queue-number" id="queueNumber">--</div>
-
-          <div class="queue-info" id="queueInfo">
-            Please wait while our support team becomes available.
-          </div>
-
-        </div>
-
-        <div id="startChatArea">
-
-          <p style="font-size:12px;color:#858196;line-height:1.7;margin:0 0 15px">
-            Need help? Send your first message to connect with our customer support team.
-          </p>
-
-          <button class="btn full" id="startChatBtn" type="button">
-            Start Live Chat →
-          </button>
-
-        </div>
-
-        <div id="activeChatArea" style="display:none">
-
-          <div style="font-size:11px;color:#858196;line-height:1.7;margin-bottom:12px">
-            Your support conversation is ready. You can send messages below.
-          </div>
-
-          <button class="btn secondary full" id="refreshChatBtn" type="button">
-            ↻ Refresh Chat Status
-          </button>
-
-        </div>
-
-        <div id="closedChatArea" style="display:none">
-
-          <div style="font-size:11px;color:#858196;line-height:1.7;margin-bottom:12px">
-            This conversation has been closed. You can start a new support conversation.
-          </div>
-
-          <button class="btn full" id="newChatBtn" type="button">
-            Start New Chat →
-          </button>
-
-        </div>
-
-        <p class="help">
-          Queue serial numbers are assigned automatically.
-          Please do not create multiple support requests.
-        </p>
-
-      </section>
-
-      <section class="panel">
-
-        <h3>Frequently Asked Questions</h3>
-
-        <div class="faq-item">
-          <button class="faq-question" type="button">
-            How can I create an account? <span>＋</span>
-          </button>
-          <div class="faq-answer">
-            Visit the Register page and complete the registration form.
-          </div>
-        </div>
-
-        <div class="faq-item">
-          <button class="faq-question" type="button">
-            How can I view my orders? <span>＋</span>
-          </button>
-          <div class="faq-answer">
-            Open My Orders from your member dashboard.
-          </div>
-        </div>
-
-        <div class="faq-item">
-          <button class="faq-question" type="button">
-            How can I check my wallet? <span>＋</span>
-          </button>
-          <div class="faq-answer">
-            Open My Wallet from your member dashboard.
-          </div>
-        </div>
-
-        <div class="faq-item">
-          <button class="faq-question" type="button">
-            How can I contact the company? <span>＋</span>
-          </button>
-          <div class="faq-answer">
-            Start a Live Customer Support chat. If staff are busy, you will receive a queue serial number.
-          </div>
-        </div>
-
-      </section>
-
-      <section class="panel">
-
-        <h3>Support Safety</h3>
-
-        <div class="contact-card">
-          <div class="contact-icon">🔒</div>
-          <div>
-            <strong>Private Chat Conversation</strong>
-            <span>Your conversation is available to you and authorized support staff.</span>
-          </div>
-        </div>
-
-        <div class="contact-card">
-          <div class="contact-icon">🛡️</div>
-          <div>
-            <strong>Account Security</strong>
-            <span>Never share your password, OTP, PIN, CVV or confidential payment information.</span>
-          </div>
-        </div>
-
-      </section>
-
-    </div>
-
-    <!-- RIGHT COLUMN: LIVE CHAT -->
-
-    <div>
-
-      <section class="panel chat-panel">
-
-        <div class="chat-top">
-
-          <div>
-            <h3 id="conversationTitle">RUBALIA Support</h3>
-            <p id="conversationSubtitle">Start a conversation with our team</p>
-          </div>
-
-          <div class="chat-status">
-            <span class="status-dot" id="chatStatusDot"></span>
-            <span id="chatStatusText">Offline</span>
-          </div>
-
-        </div>
-
-        <div class="chat-body" id="conversation">
-
-          <div class="empty-state">
-            <div class="empty-icon">🎧</div>
-            <strong>Welcome to RUBALIA Support</strong>
-            <br>
-            Start a Live Chat to talk with our support team.
-          </div>
-
-        </div>
-
-        <form class="chat-compose" id="messageForm" style="display:none">
-
-          <textarea
-            id="messageInput"
-            maxlength="5000"
-            placeholder="Write your message here..."
-            required></textarea>
-
-          <div class="compose-bottom">
-
-            <div class="compose-help">
-              Maximum 5000 characters.<br>
-              Never share your password or OTP.
-            </div>
-
-            <button class="btn" id="sendBtn" type="submit">
-              Send ➤
-            </button>
-
-          </div>
-
-        </form>
-
-        <div class="chat-disabled" id="chatDisabled">
-          This conversation is closed. Start a new chat to contact support again.
-        </div>
-
-      </section>
-
-      <section class="panel">
-
-        <h3>Support Information</h3>
-
-        <div class="contact-card">
-          <div class="contact-icon">💬</div>
-          <div>
-            <strong>Direct Customer Support</strong>
-            <span>Chat directly with an available authorized support staff member.</span>
-          </div>
-        </div>
-
-        <div class="contact-card">
-          <div class="contact-icon">⏳</div>
-          <div>
-            <strong>Automatic Queue System</strong>
-            <span>If all support staff are busy, your queue position will be displayed.</span>
-          </div>
-        </div>
-
-        <div class="contact-card">
-          <div class="contact-icon">📋</div>
-          <div>
-            <strong>Conversation History</strong>
-            <span>Closed conversations remain saved in the system.</span>
-          </div>
-        </div>
-
-      </section>
-
-    </div>
-
-  </div>
-
-</main>
-
-<footer>
-  © <strong>RUBALIA NETWORK</strong> — All Rights Reserved.
-</footer>
+    <div class="footer">© <span id="year"></span> RUBALIA NETWORK. All rights reserved.</div>
+  </main>
+</div>
 
 <script>
 "use strict";
 
-// =====================================================
-// CONFIGURATION
-// =====================================================
-
+/* CONFIGURATION */
 const API_BASE = "https://rubalia.onrender.com/api";
+const POLL_INTERVAL = 5000;
 
-const POLL_INTERVAL = 4000;
-
+/* ELEMENTS */
 const $ = id => document.getElementById(id);
 
-const token = sessionStorage.getItem("rubalia_token");
-
-let account = null;
-
 let currentChat = null;
-
 let pollingTimer = null;
-
 let isSending = false;
-
 let isRefreshing = false;
+let renderedMessageSignature = "";
+let currentMember = null;
 
-let lastMessageId = null;
+/* AUTH */
+function token(){
+  return sessionStorage.getItem("rubalia_token") ||
+         localStorage.getItem("rubalia_token") ||
+         sessionStorage.getItem("token") ||
+         localStorage.getItem("token") || "";
+}
 
-let lastChatStatus = null;
+function logout(){
+  sessionStorage.removeItem("rubalia_token");
+  localStorage.removeItem("rubalia_token");
+  sessionStorage.removeItem("token");
+  localStorage.removeItem("token");
+  sessionStorage.removeItem("rubalia_user");
+  localStorage.removeItem("rubalia_user");
+  location.replace("login.html");
+}
 
+/* API */
+async function api(path,options={}){
+  const authToken = token();
 
-// =====================================================
-// API HELPERS
-// =====================================================
-
-function authHeaders(json = true) {
+  if(!authToken){
+    logout();
+    throw new Error("Please log in again.");
+  }
 
   const headers = {
-    Authorization: `Bearer ${token}`,
-    Accept: "application/json"
+    "Authorization":"Bearer "+authToken,
+    "Accept":"application/json",
+    ...(options.headers || {})
   };
 
-  if (json) {
+  if(options.body && typeof options.body === "string"){
     headers["Content-Type"] = "application/json";
   }
 
-  return headers;
-}
-
-async function api(path, options = {}) {
-
-  const response = await fetch(`${API_BASE}${path}`, {
+  const response = await fetch(API_BASE+path,{
     ...options,
-
-    headers: {
-      ...authHeaders(),
-      ...(options.headers || {})
-    },
-
-    cache: "no-store"
+    headers,
+    cache:"no-store"
   });
 
-  const data = await response.json().catch(() => ({}));
+  const data = await response.json().catch(()=>({}));
 
-  if (response.status === 401) {
+  if(response.status===401){
     logout();
-    throw new Error("Your login session has expired.");
+    throw new Error("Your session has expired. Please log in again.");
   }
 
-  if (!response.ok || data.success === false) {
-    throw new Error(
-      data.message || `Request failed (${response.status})`
-    );
+  if(!response.ok || data.success===false){
+    throw new Error(data.message || "Request failed. Please try again.");
   }
 
   return data;
 }
 
-
-// =====================================================
-// LOGOUT
-// =====================================================
-
-function logout() {
-
-  stopPolling();
-
-  sessionStorage.removeItem("rubalia_token");
-  sessionStorage.removeItem("rubalia_user");
-
-  window.location.replace("login.html");
+/* SAFE TEXT */
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g,char=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
 }
 
-
-// =====================================================
-// NOTICE
-// =====================================================
-
-function showNotice(message, type = "notice") {
-
-  const el = $("pageNotice");
-
-  el.className = "notice";
-
-  if (type === "error") {
-    el.classList.add("error");
-  }
-
-  if (type === "success") {
-    el.classList.add("success");
-  }
-
-  el.textContent = message;
-}
-
-
-// =====================================================
-// HTML ESCAPE
-// =====================================================
-
-function esc(value) {
-
-  return String(value ?? "").replace(
-    /[&<>"']/g,
-    char => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;"
-    })[char]
-  );
-}
-
-
-// =====================================================
-// DATE FORMAT
-// =====================================================
-
-function fmt(value) {
-
-  if (!value) return "";
-
+/* DATE */
+function formatTime(value){
+  if(!value) return "";
   const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) {
-    return "";
-  }
-
-  return date.toLocaleString();
+  if(Number.isNaN(date.getTime())) return "";
+  return date.toLocaleString("en-GB",{
+    day:"2-digit",
+    month:"short",
+    hour:"2-digit",
+    minute:"2-digit"
+  });
 }
 
-
-// =====================================================
-// SIDEBAR
-// =====================================================
-
-const sidebar = $("sidebar");
-
-const overlay = $("drawerOverlay");
-
-const menuToggle = $("menuToggle");
-
-function closeMenu() {
-
-  sidebar.classList.remove("open");
-
-  overlay.classList.remove("show");
-
-  document.body.classList.remove("menu-open");
-
-  menuToggle.setAttribute("aria-expanded", "false");
+/* ERROR / SUCCESS */
+function showError(message){
+  $("successBox").classList.remove("show");
+  $("errorBox").textContent = message;
+  $("errorBox").classList.add("show");
+}
+function showSuccess(message){
+  $("errorBox").classList.remove("show");
+  $("successBox").textContent = message;
+  $("successBox").classList.add("show");
+}
+function clearMessages(){
+  $("errorBox").classList.remove("show");
+  $("successBox").classList.remove("show");
 }
 
-menuToggle.addEventListener("click", () => {
+/* CHAT STATUS */
+function setStatus(status){
+  const label = $("statusLabel");
+  label.className = "status-label";
 
-  const open = !sidebar.classList.contains("open");
-
-  sidebar.classList.toggle("open", open);
-
-  overlay.classList.toggle("show", open);
-
-  document.body.classList.toggle("menu-open", open);
-
-  menuToggle.setAttribute(
-    "aria-expanded",
-    String(open)
-  );
-});
-
-$("drawerClose").addEventListener("click", closeMenu);
-
-overlay.addEventListener("click", closeMenu);
-
-document.addEventListener("keydown", event => {
-
-  if (event.key === "Escape") {
-    closeMenu();
+  if(status==="waiting"){
+    label.textContent = "Waiting";
+    label.classList.add("waiting");
+  }else if(status==="active"){
+    label.textContent = "Active";
+    label.classList.add("active");
+  }else if(status==="closed"){
+    label.textContent = "Closed";
+    label.classList.add("closed");
+  }else{
+    label.textContent = "No Chat";
   }
-
-});
-
-sidebar.querySelectorAll("a").forEach(link => {
-
-  if (link.id !== "logoutLink") {
-    link.addEventListener("click", closeMenu);
-  }
-
-});
-
-$("logoutLink").addEventListener("click", event => {
-
-  event.preventDefault();
-
-  if (confirm("Are you sure you want to log out?")) {
-    logout();
-  }
-
-});
-
-
-// =====================================================
-// STATUS DISPLAY
-// =====================================================
-
-function setStatus(status) {
-
-  const dot = $("mainStatusDot");
-
-  const chatDot = $("chatStatusDot");
-
-  const mainText = $("mainStatusText");
-
-  const chatText = $("chatStatusText");
-
-  dot.className = "status-dot";
-
-  chatDot.className = "status-dot";
-
-  if (status === "waiting") {
-
-    mainText.textContent = "Waiting for Support Staff";
-
-    chatText.textContent = "In Queue";
-
-  } else if (status === "active") {
-
-    dot.classList.add("active");
-
-    chatDot.classList.add("active");
-
-    mainText.textContent = "Support Staff Connected";
-
-    chatText.textContent = "Connected";
-
-  } else if (status === "closed") {
-
-    dot.classList.add("closed");
-
-    chatDot.classList.add("closed");
-
-    mainText.textContent = "Conversation Closed";
-
-    chatText.textContent = "Closed";
-
-  } else {
-
-    mainText.textContent = "Ready to Start";
-
-    chatText.textContent = "Offline";
-
-  }
-
-  lastChatStatus = status;
 }
 
-
-// =====================================================
-// QUEUE DISPLAY
-// =====================================================
-
-function updateQueue(chat) {
-
-  const card = $("queueCard");
-
-  if (!chat || chat.status !== "waiting") {
-
-    card.classList.remove("show");
-
-    return;
-  }
-
-  card.classList.add("show");
-
-  $("queueNumber").textContent =
-    "#" + (
-      chat.serial_number ||
-      chat.queue_number ||
-      "--"
-    );
-
+function updateQueue(chat){
   const position = Number(
-    chat.queue_position || 1
+    chat.queue_position ??
+    chat.queuePosition ??
+    chat.position ??
+    0
   );
 
-  $("queueInfo").textContent =
-    `Your current waiting position is ${position}. Please stay on this page. Our support team will connect with you as soon as possible.`;
-}
-
-
-// =====================================================
-// CHAT SCREEN MODE
-// =====================================================
-
-function setChatMode(mode) {
-
-  $("startChatArea").style.display =
-    mode === "none" ? "block" : "none";
-
-  $("activeChatArea").style.display =
-    mode === "active" || mode === "waiting"
-      ? "block"
-      : "none";
-
-  $("closedChatArea").style.display =
-    mode === "closed" ? "block" : "none";
-
-  $("messageForm").style.display =
-    mode === "waiting" || mode === "active"
-      ? "block"
-      : "none";
-
-  $("chatDisabled").style.display =
-    mode === "closed" ? "block" : "none";
-
-  if (mode === "waiting") {
-
-    $("conversationSubtitle").textContent =
-      "You are waiting for a support staff member.";
-
-  } else if (mode === "active") {
-
-    $("conversationSubtitle").textContent =
-      "You are connected with our support team.";
-
-  } else if (mode === "closed") {
-
-    $("conversationSubtitle").textContent =
-      "This conversation has been closed.";
-
-  } else {
-
-    $("conversationSubtitle").textContent =
-      "Start a conversation with our team.";
-
+  if(chat.status==="waiting"){
+    $("queueInfo").textContent = position > 0
+      ? "Queue Position: "+position
+      : "Waiting for support team";
+  }else if(chat.status==="active"){
+    $("queueInfo").textContent = "A support agent is assisting you";
+  }else{
+    $("queueInfo").textContent = "Conversation closed";
   }
 }
 
+/* VIEW MODE */
+function setChatMode(chat){
+  currentChat = chat || null;
 
-// =====================================================
-// RENDER MESSAGES
-// =====================================================
-
-function renderMessages(messages) {
-
-  const box = $("conversation");
-
-  if (!Array.isArray(messages) || !messages.length) {
-
-    box.innerHTML = `
-      <div class="empty-state">
-        <div class="empty-icon">💬</div>
-        Your conversation has started.<br>
-        Send a message to our support team.
-      </div>
-    `;
-
-    lastMessageId = null;
-
+  if(!chat){
+    $("chatPlaceholder").style.display = "block";
+    $("startArea").classList.remove("show");
+    $("chatArea").classList.remove("show");
+    setStatus("");
+    stopPolling();
     return;
   }
 
-  const latest = messages[messages.length - 1];
+  $("chatPlaceholder").style.display = "none";
+  $("startArea").classList.remove("show");
+  $("chatArea").classList.add("show");
 
-  lastMessageId = latest.id;
-
-  box.innerHTML = messages.map(message => {
-
-    const isMember =
-      message.sender_role === "member";
-
-    let senderName = isMember
-      ? "YOU"
-      : "RUBALIA SUPPORT";
-
-    if (
-      message.sender_role === "admin" ||
-      message.sender_role === "moderator"
-    ) {
-      senderName = message.sender_name ||
-        "RUBALIA SUPPORT";
-    }
-
-    return `
-      <div class="bubble-row ${isMember ? "member" : "staff"}">
-
-        <div class="bubble-name">
-          ${esc(senderName)}
-        </div>
-
-        <div class="bubble">
-          ${esc(message.message)}
-        </div>
-
-        <div class="bubble-time">
-          ${esc(fmt(message.created_at))}
-        </div>
-
-      </div>
-    `;
-
-  }).join("");
-
-  box.scrollTop = box.scrollHeight;
-}
-
-
-// =====================================================
-// LOAD CHAT MESSAGES
-// =====================================================
-
-async function loadMessages() {
-
-  if (!currentChat?.id) return;
-
-  const data = await api(
-    `/support/chat/${encodeURIComponent(currentChat.id)}/messages`,
-    {
-      method: "GET",
-      headers: {}
-    }
-  );
-
-  renderMessages(data.messages || []);
-
-}
-
-
-// =====================================================
-// APPLY CURRENT CHAT
-// =====================================================
-
-async function applyChat(chat) {
-
-  if (!chat) {
-
-    currentChat = null;
-
-    $("conversationTitle").textContent =
-      "RUBALIA Support";
-
-    $("conversationSubtitle").textContent =
-      "Start a conversation with our team.";
-
-    $("conversation").innerHTML = `
-      <div class="empty-state">
-        <div class="empty-icon">🎧</div>
-        <strong>Welcome to RUBALIA Support</strong>
-        <br>
-        Start a Live Chat to talk with our support team.
-      </div>
-    `;
-
-    $("queueCard").classList.remove("show");
-
-    setStatus(null);
-
-    setChatMode("none");
-
-    return;
-  }
-
-  const oldChatId = currentChat?.id;
-
-  currentChat = chat;
-
-  if (String(oldChatId) !== String(chat.id)) {
-    lastMessageId = null;
-  }
-
-  $("conversationTitle").textContent =
-    chat.chat_reference || "RUBALIA Support";
-
-  updateQueue(chat);
+  $("chatReference").textContent =
+    chat.chat_reference ||
+    chat.chatReference ||
+    (chat.serial_number ? "CHAT-"+chat.serial_number : "Live Conversation");
 
   setStatus(chat.status);
+  updateQueue(chat);
 
-  if (chat.status === "waiting") {
+  const closed = chat.status==="closed";
+  $("closedNote").classList.toggle("show",closed);
+  $("messageForm").style.display = closed ? "none" : "flex";
 
-    setChatMode("waiting");
-
-  } else if (chat.status === "active") {
-
-    setChatMode("active");
-
-  } else if (chat.status === "closed") {
-
-    setChatMode("closed");
-
-  }
-
-  await loadMessages();
-}
-
-
-// =====================================================
-// LOAD CURRENT CHAT
-// =====================================================
-
-async function refreshChat(silent = false) {
-
-  if (isRefreshing) return;
-
-  isRefreshing = true;
-
-  try {
-
-    const data = await api(
-      "/support/chat",
-      {
-        method: "GET",
-        headers: {}
-      }
-    );
-
-    if (data.chat) {
-
-      await applyChat(data.chat);
-
-    } else if (currentChat) {
-
-      currentChat = null;
-
-      await applyChat(null);
-
-    }
-
-    if (!silent) {
-
-      showNotice(
-        currentChat
-          ? "Your support chat has been refreshed."
-          : "You do not have an active support chat.",
-        "success"
-      );
-
-    }
-
-  } catch (error) {
-
-    if (!silent) {
-      showNotice(error.message, "error");
-    }
-
-  } finally {
-
-    isRefreshing = false;
-
+  if(closed){
+    stopPolling();
   }
 }
 
+/* MESSAGE RENDERING */
+function getMessageSignature(messages){
+  return messages.map(message=>
+    String(message.id ?? "")+"|"+
+    String(message.created_at ?? message.createdAt ?? "")+"|"+
+    String(message.message ?? "")
+  ).join("::");
+}
 
-// =====================================================
-// START NEW LIVE CHAT
-// =====================================================
+function renderMessages(messages){
+  if(!Array.isArray(messages)) messages = [];
 
-async function startChat() {
+  const signature = getMessageSignature(messages);
+  if(signature===renderedMessageSignature) return;
 
-  if (currentChat && currentChat.status !== "closed") {
+  const box = $("messages");
+  const wasNearBottom =
+    box.scrollHeight - box.scrollTop - box.clientHeight < 75;
 
-    showNotice(
-      "You already have an active support conversation.",
-      "error"
-    );
+  const oldScrollTop = box.scrollTop;
 
+  if(!messages.length){
+    box.innerHTML = '<div class="help">No messages yet. Send a message to continue.</div>';
+    renderedMessageSignature = signature;
     return;
   }
 
-  const firstMessage = prompt(
-    "Please write your first message to Customer Support:"
+  box.innerHTML = messages.map(message=>{
+    const senderRole = String(message.sender_role || message.senderRole || "").toLowerCase();
+    const mine = senderRole==="member" ||
+      (currentMember?.id && String(message.sender_id)===String(currentMember.id));
+
+    const sender = mine
+      ? "You"
+      : (message.sender_name || message.senderName ||
+         (senderRole==="admin" ? "Support Admin" :
+         senderRole==="moderator" ? "Support Team" : "Support"));
+
+    const content = escapeHTML(message.message || "");
+    const time = escapeHTML(formatTime(message.created_at || message.createdAt));
+
+    return `
+      <div class="message-row ${mine ? "mine" : ""}">
+        <div class="message-sender">${escapeHTML(sender)}</div>
+        <div class="bubble">${content}</div>
+        <div class="message-time">${time}</div>
+      </div>
+    `;
+  }).join("");
+
+  renderedMessageSignature = signature;
+
+  if(wasNearBottom){
+    box.scrollTop = box.scrollHeight;
+  }else{
+    box.scrollTop = oldScrollTop;
+  }
+}
+
+/* LOAD CHAT MESSAGES */
+async function loadMessages(){
+  if(!currentChat?.id) return;
+
+  const data = await api(
+    "/support/chat/"+encodeURIComponent(currentChat.id)+"/messages"
   );
 
-  if (firstMessage === null) return;
+  const messages = data.messages ||
+    data.data?.messages ||
+    [];
 
-  const message = firstMessage.trim();
+  renderMessages(messages);
+}
 
-  if (!message || message.length > 5000) {
+/* REFRESH MEMBER CHAT */
+async function refreshChat(){
+  if(isRefreshing) return;
+  isRefreshing = true;
 
-    showNotice(
-      "Please enter a message between 1 and 5000 characters.",
-      "error"
-    );
+  try{
+    const data = await api("/support/chat");
+    const chat = data.chat || data.data?.chat || null;
 
-    return;
-  }
+    if(chat){
+      const previousId = currentChat?.id;
+      const changed = String(previousId || "") !== String(chat.id || "");
 
-  const button = $("startChatBtn");
-
-  const newButton = $("newChatBtn");
-
-  button.disabled = true;
-
-  newButton.disabled = true;
-
-  button.textContent = "Connecting...";
-
-  newButton.textContent = "Connecting...";
-
-  try {
-
-    const data = await api(
-      "/support/chat",
-      {
-        method: "POST",
-
-        body: JSON.stringify({
-          message
-        })
+      if(changed){
+        renderedMessageSignature = "";
       }
-    );
 
-    currentChat = data.chat;
-
-    await applyChat(data.chat);
-
-    showNotice(
-      `Your Live Support request was created successfully. Queue Serial: #${data.chat.serial_number || data.chat.queue_number}`,
-      "success"
-    );
-
-    startPolling();
-
-  } catch (error) {
-
-    if (error.message) {
-
-      showNotice(error.message, "error");
-
+      setChatMode(chat);
+      await loadMessages();
+    }else if(!currentChat){
+      setChatMode(null);
+    }else if(currentChat.status==="closed"){
+      /* Keep the closed state visible in this page session. */
+      setChatMode(currentChat);
+    }else{
+      /*
+       * The current backend GET /support/chat returns only waiting/active chats.
+       * It does not return closed chat history after a page reload.
+       */
+      setChatMode(null);
     }
-
-    // A concurrent request may have already created a chat.
-    await refreshChat(true);
-
-  } finally {
-
-    button.disabled = false;
-
-    newButton.disabled = false;
-
-    button.textContent = "Start Live Chat →";
-
-    newButton.textContent = "Start New Chat →";
-
+  }catch(error){
+    console.warn("Support refresh:",error.message);
+    if(!currentChat){
+      $("queueInfo").textContent = "Unable to load support status";
+    }
+  }finally{
+    isRefreshing = false;
   }
 }
 
+/* START CHAT */
+async function startChat(){
+  if(isSending) return;
 
-// =====================================================
-// SEND MESSAGE
-// =====================================================
+  const input = $("firstMessageInput");
+  const message = input.value.trim();
 
-async function sendMessage(event) {
-
-  event.preventDefault();
-
-  if (isSending || !currentChat?.id) return;
-
-  if (
-    !["waiting", "active"].includes(currentChat.status)
-  ) {
+  if(!message){
+    showError("Please write your message first.");
+    input.focus();
     return;
   }
 
-  const input = $("messageInput");
-
-  const message = input.value.trim();
-
-  if (!message) return;
-
-  if (message.length > 5000) {
-
-    showNotice(
-      "Message cannot exceed 5000 characters.",
-      "error"
-    );
-
+  if(message.length>5000){
+    showError("Message cannot exceed 5000 characters.");
     return;
   }
 
   isSending = true;
+  $("startChatBtn").disabled = true;
+  $("startChatBtn").textContent = "Starting...";
 
+  clearMessages();
+
+  try{
+    const data = await api("/support/chat",{
+      method:"POST",
+      body:JSON.stringify({message})
+    });
+
+    const chat = data.chat || data.data?.chat || data;
+
+    if(!chat.id){
+      throw new Error("Chat was created but the chat ID was not returned.");
+    }
+
+    input.value = "";
+    renderedMessageSignature = "";
+    setChatMode(chat);
+
+    await loadMessages().catch(()=>{});
+    showSuccess("Your support conversation has been started.");
+    startPolling();
+  }catch(error){
+    showError(error.message || "Unable to start conversation.");
+  }finally{
+    isSending = false;
+    $("startChatBtn").disabled = false;
+    $("startChatBtn").textContent = "Send & Start Chat";
+  }
+}
+
+/* SEND MESSAGE */
+async function sendMessage(event){
+  event.preventDefault();
+
+  if(isSending || !currentChat?.id) return;
+  if(currentChat.status==="closed") return;
+
+  const input = $("messageInput");
+  const message = input.value.trim();
+
+  if(!message){
+    input.focus();
+    return;
+  }
+
+  if(message.length>5000){
+    showError("Message cannot exceed 5000 characters.");
+    return;
+  }
+
+  isSending = true;
   $("sendBtn").disabled = true;
+  clearMessages();
 
-  $("sendBtn").textContent = "Sending...";
-
-  try {
-
+  try{
     await api(
-      `/support/chat/${encodeURIComponent(currentChat.id)}/messages`,
+      "/support/chat/"+encodeURIComponent(currentChat.id)+"/messages",
       {
-        method: "POST",
-
-        body: JSON.stringify({
-          message
-        })
+        method:"POST",
+        body:JSON.stringify({message})
       }
     );
 
     input.value = "";
-
+    renderedMessageSignature = "";
     await loadMessages();
-
-  } catch (error) {
-
-    showNotice(error.message, "error");
-
-    if (error.message.toLowerCase().includes("closed")) {
-      await refreshChat(true);
-    }
-
-  } finally {
-
+  }catch(error){
+    showError(error.message || "Message could not be sent.");
+  }finally{
     isSending = false;
-
     $("sendBtn").disabled = false;
-
-    $("sendBtn").textContent = "Send ➤";
-
-    input.focus();
-
   }
 }
 
-
-// =====================================================
-// POLLING
-//
-// Refresh chat status and messages every 4 seconds.
-// =====================================================
-
-async function pollChat() {
-
-  if (document.hidden) return;
-
-  await refreshChat(true);
-
-}
-
-function startPolling() {
-
+/* POLLING */
+function startPolling(){
   stopPolling();
-
-  pollingTimer = setInterval(
-    pollChat,
-    POLL_INTERVAL
-  );
-
+  pollingTimer = setInterval(async()=>{
+    await refreshChat();
+  },POLL_INTERVAL);
 }
-
-function stopPolling() {
-
-  if (pollingTimer) {
-
+function stopPolling(){
+  if(pollingTimer){
     clearInterval(pollingTimer);
-
     pollingTimer = null;
-
-  }
-
-}
-
-
-// =====================================================
-// ACCOUNT VERIFICATION
-// =====================================================
-
-async function verifyAccount() {
-
-  if (!token) {
-
-    logout();
-
-    return;
-  }
-
-  try {
-
-    const data = await api(
-      "/auth/me",
-      {
-        method: "GET",
-        headers: {}
-      }
-    );
-
-    account = data.user;
-
-    if (!account) {
-
-      throw new Error("Unable to verify your account.");
-
-    }
-
-    const role = String(account.role || "")
-      .toLowerCase();
-
-    if (role === "admin") {
-
-      window.location.replace("admin-support.html");
-
-      return;
-    }
-
-    if (role === "moderator") {
-
-      window.location.replace("admin-support.html");
-
-      return;
-    }
-
-    $("connectionTag").textContent =
-      account.memberId
-        ? `MEMBER · ${account.memberId}`
-        : "ACCOUNT VERIFIED";
-
-    $("connectionTag").style.background = "#e7f6ef";
-
-    $("connectionTag").style.color = "#16865b";
-
-    showNotice(
-      "Your account is verified. You can now contact our support team.",
-      "success"
-    );
-
-    await refreshChat(true);
-
-    startPolling();
-
-  } catch (error) {
-
-    console.error(error);
-
-    showNotice(
-      error.message || "Unable to connect to the server.",
-      "error"
-    );
-
-    $("connectionTag").textContent =
-      "CONNECTION ERROR";
-
   }
 }
 
+/* ACCOUNT ROLE CHECK */
+async function verifyAccount(){
+  try{
+    const data = await api("/auth/me");
+    const user = data.user || data.data?.user || data;
 
-// =====================================================
-// EVENT LISTENERS
-// =====================================================
+    currentMember = user;
 
-$("startChatBtn").addEventListener(
-  "click",
-  startChat
-);
+    const role = String(user.role || "").toLowerCase();
 
-$("newChatBtn").addEventListener(
-  "click",
-  startChat
-);
+    if(role==="admin" || role==="moderator"){
+      location.replace("admin/admin-support.html");
+      return false;
+    }
 
-$("refreshChatBtn").addEventListener(
-  "click",
-  () => refreshChat(false)
-);
-
-$("messageForm").addEventListener(
-  "submit",
-  sendMessage
-);
-
-document.querySelectorAll(".faq-question").forEach(button => {
-
-  button.addEventListener("click", () => {
-
-    button.closest(".faq-item").classList.toggle("open");
-
-  });
-
-});
-
-
-// =====================================================
-// PAGE VISIBILITY
-// =====================================================
-
-document.addEventListener("visibilitychange", () => {
-
-  if (document.hidden) {
-
-    stopPolling();
-
-  } else if (account) {
-
-    refreshChat(true);
-
-    startPolling();
-
+    return true;
+  }catch(error){
+    console.warn("Account verification:",error.message);
+    return false;
   }
+}
 
+/* MOBILE MENU */
+function closeMenu(){
+  $("sidebar").classList.remove("open");
+  $("drawerBackdrop").classList.remove("show");
+}
+$("menuBtn").addEventListener("click",()=>{
+  $("sidebar").classList.toggle("open");
+  $("drawerBackdrop").classList.toggle("show");
+});
+$("drawerBackdrop").addEventListener("click",closeMenu);
+
+/* EVENTS */
+$("openStartBtn").addEventListener("click",()=>{
+  clearMessages();
+  $("startArea").classList.add("show");
+  $("firstMessageInput").focus();
 });
 
-window.addEventListener("beforeunload", stopPolling);
+$("startChatBtn").addEventListener("click",startChat);
+$("messageForm").addEventListener("submit",sendMessage);
 
+/* INITIALIZE */
+async function initialize(){
+  $("year").textContent = new Date().getFullYear();
 
-// =====================================================
-// START
-// =====================================================
+  const allowed = await verifyAccount();
+  if(!allowed) return;
 
-verifyAccount();
+  await refreshChat();
 
+  if(currentChat && currentChat.status!=="closed"){
+    startPolling();
+  }
+}
+
+window.addEventListener("beforeunload",stopPolling);
+initialize();
 </script>
 
 </body>
