@@ -1,4 +1,3 @@
-
 "use strict";
 
 const express = require("express");
@@ -9,6 +8,7 @@ const jwt = require("jsonwebtoken");
 const pool = require("../config/database");
 const { generateToken } = require("../utils/token");
 const { authenticateToken } = require("../middleware/auth");
+const { sendAdminPush } = require("../services/admin-push");
 
 const router = express.Router();
 
@@ -374,6 +374,17 @@ router.post("/register", async (req, res, next) => {
     const token = generateToken(user);
 
     await createUserSession(user, token, req);
+
+    // Admin Push: new Member Registration
+    sendAdminPush("new_member", {
+      reference: user.memberId || user.id,
+      message: `A new ${accountType} account has registered: ${user.full_name}.`
+    }).catch(error => {
+      console.error(
+        "New member Admin push failed:",
+        error.message
+      );
+    });
 
     return res.status(201).json({
       success: true,
