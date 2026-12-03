@@ -767,33 +767,117 @@ router.delete("/moderators/:id", async (req, res, next) => {
 /* =====================================================
    DASHBOARD
    GET /api/admin/dashboard
+
+   LIFETIME:
+   - Total Users
+   - Active Users
+   - Total Products
+   - Active Products
+
+   CURRENT DHAKA MONTH:
+   - Total Orders
+   - Pending Orders
+   - Delivered Orders
+
+   Month automatically changes according to
+   Asia/Dhaka timezone.
 ===================================================== */
 
 router.get("/dashboard", async (req, res, next) => {
   try {
     const result = await pool.query(`
+      WITH month_bounds AS (
+        SELECT
+          (
+            date_trunc(
+              'month',
+              CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Dhaka'
+            )
+            AT TIME ZONE 'Asia/Dhaka'
+          ) AS month_start,
+
+          (
+            (
+              date_trunc(
+                'month',
+                CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Dhaka'
+              ) + INTERVAL '1 month'
+            )
+            AT TIME ZONE 'Asia/Dhaka'
+          ) AS next_month_start
+      )
+
       SELECT
-        (SELECT COUNT(*) FROM users)::BIGINT AS total_users,
 
-        (SELECT COUNT(*)
-         FROM users
-         WHERE status = 'active')::BIGINT AS active_users,
+        /* Lifetime Users */
 
-        (SELECT COUNT(*) FROM products)::BIGINT AS total_products,
+        (
+          SELECT COUNT(*)
+          FROM users
+        )::BIGINT AS total_users,
 
-        (SELECT COUNT(*)
-         FROM products
-         WHERE status = 'active')::BIGINT AS active_products,
+        (
+          SELECT COUNT(*)
+          FROM users
+          WHERE status = 'active'
+        )::BIGINT AS active_users,
 
-        (SELECT COUNT(*) FROM orders)::BIGINT AS total_orders,
+        /* Lifetime Products */
 
-        (SELECT COUNT(*)
-         FROM orders
-         WHERE status = 'pending')::BIGINT AS pending_orders,
+        (
+          SELECT COUNT(*)
+          FROM products
+        )::BIGINT AS total_products,
 
-        (SELECT COUNT(*)
-         FROM orders
-         WHERE status = 'delivered')::BIGINT AS delivered_orders
+        (
+          SELECT COUNT(*)
+          FROM products
+          WHERE status = 'active'
+        )::BIGINT AS active_products,
+
+        /* Current Month Total Orders */
+
+        (
+          SELECT COUNT(*)
+          FROM orders o
+          CROSS JOIN month_bounds mb
+          WHERE o.created_at >= mb.month_start
+            AND o.created_at < mb.next_month_start
+        )::BIGINT AS total_orders,
+
+        /* Current Month Pending Orders */
+
+        (
+          SELECT COUNT(*)
+          FROM orders o
+          CROSS JOIN month_bounds mb
+          WHERE o.status = 'pending'
+            AND o.created_at >= mb.month_start
+            AND o.created_at < mb.next_month_start
+        )::BIGINT AS pending_orders,
+
+        /* Current Month Delivered Orders */
+
+        (
+          SELECT COUNT(*)
+          FROM orders o
+          CROSS JOIN month_bounds mb
+          WHERE o.status = 'delivered'
+            AND o.created_at >= mb.month_start
+            AND o.created_at < mb.next_month_start
+        )::BIGINT AS delivered_orders,
+
+        /* Current Month Boundaries */
+
+        (
+          SELECT month_start
+          FROM month_bounds
+        ) AS current_month_start,
+
+        (
+          SELECT next_month_start
+          FROM month_bounds
+        ) AS next_month_start
     `);
 
     return res.json({
@@ -802,6 +886,7 @@ router.get("/dashboard", async (req, res, next) => {
     });
 
   } catch (error) {
+    console.error("Admin dashboard statistics error:", error);
     return next(error);
   }
 });
