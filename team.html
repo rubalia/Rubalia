@@ -3,250 +3,284 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#071329">
 <title>My Team | RUBALIA NETWORK</title>
 
 <style>
 :root{
-  --bg:#071329;--navy:#0A1B3D;--blue:#0D47A1;
-  --electric:#00B4FF;--gold:#FFC107;--gold-light:#FFD54F;
-  --purple:#8E24AA;--red:#E53935;--green:#16A34A;
-  --white:#FFFFFF;--text:#F4F8FF;--muted:#A9BAD3;
-  --border:rgba(62,153,255,.35);
+--bg:#071329;--navy:#0A1B3D;--blue:#0879D1;
+--electric:#00B4FF;--gold:#FFC107;--white:#fff;
+--muted:#A9BAD3;--green:#16C784;--red:#F04465;
 }
 *{box-sizing:border-box}
 body{
-  margin:0;font-family:Arial,Helvetica,sans-serif;
-  background:radial-gradient(ellipse at 50% 0%,#102d59 0%,transparent 45%),linear-gradient(180deg,#071329,#040B19);
-  color:var(--text);min-height:100vh;
+margin:0;font-family:Arial,Helvetica,sans-serif;
+background:radial-gradient(ellipse at 50% 0%,#102d59,transparent 45%),
+linear-gradient(180deg,#071329,#040B19);
+color:#F4F8FF;min-height:100vh
 }
-a{text-decoration:none;color:inherit}
 button,input,select{font:inherit}
+a{text-decoration:none;color:inherit}
 body.menu-open{overflow:hidden}
 
 .app-header{
-  min-height:76px;width:100%;display:flex;align-items:center;
-  justify-content:space-between;gap:12px;padding:0 22px;
-  color:white;background:linear-gradient(115deg,#06132B 0%,#073B85 55%,#071329 100%);
-  border-bottom:2px solid rgba(0,180,255,.65);
-  box-shadow:0 5px 25px rgba(0,145,255,.2);
-  position:relative;z-index:100;overflow:hidden;
+min-height:70px;display:flex;align-items:center;
+padding:0 15px;gap:12px;
+background:linear-gradient(115deg,#06132B,#073B85,#071329);
+border-bottom:2px solid var(--electric);
+position:sticky;top:0;z-index:100
 }
-.app-header:after{
-  content:"";position:absolute;width:350px;height:150px;
-  right:100px;top:-115px;transform:rotate(-25deg);
-  background:linear-gradient(90deg,transparent,#FFC107,#FFE58A,transparent);
-  filter:blur(8px);opacity:.8;pointer-events:none;
-}
-.header-left{display:flex;align-items:center;gap:13px;min-width:0;position:relative;z-index:1}
 .menu-toggle{
-  width:48px;height:48px;flex-shrink:0;
-  border:1px solid rgba(55,164,255,.5);
-  background:linear-gradient(145deg,#102C59,#071B39);
-  color:white;border-radius:13px;font-size:25px;cursor:pointer;
-  box-shadow:0 0 12px rgba(0,145,255,.15);
+width:43px;height:43px;border-radius:11px;
+border:1px solid #168FE5;background:#102C59;
+color:white;font-size:23px;cursor:pointer
 }
-.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand{display:flex;align-items:center;gap:9px}
 .brand-icon{
-  width:48px;height:48px;border-radius:14px;
-  background:linear-gradient(140deg,#FFE66B,#FFC107,#E99B00);
-  display:flex;justify-content:center;align-items:center;
-  color:#071C40;font-size:29px;font-weight:900;flex-shrink:0;
-  box-shadow:0 0 16px rgba(255,193,7,.25);
+width:42px;height:42px;border-radius:12px;
+background:linear-gradient(140deg,#FFE66B,#FFC107);
+display:grid;place-items:center;color:#071C40;
+font-size:25px;font-weight:900
 }
-.brand-text{font-size:17px;font-weight:900;letter-spacing:1px;white-space:nowrap;color:#fff}
+.brand-text{font-size:14px;font-weight:900}
 .brand-text span{color:var(--gold)}
-.brand-text small{display:block;font-size:9px;letter-spacing:3px;color:#D9E9FF;margin-top:4px}
+.brand-text small{display:block;font-size:8px;letter-spacing:3px;margin-top:3px}
 
 .drawer-overlay{
-  position:fixed;inset:0;background:rgba(0,4,15,.78);
-  backdrop-filter:blur(3px);z-index:200;opacity:0;visibility:hidden;transition:.25s;
+position:fixed;inset:0;background:#000b;z-index:200;
+opacity:0;visibility:hidden;transition:.25s
 }
 .drawer-overlay.show{opacity:1;visibility:visible}
 .sidebar{
-  position:fixed;top:0;bottom:0;left:0;width:285px;max-width:85vw;
-  overflow-y:auto;padding:20px 14px 25px;color:white;
-  background:linear-gradient(180deg,#06142E,#0A2C60,#071329);
-  border-right:1px solid rgba(0,180,255,.4);z-index:201;
-  transform:translateX(-105%);transition:transform .28s ease;
-  box-shadow:10px 0 35px rgba(0,0,0,.4);
+position:fixed;top:0;bottom:0;left:0;width:285px;
+max-width:85vw;overflow-y:auto;padding:20px 14px;
+background:linear-gradient(180deg,#06142E,#0A2C60,#071329);
+border-right:1px solid #168FE5;z-index:201;
+transform:translateX(-105%);transition:.28s
 }
 .sidebar.open{transform:translateX(0)}
-.drawer-top{display:flex;align-items:center;justify-content:space-between;padding:4px 7px 22px;border-bottom:1px solid rgba(0,180,255,.2)}
-.drawer-brand{font-size:22px;font-weight:900;color:var(--gold);letter-spacing:1px}
-.drawer-brand small{display:block;font-size:10px;letter-spacing:4px;color:white;margin-top:4px}
-.drawer-close{
-  width:36px;height:36px;border:1px solid rgba(255,255,255,.25);
-  border-radius:9px;color:white;background:rgba(255,255,255,.1);font-size:22px;cursor:pointer;
-}
-.menu-title{color:#72CFFF;font-size:10px;font-weight:bold;padding:15px 12px 8px;letter-spacing:1.5px}
-.menu a{
-  display:flex;align-items:center;gap:13px;padding:13px 12px;margin:3px 0;
-  border-radius:9px;color:#DDEAFF;font-size:13px;
-  border-bottom:1px solid rgba(255,255,255,.06);transition:.2s;
-}
-.menu a:hover,.menu a.active{
-  background:linear-gradient(100deg,#0757A9,#078DDB);color:white;
-  border:1px solid rgba(0,180,255,.5);box-shadow:0 0 12px rgba(0,145,255,.2);
-}
-.menu-icon{width:23px;text-align:center;font-size:17px}
+.drawer-top{display:flex;justify-content:space-between;align-items:center;padding-bottom:20px;border-bottom:1px solid #ffffff22}
+.drawer-brand{font-size:22px;font-weight:900;color:var(--gold)}
+.drawer-brand small{display:block;font-size:10px;color:white;letter-spacing:4px}
+.drawer-close{background:#ffffff18;color:white;border:1px solid #ffffff44;border-radius:8px;font-size:22px;padding:5px 12px}
+.menu-title{color:#72CFFF;font-size:10px;font-weight:bold;padding:17px 12px 8px;letter-spacing:1.5px}
+.menu a{display:flex;gap:13px;padding:13px 12px;margin:3px 0;border-radius:9px;color:#DDEAFF;font-size:13px}
+.menu a.active,.menu a:hover{background:linear-gradient(100deg,#0757A9,#078DDB);color:white}
+.menu-icon{width:23px;text-align:center}
 
-main{max-width:1150px;margin:auto;padding:25px 20px 40px;min-width:0}
-.page-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px;padding:5px 2px}
-.page-heading h1{color:#fff;font-size:27px;margin:0 0 8px;text-shadow:0 0 15px rgba(0,145,255,.2)}
+main{max-width:1200px;margin:auto;padding:23px 16px 40px}
+.page-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
+.page-heading h1{font-size:26px;margin:0 0 7px}
 .page-heading h1:before{content:"♟ ";color:var(--gold)}
-.page-heading p{color:#B3C5DF;font-size:13px;margin:0;line-height:1.6}
+.page-heading p{color:#B3C5DF;font-size:12px;margin:0;line-height:1.6}
 .refresh-btn{
-  border:1px solid #00C8FF;background:linear-gradient(135deg,#008BD9,#064BB0);
-  color:white;padding:13px 19px;border-radius:13px;font-size:12px;
-  font-weight:bold;cursor:pointer;box-shadow:0 0 16px rgba(0,180,255,.25);white-space:nowrap;
+border:1px solid #00C8FF;background:linear-gradient(135deg,#008BD9,#064BB0);
+color:white;padding:12px 16px;border-radius:11px;font-size:12px;
+font-weight:bold;cursor:pointer;white-space:nowrap
 }
-.refresh-btn:disabled{opacity:.5;cursor:wait}
+.refresh-btn:disabled{opacity:.5}
 
-.notice{display:none;border-radius:11px;padding:13px;margin-bottom:15px;font-size:12px;line-height:1.6}
-.notice.error{display:block;background:rgba(229,57,53,.14);color:#FFB7B7;border:1px solid rgba(255,82,82,.5)}
-.notice.info{display:block;background:rgba(0,145,255,.13);color:#B9E5FF;border:1px solid rgba(0,180,255,.4)}
-.notice.success{display:block;background:rgba(22,163,74,.14);color:#9FFFC0;border:1px solid rgba(22,163,74,.5)}
+.notice{display:none;border-radius:10px;padding:12px;margin-bottom:15px;font-size:12px;line-height:1.6}
+.notice.error{display:block;background:#E5393520;color:#FFB7B7;border:1px solid #E5393577}
+.notice.info{display:block;background:#008DFF20;color:#B9E5FF;border:1px solid #00B4FF66}
+.notice.success{display:block;background:#16A34A20;color:#9FFFC0;border:1px solid #16A34A77}
 
-.summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:22px}
+.summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:18px}
 .summary-card{
-  position:relative;overflow:hidden;
-  background:linear-gradient(140deg,#102D59,#071A3A 70%,#064B8C);
-  border:1px solid #168FE5;border-radius:19px;padding:20px;min-height:155px;
-  box-shadow:0 0 12px rgba(0,145,255,.18),inset 0 0 25px rgba(0,145,255,.08);
+background:linear-gradient(140deg,#102D59,#071A3A 70%,#064B8C);
+border:1px solid #168FE5;border-radius:16px;padding:16px;min-height:130px
 }
-.summary-card:nth-child(2){background:linear-gradient(140deg,#481078,#211044 70%,#7500B9);border-color:#D05AFF;box-shadow:0 0 14px rgba(184,0,255,.2)}
-.summary-card:nth-child(3){background:linear-gradient(140deg,#79500A,#2C1D0B 70%,#B87900);border-color:#FFD34D;box-shadow:0 0 14px rgba(255,193,7,.2)}
-.summary-card:nth-child(4){background:linear-gradient(140deg,#841638,#390C29 70%,#B9004D);border-color:#FF397C;box-shadow:0 0 14px rgba(255,0,85,.2)}
-.summary-card:after{
-  content:"";position:absolute;width:170px;height:85px;right:-35px;bottom:-50px;
-  border-radius:50%;background:rgba(0,180,255,.15);transform:rotate(-20deg);pointer-events:none;
-}
-.summary-card:nth-child(2):after{background:rgba(210,80,255,.18)}
-.summary-card:nth-child(3):after{background:rgba(255,193,7,.18)}
-.summary-card:nth-child(4):after{background:rgba(255,40,100,.2)}
-.summary-top{display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative;z-index:1}
-.summary-card p{font-size:14px;color:#F4F8FF;font-weight:bold;margin:0}
-.summary-icon{
-  width:54px;height:54px;display:flex;align-items:center;justify-content:center;
-  background:linear-gradient(145deg,#0879C7,#063A80);color:#BCEEFF;border-radius:14px;font-size:25px;flex-shrink:0;
-}
-.summary-card:nth-child(2) .summary-icon{background:linear-gradient(145deg,#B72BEB,#6208A5);color:white}
-.summary-card:nth-child(3) .summary-icon{background:linear-gradient(145deg,#F5AE13,#9A5A00);color:white}
-.summary-card:nth-child(4) .summary-icon{background:linear-gradient(145deg,#F51B64,#9C003B);color:white}
-.summary-card strong{display:block;color:#FFD21F;font-size:34px;margin-top:9px;position:relative;z-index:1;overflow-wrap:anywhere}
-.summary-card small{display:block;color:#E3EFFF;font-size:12px;margin-top:6px;position:relative;z-index:1;line-height:1.5}
+.summary-card:nth-child(2){background:linear-gradient(140deg,#481078,#211044);border-color:#D05AFF}
+.summary-card:nth-child(3){background:linear-gradient(140deg,#79500A,#2C1D0B);border-color:#FFD34D}
+.summary-card:nth-child(4){background:linear-gradient(140deg,#841638,#390C29);border-color:#FF397C}
+.summary-top{display:flex;justify-content:space-between;align-items:center}
+.summary-card p{font-size:12px;font-weight:bold;margin:0}
+.summary-icon{font-size:23px}
+.summary-card strong{display:block;color:#FFD21F;font-size:29px;margin-top:12px;overflow-wrap:anywhere}
+.summary-card small{display:block;color:#E3EFFF;font-size:10px;margin-top:5px;line-height:1.5}
 
 .panel{
-  position:relative;overflow:hidden;
-  background:linear-gradient(145deg,#0C2450,#07172F 70%,#0A2855);
-  border:1px solid rgba(35,144,255,.65);border-radius:19px;
-  padding:20px;margin-bottom:19px;
-  box-shadow:0 5px 20px rgba(0,0,0,.25),inset 0 0 25px rgba(0,145,255,.07);
+background:linear-gradient(145deg,#0C2450,#07172F 70%,#0A2855);
+border:1px solid #2388d577;border-radius:17px;
+padding:17px;margin-bottom:17px;min-width:0;
+box-shadow:0 5px 20px #0004
 }
-.panel:before{
-  content:"";position:absolute;width:190px;height:90px;right:-60px;top:-65px;
-  background:linear-gradient(130deg,transparent,#FFC107,transparent);
-  transform:rotate(-25deg);filter:blur(12px);opacity:.5;pointer-events:none;
-}
-.panel-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;position:relative;z-index:1}
-.panel-heading h2{color:#fff;font-size:19px;margin:0}
-.panel-heading h2:before{content:"◆ ";color:var(--gold);font-size:14px}
-.panel-heading span{color:#B8D6F5;font-size:10px;background:rgba(3,16,39,.7);padding:8px 12px;border-radius:20px;white-space:nowrap;border:1px solid rgba(0,180,255,.25)}
+.panel-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:17px}
+.panel-heading h2{font-size:16px;margin:0}
+.panel-heading h2:before{content:"◆ ";color:var(--gold)}
+.panel-heading span{color:#B8D6F5;font-size:9px;background:#031027;padding:7px 10px;border-radius:20px;border:1px solid #00B4FF33;white-space:nowrap}
 
-.member-info{display:grid;grid-template-columns:1fr;gap:11px;position:relative;z-index:1}
-.info-box{
-  padding:15px 18px;border:1px solid rgba(38,139,255,.5);
-  background:linear-gradient(110deg,#102D60,#08244E 65%,#0754A1);
-  border-radius:16px;min-width:0;display:flex;flex-direction:column;justify-content:center;
-  min-height:82px;box-shadow:inset 0 0 15px rgba(0,145,255,.08);
-}
-.info-box p{color:#B9D3F4;font-size:12px;margin:0 0 8px}
-.info-box strong{color:#FFFFFF;font-size:17px;overflow-wrap:anywhere}
+.member-info{display:grid;grid-template-columns:1fr;gap:10px}
+.info-box{padding:13px 16px;border:1px solid #268BFF77;background:linear-gradient(110deg,#102D60,#08244E,#0754A1);border-radius:13px;min-height:72px}
+.info-box p{color:#B9D3F4;font-size:11px;margin:0 0 7px}
+.info-box strong{font-size:15px;overflow-wrap:anywhere}
 
-.level-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:11px}
-.level-card{
-  border:1px solid rgba(0,180,255,.4);background:linear-gradient(145deg,#10346C,#091A39);
-  border-radius:13px;padding:16px 8px;text-align:center;box-shadow:inset 0 0 12px rgba(0,145,255,.08);
-}
-.level-card span{display:block;color:#B8D4F2;font-size:11px;margin-bottom:9px}
-.level-card strong{display:block;color:#FFD21F;font-size:26px}
-.level-card small{display:block;color:#75CCFF;font-size:10px;margin-top:6px}
+.level-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.level-card{border:1px solid #00B4FF55;background:linear-gradient(145deg,#10346C,#091A39);border-radius:11px;padding:13px 5px;text-align:center}
+.level-card span{display:block;color:#B8D4F2;font-size:10px;margin-bottom:8px}
+.level-card strong{display:block;color:#FFD21F;font-size:23px}
+.level-card small{display:block;color:#75CCFF;font-size:9px;margin-top:5px}
 
-.search-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+/* VISUAL NETWORK */
+
+.network-toolbar{
+display:flex;justify-content:space-between;align-items:center;
+gap:10px;flex-wrap:wrap;margin-bottom:13px
+}
+.network-toolbar p{font-size:11px;color:#B8D6F5;margin:0}
+.network-controls{display:flex;gap:7px;flex-wrap:wrap}
+.network-controls button{
+border:1px solid #168FE5;background:#102D59;color:white;
+border-radius:8px;padding:8px 11px;font-size:10px;cursor:pointer
+}
+.network-controls button:active{background:#0879D1}
+
+.network-legend{
+display:flex;gap:13px;flex-wrap:wrap;margin-bottom:14px;
+font-size:10px;color:#BCD1EA
+}
+.network-legend span{display:flex;align-items:center;gap:5px}
+.legend-dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.legend-active{background:#16C784}
+.legend-inactive{background:#F04465}
+.legend-you{background:#FFC107}
+
+.network-scroll{
+width:100%;overflow:auto;padding:20px 15px 25px;
+border:1px solid #168FE544;border-radius:13px;
+background:radial-gradient(ellipse at center,#10346C66,transparent 75%),
+#06152E;min-height:270px;
+-webkit-overflow-scrolling:touch
+}
+.network-tree{
+display:flex;justify-content:center;min-width:max-content;
+transform-origin:top center;transition:transform .2s
+}
+.network-tree ul{
+padding-top:28px;position:relative;display:flex;
+justify-content:center;margin:0;padding-left:0
+}
+.network-tree li{
+list-style:none;text-align:center;position:relative;
+padding:28px 5px 0
+}
+.network-tree li:before,.network-tree li:after{
+content:"";position:absolute;top:0;right:50%;
+border-top:2px solid #178ED5;width:50%;height:28px
+}
+.network-tree li:after{
+right:auto;left:50%;border-left:2px solid #178ED5
+}
+.network-tree li:only-child:before,
+.network-tree li:only-child:after{display:none}
+.network-tree li:only-child{padding-top:0}
+.network-tree li:first-child:before,
+.network-tree li:last-child:after{border:0}
+.network-tree li:last-child:before{border-right:2px solid #178ED5;border-radius:0 7px 0 0}
+.network-tree li:first-child:after{border-radius:7px 0 0 0}
+.network-tree ul ul:before{
+content:"";position:absolute;top:0;left:50%;
+height:28px;border-left:2px solid #178ED5
+}
+.network-tree>ul{padding-top:0}
+.network-tree>ul>li{padding-top:0}
+.network-tree>ul>li:before,
+.network-tree>ul>li:after{display:none}
+
+.person-node{
+width:78px;min-height:86px;padding:7px 4px;
+display:flex;flex-direction:column;align-items:center;
+justify-content:center;gap:4px;
+border:1px solid #168FE5;border-radius:12px;
+background:linear-gradient(145deg,#103C77,#071A39);
+color:white;cursor:pointer;position:relative;
+box-shadow:0 3px 12px #0005;
+transition:.2s
+}
+.person-node:hover{transform:translateY(-3px);border-color:#FFD21F}
+.person-node.you{
+width:92px;border:2px solid #FFC107;
+background:linear-gradient(145deg,#805B0B,#29200D);
+box-shadow:0 0 18px #FFC10733
+}
+.person-node.inactive{border-color:#F0446588;background:linear-gradient(145deg,#4B1935,#17132D)}
+.person-icon{
+width:34px;height:34px;border-radius:50%;
+display:grid;place-items:center;font-size:19px;
+background:linear-gradient(145deg,#16C784,#087D75);
+color:white
+}
+.person-node.inactive .person-icon{background:linear-gradient(145deg,#F04465,#92234D)}
+.person-node.you .person-icon{background:linear-gradient(145deg,#FFE66B,#E99B00);color:#17233B}
+.person-name{
+font-size:9px;font-weight:bold;width:100%;
+white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+.person-level{font-size:8px;color:#8DD9FF}
+.person-node.you .person-level{color:#FFD54F}
+.person-status{width:7px;height:7px;border-radius:50%;background:#16C784;position:absolute;right:6px;top:6px}
+.person-node.inactive .person-status{background:#F04465}
+.person-node.you .person-status{background:#FFC107}
+.node-count{font-size:8px;color:#B7D6F5}
+
+.network-details{
+margin-top:14px;padding:14px;border:1px solid #168FE566;
+border-radius:12px;background:#06152F
+}
+.network-details h3{font-size:13px;color:#FFD54F;margin:0 0 10px}
+.detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.detail-item{background:#102D59;padding:10px;border-radius:8px;min-width:0}
+.detail-item small{display:block;color:#9DB7D9;font-size:9px;margin-bottom:5px}
+.detail-item strong{font-size:11px;overflow-wrap:anywhere}
+.network-empty{text-align:center;padding:45px 15px;color:#A9BEDA;font-size:12px}
+.network-hint{font-size:10px;color:#8FAACB;line-height:1.7;margin-top:12px}
+
+.search-row{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}
 .search-row input,.search-row select{
-  height:43px;border:1px solid rgba(0,180,255,.4);border-radius:10px;
-  padding:0 13px;font-size:12px;outline:none;background:#081B39;color:white;
+height:42px;border:1px solid #00B4FF66;border-radius:9px;
+padding:0 12px;font-size:11px;outline:none;background:#081B39;color:white
 }
 .search-row input{flex:1;min-width:150px}
-.search-row select{min-width:130px}
+.search-row select{min-width:120px}
 .search-row input::placeholder{color:#8FAACB}
-.search-row input:focus,.search-row select:focus{border-color:#00C8FF;box-shadow:0 0 10px rgba(0,180,255,.2)}
 
-.table-wrap{overflow-x:auto;border:1px solid rgba(0,145,255,.3);border-radius:11px}
-table{width:100%;min-width:680px;border-collapse:collapse}
-th,td{padding:14px 11px;text-align:left;border-bottom:1px solid rgba(95,155,220,.18);font-size:11px;color:#E4EEFF}
-th{color:#FFD54F;font-size:10px;background:#102C59;white-space:nowrap}
-tbody tr{background:rgba(5,20,45,.8)}
-tbody tr:nth-child(even){background:rgba(14,40,78,.8)}
-tbody tr:hover{background:rgba(0,113,200,.2)}
-.member-name{color:#FFFFFF;font-weight:bold}
-.member-email{color:#9DB7D9;font-size:10px;margin-top:4px;overflow-wrap:anywhere}
-.level-badge{background:rgba(255,193,7,.13);color:#FFD75C;border:1px solid rgba(255,193,7,.3);padding:5px 8px;border-radius:20px;font-size:9px;font-weight:bold;white-space:nowrap}
-.status{display:inline-block;padding:5px 9px;border-radius:20px;font-size:9px;font-weight:bold;text-transform:capitalize}
-.status.active{background:rgba(22,163,74,.2);color:#66F0A0;border:1px solid rgba(22,163,74,.5)}
-.status.inactive{background:rgba(220,50,50,.2);color:#FF9999;border:1px solid rgba(220,50,50,.4)}
-.status.other{background:rgba(130,160,200,.15);color:#C6D7EB;border:1px solid rgba(130,160,200,.3)}
-.empty-message{text-align:center;padding:25px;color:#A9BEDA;font-size:12px}
-.loading-box{text-align:center;padding:30px 15px;color:#A9BEDA;font-size:12px}
-.business-note{color:#B7CAE3;font-size:12px;line-height:1.9}
+.table-wrap{overflow-x:auto;border:1px solid #008DFF44;border-radius:10px}
+table{width:100%;min-width:650px;border-collapse:collapse}
+th,td{padding:12px 10px;text-align:left;border-bottom:1px solid #5F9BDC2E;font-size:10px;color:#E4EEFF}
+th{color:#FFD54F;background:#102C59;white-space:nowrap;font-size:9px}
+tbody tr{background:#05142D}
+tbody tr:nth-child(even){background:#0E284E}
+.member-name{font-weight:bold;color:white}
+.member-email{color:#9DB7D9;font-size:9px;margin-top:4px}
+.level-badge{background:#FFC10720;color:#FFD75C;border:1px solid #FFC10755;padding:5px 8px;border-radius:20px;font-size:9px}
+.status{display:inline-block;padding:5px 8px;border-radius:20px;font-size:9px;text-transform:capitalize}
+.status.active{background:#16A34A33;color:#66F0A0}
+.status.inactive{background:#DC323233;color:#FF9999}
+.status.other{background:#829CC033;color:#C6D7EB}
+.empty-message{text-align:center;padding:23px;color:#A9BEDA;font-size:11px}
+.business-note{color:#B7CAE3;font-size:11px;line-height:1.9}
 .business-note strong{color:#FFD54F}
-footer{text-align:center;padding:24px;color:#8DA6C8;font-size:11px;border-top:1px solid rgba(0,145,255,.15)}
+footer{text-align:center;padding:22px;color:#8DA6C8;font-size:10px;border-top:1px solid #008DFF22}
 footer strong{color:#FFD54F}
 
-@media(max-width:1000px){
-  .summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .level-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
-}
-@media(max-width:700px){
-  .app-header{min-height:65px;padding:0 11px;gap:7px}
-  .header-left{gap:9px}
-  .menu-toggle{width:41px;height:41px;font-size:22px;border-radius:10px}
-  .brand{gap:7px}
-  .brand-icon{width:40px;height:40px;font-size:23px;border-radius:12px}
-  .brand-text{font-size:13px;letter-spacing:.5px}
-  .brand-text small{font-size:7px;letter-spacing:2.5px;margin-top:3px}
-  main{padding:20px 13px 30px}
-  .page-heading h1{font-size:23px}
-  .page-heading p{font-size:11px}
-  .refresh-btn{padding:12px 13px;font-size:11px}
-  .summary-grid{gap:11px;margin-bottom:17px}
-  .summary-card{padding:15px 12px;min-height:145px;border-radius:16px}
-  .summary-card p{font-size:12px}
-  .summary-card strong{font-size:29px;margin-top:9px}
-  .summary-card small{font-size:10px}
-  .summary-icon{width:43px;height:43px;font-size:20px;border-radius:12px}
-  .panel{padding:15px;margin-bottom:15px;border-radius:16px}
-  .panel-heading h2{font-size:15px}
-  .panel-heading span{font-size:9px}
-  .level-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-  .level-card{padding:14px 7px}
-  .member-info{gap:9px}
-  .info-box{padding:13px 14px;min-height:75px}
-  .info-box strong{font-size:15px}
-  .search-row{gap:8px}
-  .search-row input{min-width:100%}
-  .search-row select{flex:1;min-width:0}
-}
-@media(max-width:360px){
-  .brand-text{font-size:11px}
-  .brand-icon{width:36px;height:36px}
-  .summary-card strong{font-size:25px}
-  .summary-card p{font-size:10px}
-  .summary-icon{width:37px;height:37px;font-size:18px}
-  .panel{padding:12px}
-  .member-info{grid-template-columns:1fr}
+@media(max-width:650px){
+main{padding:18px 11px 30px}
+.page-heading h1{font-size:22px}
+.page-heading p{font-size:10px}
+.refresh-btn{padding:10px;font-size:10px}
+.summary-grid{gap:9px}
+.summary-card{padding:13px 10px;min-height:125px}
+.summary-card p{font-size:10px}
+.summary-card strong{font-size:25px}
+.summary-card small{font-size:9px}
+.summary-icon{font-size:19px}
+.panel{padding:13px;border-radius:14px}
+.panel-heading h2{font-size:14px}
+.level-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.person-node{width:70px}
+.network-scroll{padding:17px 10px 22px}
+.detail-grid{grid-template-columns:1fr 1fr}
 }
 </style>
 </head>
@@ -254,161 +288,200 @@ footer strong{color:#FFD54F}
 <body>
 
 <header class="app-header">
-  <div class="header-left">
-    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
-    <a href="dashboard.html" class="brand">
-      <div class="brand-icon">R</div>
-      <div class="brand-text">RUBALIA <span>NETWORK</span><small>GROW WITH TRUST</small></div>
-    </a>
-  </div>
+<div class="header-left">
+<button class="menu-toggle" id="menuToggle">☰</button>
+<a href="dashboard.html" class="brand">
+<div class="brand-icon">R</div>
+<div class="brand-text">RUBALIA <span>NETWORK</span><small>GROW WITH TRUST</small></div>
+</a>
+</div>
 </header>
 
 <div class="drawer-overlay" id="drawerOverlay"></div>
 
 <aside class="sidebar" id="sidebar">
-  <div class="drawer-top">
-    <div class="drawer-brand">RUBALIA<small>NETWORK</small></div>
-    <button class="drawer-close" id="drawerClose" type="button" aria-label="Close menu">×</button>
-  </div>
+<div class="drawer-top">
+<div class="drawer-brand">RUBALIA<small>NETWORK</small></div>
+<button class="drawer-close" id="drawerClose">×</button>
+</div>
 
-  <div class="menu-title">MAIN MENU</div>
-  <nav class="menu">
-    <a href="dashboard.html"><span class="menu-icon">⌂</span>Dashboard</a>
-    <a href="profile.html"><span class="menu-icon">♙</span>My Profile</a>
-    <a href="dashboard.html"><span class="menu-icon">▣</span>Packages</a>
-    <a href="orders.html"><span class="menu-icon">▤</span>My Orders</a>
-    <a href="team.html" class="active"><span class="menu-icon">♧</span>My Team</a>
-    <a href="income.html"><span class="menu-icon">৳</span>Income Details</a>
-    <a href="wallet.html"><span class="menu-icon">◈</span>My Wallet</a>
-    <a href="withdraw.html"><span class="menu-icon">⇧</span>Withdraw</a>
-  </nav>
+<div class="menu-title">MAIN MENU</div>
+<nav class="menu">
+<a href="dashboard.html"><span class="menu-icon">⌂</span>Dashboard</a>
+<a href="profile.html"><span class="menu-icon">♙</span>My Profile</a>
+<a href="dashboard.html"><span class="menu-icon">▣</span>Packages</a>
+<a href="orders.html"><span class="menu-icon">▤</span>My Orders</a>
+<a href="team.html" class="active"><span class="menu-icon">♧</span>My Team</a>
+<a href="income.html"><span class="menu-icon">৳</span>Income Details</a>
+<a href="wallet.html"><span class="menu-icon">◈</span>My Wallet</a>
+<a href="withdraw.html"><span class="menu-icon">⇧</span>Withdraw</a>
+</nav>
 
-  <div class="menu-title">ACCOUNT</div>
-  <nav class="menu">
-    <a href="settings.html"><span class="menu-icon">⚙</span>Settings</a>
-    <a href="contact.html"><span class="menu-icon">✉</span>Contact Support</a>
-    <a href="#" id="logoutLink"><span class="menu-icon">↪</span>Logout</a>
-  </nav>
+<div class="menu-title">ACCOUNT</div>
+<nav class="menu">
+<a href="settings.html"><span class="menu-icon">⚙</span>Settings</a>
+<a href="contact.html"><span class="menu-icon">✉</span>Contact Support</a>
+<a href="#" id="logoutLink"><span class="menu-icon">↪</span>Logout</a>
+</nav>
 </aside>
 
 <main>
-  <div class="page-heading">
-    <div>
-      <h1>My Team</h1>
-      <p>Your actual team members and 10-level network overview.</p>
-    </div>
-    <button class="refresh-btn" id="refreshBtn" type="button">↻ Refresh</button>
-  </div>
 
-  <div class="notice" id="notice" role="status"></div>
+<div class="page-heading">
+<div>
+<h1>My Team</h1>
+<p>Your visual referral network and 10-level team overview.</p>
+</div>
+<button class="refresh-btn" id="refreshBtn">↻ Refresh</button>
+</div>
 
-  <section class="summary-grid">
-    <div class="summary-card">
-      <div class="summary-top"><p>Direct Members</p><div class="summary-icon">👥</div></div>
-      <strong id="directMembers">—</strong>
-      <small>Level 01 members</small>
-    </div>
+<div class="notice" id="notice"></div>
 
-    <div class="summary-card">
-      <div class="summary-top"><p>Total Team</p><div class="summary-icon">🌐</div></div>
-      <strong id="totalMembers">—</strong>
-      <small>Members across 10 levels</small>
-    </div>
+<section class="summary-grid">
+<div class="summary-card">
+<div class="summary-top"><p>Direct Members</p><div class="summary-icon">👥</div></div>
+<strong id="directMembers">—</strong>
+<small>Level 01 members</small>
+</div>
 
-    <div class="summary-card">
-      <div class="summary-top"><p>Active Members</p><div class="summary-icon">✓</div></div>
-      <strong id="activeMembers">—</strong>
-      <small>Server account status: active</small>
-    </div>
+<div class="summary-card">
+<div class="summary-top"><p>Total Team</p><div class="summary-icon">🌐</div></div>
+<strong id="totalMembers">—</strong>
+<small>Members across 10 levels</small>
+</div>
 
-    <div class="summary-card">
-      <div class="summary-top"><p>Team Commission</p><div class="summary-icon">৳</div></div>
-      <strong id="teamCommission">Loading...</strong>
-      <small id="commissionCaption">Loading commission information from server...</small>
-    </div>
-  </section>
+<div class="summary-card">
+<div class="summary-top"><p>Active Members</p><div class="summary-icon">✓</div></div>
+<strong id="activeMembers">—</strong>
+<small>Active team accounts</small>
+</div>
 
-  <section class="panel">
-    <div class="panel-heading">
-      <h2>My Account Information</h2>
-      <span>SERVER DATA</span>
-    </div>
-    <div class="member-info">
-      <div class="info-box"><p>Member Name</p><strong id="memberName">Loading...</strong></div>
-      <div class="info-box"><p>Member ID</p><strong id="memberId">Loading...</strong></div>
-      <div class="info-box"><p>Account Email</p><strong id="memberEmail">Loading...</strong></div>
-      <div class="info-box"><p>Account Status</p><strong id="memberStatus">Loading...</strong></div>
-    </div>
-  </section>
+<div class="summary-card">
+<div class="summary-top"><p>Team Commission</p><div class="summary-icon">৳</div></div>
+<strong id="teamCommission">Loading...</strong>
+<small id="commissionCaption">Loading commission information...</small>
+</div>
+</section>
 
-  <section class="panel">
-    <div class="panel-heading">
-      <h2>Referral Information</h2>
-      <span>REFERRAL STATUS</span>
-    </div>
-    <div class="notice info" style="display:block;margin:0">
-      Your referral information is managed by the RUBALIA NETWORK referral system.
-      Use your Profile page to view and share your referral link.
-    </div>
-  </section>
+<!-- VISUAL REFERRAL NETWORK -->
+<section class="panel">
+<div class="panel-heading">
+<h2>Visual Referral Network</h2>
+<span>10 LEVELS</span>
+</div>
 
-  <section class="panel">
-    <div class="panel-heading">
-      <h2>10-Level Team Overview</h2>
-      <span>LIVE SERVER DATA</span>
-    </div>
-    <div class="level-grid" id="levelGrid">
-      <div class="loading-box" style="grid-column:1/-1">Loading level information...</div>
-    </div>
-  </section>
+<div class="network-toolbar">
+<p>Tap a person icon to see member information.</p>
+<div class="network-controls">
+<button id="zoomOut">− Zoom</button>
+<button id="zoomReset">Reset</button>
+<button id="zoomIn">+ Zoom</button>
+</div>
+</div>
 
-  <section class="panel">
-    <div class="panel-heading">
-      <h2>Team Member List</h2>
-      <span id="memberCountLabel">Loading...</span>
-    </div>
+<div class="network-legend">
+<span><i class="legend-dot legend-you"></i> You</span>
+<span><i class="legend-dot legend-active"></i> Active</span>
+<span><i class="legend-dot legend-inactive"></i> Inactive</span>
+</div>
 
-    <div class="search-row">
-      <input type="search" id="memberSearch" placeholder="Search member name, email or ID..." autocomplete="off">
-      <select id="levelFilter">
-        <option value="all">All Levels</option>
-        <option value="1">Level 01</option>
-        <option value="2">Level 02</option>
-        <option value="3">Level 03</option>
-        <option value="4">Level 04</option>
-        <option value="5">Level 05</option>
-        <option value="6">Level 06</option>
-        <option value="7">Level 07</option>
-        <option value="8">Level 08</option>
-        <option value="9">Level 09</option>
-        <option value="10">Level 10</option>
-      </select>
-    </div>
+<div class="network-scroll" id="networkScroll">
+<div class="network-tree" id="networkTree">
+<div class="network-empty">Loading referral network...</div>
+</div>
+</div>
 
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>MEMBER</th><th>MEMBER ID</th><th>LEVEL</th>
-            <th>SPONSOR ID</th><th>STATUS</th><th>JOINED DATE</th>
-          </tr>
-        </thead>
-        <tbody id="teamTable">
-          <tr><td colspan="6" class="empty-message">Loading team members...</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="empty-message" id="emptyMessage" hidden>No matching team members found.</div>
-  </section>
+<div class="network-details" id="networkDetails">
+<h3>Member Information</h3>
+<div class="detail-grid">
+<div class="detail-item"><small>Member Name</small><strong>Select a person icon</strong></div>
+<div class="detail-item"><small>Member ID</small><strong>—</strong></div>
+<div class="detail-item"><small>Level</small><strong>—</strong></div>
+<div class="detail-item"><small>Status</small><strong>—</strong></div>
+</div>
+</div>
 
-  <section class="panel">
-    <div class="panel-heading"><h2>Network Business Information</h2></div>
-    <div class="business-note">
-      <p><strong>Unilevel Structure:</strong> The team overview displays the actual member hierarchy returned by the RUBALIA NETWORK backend, up to 10 levels.</p>
-      <p><strong>Product Sales:</strong> Commission calculations are handled by the existing server-side commission system.</p>
-      <p style="margin-bottom:0"><strong>Income:</strong> Your credited and pending commission totals are retrieved from the authenticated commission API. Visit Income Details for the transaction history.</p>
-    </div>
-  </section>
+<div class="network-hint">
+The network is built using actual sponsor relationships returned by the server.
+If a member's sponsor is not included in the response, that member is displayed separately as an unlinked member.
+</div>
+</section>
+
+<section class="panel">
+<div class="panel-heading">
+<h2>My Account Information</h2>
+<span>SERVER DATA</span>
+</div>
+<div class="member-info">
+<div class="info-box"><p>Member Name</p><strong id="memberName">Loading...</strong></div>
+<div class="info-box"><p>Member ID</p><strong id="memberId">Loading...</strong></div>
+<div class="info-box"><p>Account Email</p><strong id="memberEmail">Loading...</strong></div>
+<div class="info-box"><p>Account Status</p><strong id="memberStatus">Loading...</strong></div>
+</div>
+</section>
+
+<section class="panel">
+<div class="panel-heading">
+<h2>10-Level Team Overview</h2>
+<span>LIVE SERVER DATA</span>
+</div>
+<div class="level-grid" id="levelGrid">
+<div class="empty-message">Loading levels...</div>
+</div>
+</section>
+
+<section class="panel">
+<div class="panel-heading">
+<h2>Team Member List</h2>
+<span id="memberCountLabel">Loading...</span>
+</div>
+
+<div class="search-row">
+<input type="search" id="memberSearch" placeholder="Search name, email or ID..." autocomplete="off">
+<select id="levelFilter">
+<option value="all">All Levels</option>
+<option value="1">Level 01</option>
+<option value="2">Level 02</option>
+<option value="3">Level 03</option>
+<option value="4">Level 04</option>
+<option value="5">Level 05</option>
+<option value="6">Level 06</option>
+<option value="7">Level 07</option>
+<option value="8">Level 08</option>
+<option value="9">Level 09</option>
+<option value="10">Level 10</option>
+</select>
+</div>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>MEMBER</th>
+<th>MEMBER ID</th>
+<th>LEVEL</th>
+<th>SPONSOR ID</th>
+<th>STATUS</th>
+<th>JOINED DATE</th>
+</tr>
+</thead>
+<tbody id="teamTable">
+<tr><td colspan="6" class="empty-message">Loading...</td></tr>
+</tbody>
+</table>
+</div>
+<div class="empty-message" id="emptyMessage" hidden>No matching members found.</div>
+</section>
+
+<section class="panel">
+<div class="panel-heading"><h2>Network Business Information</h2></div>
+<div class="business-note">
+<p><strong>Unilevel Structure:</strong> The network displays the actual referral hierarchy returned by the RUBALIA NETWORK backend.</p>
+<p><strong>Product Sales:</strong> Commission calculations are handled by the server-side commission system.</p>
+<p><strong>Income:</strong> Credited and pending commission information is retrieved from the authenticated commission API.</p>
+</div>
+</section>
+
 </main>
 
 <footer>© <strong>RUBALIA NETWORK</strong> — All Rights Reserved.</footer>
@@ -416,418 +489,677 @@ footer strong{color:#FFD54F}
 <script>
 "use strict";
 
-const API_BASE = "https://rubalia.onrender.com/api";
+const API_BASE="https://rubalia.onrender.com/api";
 
-let token = "";
-let currentUser = null;
-let teamMembers = [];
-let levelSummary = [];
+let token="";
+let currentUser=null;
+let teamMembers=[];
+let levelSummary=[];
+let networkZoom=1;
 
-const $ = id => document.getElementById(id);
+const $=id=>document.getElementById(id);
 
 /* SIDEBAR */
 
-const sidebar = $("sidebar");
-const overlay = $("drawerOverlay");
-const menuToggle = $("menuToggle");
+const sidebar=$("sidebar");
+const overlay=$("drawerOverlay");
+const menuToggle=$("menuToggle");
 
 function openMenu(){
-  sidebar.classList.add("open");
-  overlay.classList.add("show");
-  document.body.classList.add("menu-open");
-  menuToggle.setAttribute("aria-expanded","true");
+sidebar.classList.add("open");
+overlay.classList.add("show");
+document.body.classList.add("menu-open");
 }
 
 function closeMenu(){
-  sidebar.classList.remove("open");
-  overlay.classList.remove("show");
-  document.body.classList.remove("menu-open");
-  menuToggle.setAttribute("aria-expanded","false");
+sidebar.classList.remove("open");
+overlay.classList.remove("show");
+document.body.classList.remove("menu-open");
 }
 
 menuToggle.addEventListener("click",()=>{
-  sidebar.classList.contains("open") ? closeMenu() : openMenu();
+sidebar.classList.contains("open")?closeMenu():openMenu();
 });
 
 $("drawerClose").addEventListener("click",closeMenu);
 overlay.addEventListener("click",closeMenu);
 
-document.addEventListener("keydown",event=>{
-  if(event.key==="Escape") closeMenu();
+document.addEventListener("keydown",e=>{
+if(e.key==="Escape")closeMenu();
 });
 
-sidebar.querySelectorAll("a").forEach(link=>{
-  if(link.id!=="logoutLink") link.addEventListener("click",closeMenu);
+sidebar.querySelectorAll("a").forEach(a=>{
+if(a.id!=="logoutLink")a.addEventListener("click",closeMenu);
 });
 
 /* LOGOUT */
 
-$("logoutLink").addEventListener("click",event=>{
-  event.preventDefault();
-  if(confirm("Are you sure you want to log out?")){
-    sessionStorage.removeItem("rubalia_token");
-    sessionStorage.removeItem("rubalia_user");
-    location.replace("login.html");
-  }
+$("logoutLink").addEventListener("click",e=>{
+e.preventDefault();
+if(confirm("Are you sure you want to log out?")){
+sessionStorage.removeItem("rubalia_token");
+sessionStorage.removeItem("rubalia_user");
+location.replace("login.html");
+}
 });
 
 /* HELPERS */
 
-function formatDate(value){
-  if(!value) return "—";
-  const date = new Date(value);
-  if(Number.isNaN(date.getTime())) return "—";
-  return date.toLocaleDateString("en-GB",{
-    day:"2-digit",month:"short",year:"numeric"
-  });
-}
-
-function showNotice(type,message){
-  const notice = $("notice");
-  notice.className = "notice "+type;
-  notice.textContent = message;
-}
-
-function clearNotice(){
-  $("notice").className = "notice";
-  $("notice").textContent = "";
-}
-
 function safeText(value,fallback="—"){
-  if(value===null || value===undefined || value==="") return fallback;
-  return String(value);
+if(value===null||value===undefined||value==="")return fallback;
+return String(value);
+}
+
+function formatDate(value){
+if(!value)return "—";
+const d=new Date(value);
+if(Number.isNaN(d.getTime()))return "—";
+return d.toLocaleDateString("en-GB",{
+day:"2-digit",month:"short",year:"numeric"
+});
 }
 
 function money(value){
-  const amount = Number(value);
-  if(!Number.isFinite(amount)) return "—";
-  return "৳"+amount.toLocaleString("en-BD",{
-    minimumFractionDigits:2,
-    maximumFractionDigits:2
-  });
+const amount=Number(value);
+if(!Number.isFinite(amount))return "—";
+return "৳"+amount.toLocaleString("en-BD",{
+minimumFractionDigits:2,maximumFractionDigits:2
+});
 }
 
-/* API REQUEST */
+function showNotice(type,message){
+const n=$("notice");
+n.className="notice "+type;
+n.textContent=message;
+}
+
+function clearNotice(){
+$("notice").className="notice";
+$("notice").textContent="";
+}
+
+function normalize(value){
+return String(value??"").trim().toLowerCase();
+}
+
+/* MEMBER IDENTIFIERS */
+
+function memberIdOf(member){
+return safeText(
+member.memberId??member.member_id??member.id??member.user_id,
+""
+);
+}
+
+function sponsorIdOf(member){
+return safeText(
+member.sponsor_id??member.sponsorId??member.referrer_id??member.referrerId,
+""
+);
+}
+
+function memberNameOf(member){
+return safeText(
+member.full_name??member.name??member.username,
+"Unnamed Member"
+);
+}
+
+function memberStatusOf(member){
+return normalize(member.status||"unknown");
+}
+
+function currentUserKeys(){
+if(!currentUser)return [];
+
+return [
+currentUser.memberId,
+currentUser.member_id,
+currentUser.id,
+currentUser.user_id
+].filter(v=>v!==null&&v!==undefined&&v!=="").map(normalize);
+}
+
+/* API */
 
 async function apiRequest(path){
-  const response = await fetch(API_BASE+path,{
-    method:"GET",
-    headers:{
-      "Authorization":"Bearer "+token,
-      "Accept":"application/json"
-    },
-    cache:"no-store"
-  });
+const response=await fetch(API_BASE+path,{
+method:"GET",
+headers:{
+Authorization:"Bearer "+token,
+Accept:"application/json"
+},
+cache:"no-store"
+});
 
-  const data = await response.json().catch(()=>({}));
+const data=await response.json().catch(()=>({}));
 
-  if(response.status===401){
-    sessionStorage.removeItem("rubalia_token");
-    sessionStorage.removeItem("rubalia_user");
-    location.replace("login.html");
-    throw new Error("Your login session has expired.");
-  }
-
-  if(response.status===403){
-    throw new Error(data.message || "Access denied.");
-  }
-
-  if(!response.ok || data.success===false){
-    throw new Error(data.message || "Unable to load information.");
-  }
-
-  return data;
+if(response.status===401){
+sessionStorage.removeItem("rubalia_token");
+sessionStorage.removeItem("rubalia_user");
+location.replace("login.html");
+throw new Error("Your login session has expired.");
 }
 
-/* AUTHENTICATION */
+if(response.status===403){
+throw new Error(data.message||"Access denied.");
+}
+
+if(!response.ok||data.success===false){
+throw new Error(data.message||"Unable to load information.");
+}
+
+return data;
+}
+
+/* AUTH */
 
 async function verifyUser(){
-  const data = await apiRequest("/auth/me");
-  const user = data.user || data.profile;
+const data=await apiRequest("/auth/me");
+const user=data.user||data.profile;
 
-  if(!user) throw new Error("Unable to verify your account.");
+if(!user)throw new Error("Unable to verify your account.");
 
-  if(String(user.role||"").toLowerCase()==="admin"){
-    location.replace("admin-dashboard.html");
-    throw new Error("Opening administrator dashboard.");
-  }
-
-  if(user.status && String(user.status).toLowerCase()!=="active"){
-    sessionStorage.removeItem("rubalia_token");
-    sessionStorage.removeItem("rubalia_user");
-    location.replace("login.html");
-    throw new Error("Your account is not active.");
-  }
-
-  currentUser = user;
-
-  $("memberName").textContent = safeText(user.full_name,"RUBALIA MEMBER");
-  $("memberId").textContent = safeText(
-    user.memberId,
-    user.id ? "RUB"+String(user.id).padStart(6,"0") : "—"
-  );
-  $("memberEmail").textContent = safeText(user.email);
-  $("memberStatus").textContent = safeText(user.status);
+if(String(user.role||"").toLowerCase()==="admin"){
+location.replace("admin-dashboard.html");
+throw new Error("Opening administrator dashboard.");
 }
 
-/* COMMISSION FROM EXISTING API */
+if(user.status&&normalize(user.status)!=="active"){
+sessionStorage.removeItem("rubalia_token");
+sessionStorage.removeItem("rubalia_user");
+location.replace("login.html");
+throw new Error("Your account is not active.");
+}
+
+currentUser=user;
+
+$("memberName").textContent=safeText(user.full_name||user.name);
+$("memberId").textContent=safeText(
+user.memberId,
+user.id?"RUB"+String(user.id).padStart(6,"0"):"—"
+);
+$("memberEmail").textContent=safeText(user.email);
+$("memberStatus").textContent=safeText(user.status);
+}
+
+/* COMMISSION */
 
 async function loadCommission(){
-  const amountElement = $("teamCommission");
-  const captionElement = $("commissionCaption");
+try{
+const data=await apiRequest("/commission/me");
+const income=data.income||{};
 
-  amountElement.textContent = "Loading...";
-  captionElement.textContent = "Connecting to commission service...";
+const earned=Number(income.totalEarned);
+const pending=Number(income.totalPending);
 
-  try{
-    const data = await apiRequest("/commission/me");
-    const income = data.income || {};
+if(!Number.isFinite(earned)||!Number.isFinite(pending)){
+throw new Error("Invalid commission data");
+}
 
-    const earned = Number(income.totalEarned);
-    const pending = Number(income.totalPending);
+$("teamCommission").textContent=money(earned+pending);
+$("commissionCaption").textContent=
+"Credited: "+money(earned)+" | Pending: "+money(pending);
 
-    if(!Number.isFinite(earned) || !Number.isFinite(pending)){
-      throw new Error("Commission totals were not returned by the server.");
-    }
+}catch(error){
+if(error.message==="Your login session has expired.")throw error;
 
-    const total = earned + pending;
-
-    amountElement.textContent = money(total);
-    captionElement.textContent =
-      "Credited: "+money(earned)+" | Pending: "+money(pending);
-
-  }catch(error){
-    if(
-      error.message==="Your login session has expired." ||
-      error.message==="Your account is not active."
-    ) throw error;
-
-    amountElement.textContent = "Unavailable";
-    captionElement.textContent =
-      "Commission information could not be loaded. Check Income Details.";
-  }
+$("teamCommission").textContent="Unavailable";
+$("commissionCaption").textContent="Check Income Details for commission information.";
+}
 }
 
 /* SUMMARY */
 
 function renderSummary(data){
-  const members = Array.isArray(data.members) ? data.members : [];
+const members=data.members||[];
 
-  const directCount = members.filter(member=>
-    Number(member.level)===1
-  ).length;
+$("directMembers").textContent=
+members.filter(m=>Number(m.level)===1).length;
 
-  const activeCount = members.filter(member=>
-    String(member.status||"").toLowerCase()==="active"
-  ).length;
+$("totalMembers").textContent=
+Number(data.totalMembers??members.length);
 
-  $("directMembers").textContent = directCount;
-  $("totalMembers").textContent = Number(data.totalMembers ?? members.length);
-  $("activeMembers").textContent = activeCount;
-  $("memberCountLabel").textContent = members.length+" Members";
+$("activeMembers").textContent=
+members.filter(m=>memberStatusOf(m)==="active").length;
+
+$("memberCountLabel").textContent=members.length+" Members";
 }
 
-/* LEVEL SUMMARY */
+/* LEVELS */
 
 function renderLevels(summary){
-  const grid = $("levelGrid");
-  grid.replaceChildren();
+const grid=$("levelGrid");
+grid.replaceChildren();
 
-  const summaryMap = new Map();
+const map=new Map();
 
-  summary.forEach(item=>{
-    summaryMap.set(Number(item.level),Number(item.members||0));
-  });
+summary.forEach(item=>{
+map.set(Number(item.level),Number(item.members||0));
+});
 
-  for(let level=1;level<=10;level++){
-    const count = summaryMap.get(level)||0;
+for(let i=1;i<=10;i++){
+const card=document.createElement("div");
+card.className="level-card";
 
-    const card = document.createElement("div");
-    card.className = "level-card";
+const label=document.createElement("span");
+label.textContent="Level "+String(i).padStart(2,"0");
 
-    const label = document.createElement("span");
-    label.textContent = "Level "+String(level).padStart(2,"0");
+const count=document.createElement("strong");
+count.textContent=map.get(i)||0;
 
-    const number = document.createElement("strong");
-    number.textContent = count;
+const small=document.createElement("small");
+small.textContent="Members";
 
-    const small = document.createElement("small");
-    small.textContent = "Members";
-
-    card.append(label,number,small);
-    grid.appendChild(card);
-  }
+card.append(label,count,small);
+grid.appendChild(card);
 }
+}
+
+/* NETWORK DETAILS */
+
+function showMemberDetails(member,isYou=false){
+const box=$("networkDetails");
+box.replaceChildren();
+
+const heading=document.createElement("h3");
+heading.textContent=isYou?"Your Account Information":"Selected Team Member";
+box.appendChild(heading);
+
+const grid=document.createElement("div");
+grid.className="detail-grid";
+
+const details=[
+["Member Name",memberNameOf(member)],
+["Member ID",memberIdOf(member)],
+["Level",isYou?"You":"Level "+String(member.level||"—").padStart(2,"0")],
+["Sponsor ID",isYou?"—":sponsorIdOf(member)],
+["Email",member.email],
+["Status",member.status]
+];
+
+details.forEach(([label,value])=>{
+const item=document.createElement("div");
+item.className="detail-item";
+
+const small=document.createElement("small");
+small.textContent=label;
+
+const strong=document.createElement("strong");
+strong.textContent=safeText(value);
+
+item.append(small,strong);
+grid.appendChild(item);
+});
+
+box.appendChild(grid);
+}
+
+/* NETWORK NODE */
+
+function createPersonNode(member,isYou=false,childCount=0){
+const button=document.createElement("button");
+button.type="button";
+
+const active=isYou||memberStatusOf(member)==="active";
+
+button.className="person-node"+
+(isYou?" you":"")+
+(!active?" inactive":"");
+
+const icon=document.createElement("span");
+icon.className="person-icon";
+icon.textContent="👤";
+
+const status=document.createElement("span");
+status.className="person-status";
+
+const name=document.createElement("span");
+name.className="person-name";
+name.textContent=isYou?"YOU":memberNameOf(member);
+
+const level=document.createElement("span");
+level.className="person-level";
+level.textContent=isYou?"ROOT MEMBER":
+"LEVEL "+String(member.level||"—").padStart(2,"0");
+
+const count=document.createElement("span");
+count.className="node-count";
+count.textContent=childCount+" direct";
+
+button.append(status,icon,name,level,count);
+
+button.addEventListener("click",()=>{
+showMemberDetails(member,isYou);
+});
+
+return button;
+}
+
+/* BUILD REFERRAL TREE */
+
+function buildNetwork(){
+const container=$("networkTree");
+container.replaceChildren();
+
+if(!currentUser){
+container.textContent="Account information unavailable.";
+return;
+}
+
+const userKeys=currentUserKeys();
+const byId=new Map();
+
+teamMembers.forEach(member=>{
+const id=normalize(memberIdOf(member));
+if(id)byId.set(id,member);
+});
+
+/*
+  A member belongs directly under the logged-in user
+  when their sponsor_id matches one of the current user's IDs.
+*/
+
+const childrenMap=new Map();
+const rootMembers=[];
+const unlinked=[];
+
+teamMembers.forEach(member=>{
+const sponsor=normalize(sponsorIdOf(member));
+
+if(!sponsor){
+unlinked.push(member);
+return;
+}
+
+if(userKeys.includes(sponsor)){
+rootMembers.push(member);
+return;
+}
+
+const parent=byId.get(sponsor);
+
+if(!parent){
+unlinked.push(member);
+return;
+}
+
+if(!childrenMap.has(sponsor)){
+childrenMap.set(sponsor,[]);
+}
+
+childrenMap.get(sponsor).push(member);
+});
+
+/* Remove accidental self-parenting */
+
+function createTreeItem(member,depth,visited){
+const li=document.createElement("li");
+
+li.appendChild(
+createPersonNode(
+member,
+false,
+(childrenMap.get(normalize(memberIdOf(member)))||[]).length
+)
+);
+
+if(depth>=10)return li;
+
+const id=normalize(memberIdOf(member));
+
+if(visited.has(id))return li;
+
+const nextVisited=new Set(visited);
+nextVisited.add(id);
+
+const children=childrenMap.get(id)||[];
+
+if(children.length){
+const ul=document.createElement("ul");
+
+children.forEach(child=>{
+ul.appendChild(
+createTreeItem(child,depth+1,nextVisited)
+);
+});
+
+li.appendChild(ul);
+}
+
+return li;
+}
+
+const root=document.createElement("ul");
+const rootItem=document.createElement("li");
+
+rootItem.appendChild(
+createPersonNode(currentUser,true,rootMembers.length)
+);
+
+if(rootMembers.length){
+const children=document.createElement("ul");
+
+rootMembers.forEach(member=>{
+children.appendChild(createTreeItem(member,1,new Set()));
+});
+
+rootItem.appendChild(children);
+}
+
+root.appendChild(rootItem);
+container.appendChild(root);
+
+/* Unlinked members are not falsely connected to the root */
+
+if(unlinked.length){
+const section=document.createElement("div");
+section.style.marginTop="25px";
+section.style.borderTop="1px solid #168FE555";
+section.style.paddingTop="15px";
+
+const heading=document.createElement("div");
+heading.style.color="#FFD54F";
+heading.style.fontSize="11px";
+heading.style.marginBottom="12px";
+heading.textContent="UNLINKED MEMBERS ("+unlinked.length+")";
+
+const list=document.createElement("div");
+list.style.display="flex";
+list.style.flexWrap="wrap";
+list.style.justifyContent="center";
+list.style.gap="12px";
+
+unlinked.forEach(member=>{
+const wrap=document.createElement("div");
+wrap.appendChild(createPersonNode(member,false,0));
+list.appendChild(wrap);
+});
+
+section.append(heading,list);
+container.appendChild(section);
+}
+
+if(!teamMembers.length){
+container.replaceChildren();
+
+const empty=document.createElement("div");
+empty.className="network-empty";
+empty.textContent="👤 Your team is empty. New referral members will appear here.";
+container.appendChild(empty);
+}
+
+}
+
+/* ZOOM */
+
+function updateZoom(){
+$("networkTree").style.transform="scale("+networkZoom+")";
+}
+
+$("zoomIn").addEventListener("click",()=>{
+networkZoom=Math.min(1.5,networkZoom+0.1);
+updateZoom();
+});
+
+$("zoomOut").addEventListener("click",()=>{
+networkZoom=Math.max(0.5,networkZoom-0.1);
+updateZoom();
+});
+
+$("zoomReset").addEventListener("click",()=>{
+networkZoom=1;
+updateZoom();
+});
 
 /* TEAM TABLE */
 
-function createCell(text){
-  const cell = document.createElement("td");
-  cell.textContent = safeText(text);
-  return cell;
+function createCell(value){
+const td=document.createElement("td");
+td.textContent=safeText(value);
+return td;
 }
 
 function renderTeamTable(){
-  const body = $("teamTable");
-  body.replaceChildren();
+const body=$("teamTable");
+body.replaceChildren();
 
-  const search = $("memberSearch").value.trim().toLowerCase();
-  const selectedLevel = $("levelFilter").value;
+const search=normalize($("memberSearch").value);
+const selected=$("levelFilter").value;
 
-  const filtered = teamMembers.filter(member=>{
-    const searchText = [
-      member.full_name,
-      member.email,
-      member.id,
-      member.sponsor_id
-    ].join(" ").toLowerCase();
+const filtered=teamMembers.filter(member=>{
+const text=[
+memberNameOf(member),
+member.email,
+memberIdOf(member),
+sponsorIdOf(member)
+].join(" ").toLowerCase();
 
-    const matchesSearch = !search || searchText.includes(search);
-    const matchesLevel = selectedLevel==="all" ||
-      Number(member.level)===Number(selectedLevel);
+return (!search||text.includes(search))&&
+(selected==="all"||Number(member.level)===Number(selected));
+});
 
-    return matchesSearch && matchesLevel;
-  });
+$("emptyMessage").hidden=filtered.length>0;
 
-  $("emptyMessage").hidden = filtered.length>0;
+if(!filtered.length){
+const row=document.createElement("tr");
+const cell=document.createElement("td");
+cell.colSpan=6;
+cell.className="empty-message";
+cell.textContent="No matching team members found.";
+row.appendChild(cell);
+body.appendChild(row);
+return;
+}
 
-  if(!filtered.length){
-    const row = document.createElement("tr");
-    const cell = document.createElement("td");
-    cell.colSpan = 6;
-    cell.className = "empty-message";
-    cell.textContent = teamMembers.length
-      ? "No matching team members found."
-      : "No team members have been registered under your network yet.";
-    row.appendChild(cell);
-    body.appendChild(row);
-    return;
-  }
+filtered.forEach(member=>{
+const row=document.createElement("tr");
 
-  filtered.forEach(member=>{
-    const row = document.createElement("tr");
+const nameCell=document.createElement("td");
 
-    const nameCell = document.createElement("td");
+const name=document.createElement("div");
+name.className="member-name";
+name.textContent=memberNameOf(member);
 
-    const name = document.createElement("div");
-    name.className = "member-name";
-    name.textContent = safeText(member.full_name,"Unnamed Member");
+const email=document.createElement("div");
+email.className="member-email";
+email.textContent=safeText(member.email,"");
 
-    const email = document.createElement("div");
-    email.className = "member-email";
-    email.textContent = safeText(member.email,"");
+nameCell.append(name,email);
 
-    nameCell.append(name,email);
+const idCell=createCell(memberIdOf(member));
 
-    const idCell = createCell(member.id);
+const levelCell=document.createElement("td");
+const badge=document.createElement("span");
+badge.className="level-badge";
+badge.textContent="Level "+String(member.level||"—").padStart(2,"0");
+levelCell.appendChild(badge);
 
-    const levelCell = document.createElement("td");
-    const levelBadge = document.createElement("span");
-    levelBadge.className = "level-badge";
-    levelBadge.textContent =
-      "Level "+String(member.level).padStart(2,"0");
-    levelCell.appendChild(levelBadge);
+const sponsorCell=createCell(sponsorIdOf(member));
 
-    const sponsorCell = createCell(member.sponsor_id);
+const statusCell=document.createElement("td");
+const status=document.createElement("span");
+const value=memberStatusOf(member);
 
-    const statusCell = document.createElement("td");
-    const statusBadge = document.createElement("span");
+status.className="status "+
+(value==="active"?"active":
+value==="inactive"?"inactive":"other");
 
-    const statusValue = String(member.status||"unknown").toLowerCase();
+status.textContent=value;
+statusCell.appendChild(status);
 
-    statusBadge.className = "status "+(
-      statusValue==="active" ? "active" :
-      statusValue==="inactive" ? "inactive" : "other"
-    );
+const dateCell=createCell(formatDate(member.created_at));
 
-    statusBadge.textContent = statusValue;
-    statusCell.appendChild(statusBadge);
-
-    const dateCell = createCell(formatDate(member.created_at));
-
-    row.append(
-      nameCell,idCell,levelCell,sponsorCell,statusCell,dateCell
-    );
-
-    body.appendChild(row);
-  });
+row.append(nameCell,idCell,levelCell,sponsorCell,statusCell,dateCell);
+body.appendChild(row);
+});
 }
 
 /* LOAD TEAM */
 
 async function loadTeam(){
-  const refreshButton = $("refreshBtn");
+const button=$("refreshBtn");
 
-  refreshButton.disabled = true;
-  refreshButton.textContent = "Loading...";
-  clearNotice();
+button.disabled=true;
+button.textContent="Loading...";
+clearNotice();
 
-  try{
-    token = sessionStorage.getItem("rubalia_token") || "";
+try{
+token=sessionStorage.getItem("rubalia_token")||"";
 
-    if(!token){
-      location.replace("login.html");
-      return;
-    }
-
-    await verifyUser();
-
-    /*
-      Team data and commission data are loaded separately.
-      A commission API error will not stop the team member list.
-    */
-
-    const teamPromise = apiRequest("/team");
-    const commissionPromise = loadCommission();
-
-    const data = await teamPromise;
-
-    if(!Array.isArray(data.members)){
-      throw new Error("The server returned an invalid team response.");
-    }
-
-    teamMembers = data.members;
-
-    levelSummary = Array.isArray(data.levelSummary)
-      ? data.levelSummary
-      : [];
-
-    renderSummary(data);
-    renderLevels(levelSummary);
-    renderTeamTable();
-
-    await commissionPromise;
-
-  }catch(error){
-    if(
-      error.message==="Opening administrator dashboard." ||
-      error.message==="Your login session has expired." ||
-      error.message==="Your account is not active."
-    ) return;
-
-    showNotice(
-      "error",
-      error.message || "Unable to load your team. Please try again."
-    );
-
-    $("directMembers").textContent = "—";
-    $("totalMembers").textContent = "—";
-    $("activeMembers").textContent = "—";
-    $("memberCountLabel").textContent = "Unavailable";
-
-    $("levelGrid").innerHTML =
-      '<div class="loading-box" style="grid-column:1/-1">Team level information is unavailable.</div>';
-
-    $("teamTable").innerHTML =
-      '<tr><td colspan="6" class="empty-message">Team information could not be loaded.</td></tr>';
-
-  }finally{
-    refreshButton.disabled = false;
-    refreshButton.textContent = "↻ Refresh";
-  }
+if(!token){
+location.replace("login.html");
+return;
 }
 
-/* SEARCH AND FILTER */
+await verifyUser();
+
+const teamPromise=apiRequest("/team");
+const commissionPromise=loadCommission();
+
+const data=await teamPromise;
+
+if(!Array.isArray(data.members)){
+throw new Error("Invalid team response from server.");
+}
+
+teamMembers=data.members;
+levelSummary=Array.isArray(data.levelSummary)?data.levelSummary:[];
+
+renderSummary(data);
+renderLevels(levelSummary);
+renderTeamTable();
+buildNetwork();
+
+await commissionPromise;
+
+}catch(error){
+
+if(
+error.message==="Opening administrator dashboard."||
+error.message==="Your login session has expired."||
+error.message==="Your account is not active."
+)return;
+
+showNotice("error",error.message||"Unable to load your team.");
+
+$("directMembers").textContent="—";
+$("totalMembers").textContent="—";
+$("activeMembers").textContent="—";
+$("memberCountLabel").textContent="Unavailable";
+
+$("networkTree").textContent="Network information could not be loaded.";
+
+$("teamTable").innerHTML=
+'<tr><td colspan="6" class="empty-message">Team information could not be loaded.</td></tr>';
+
+}finally{
+button.disabled=false;
+button.textContent="↻ Refresh";
+}
+}
+
+/* SEARCH */
 
 $("memberSearch").addEventListener("input",renderTeamTable);
 $("levelFilter").addEventListener("change",renderTeamTable);
