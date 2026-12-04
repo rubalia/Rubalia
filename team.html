@@ -9,321 +9,836 @@
 
 <style>
 :root{
---bg:#071329;--navy:#0A1B3D;--blue:#0879D1;
---electric:#00B4FF;--gold:#FFC107;--white:#fff;
---muted:#A9BAD3;--green:#16C784;--red:#F04465;
+--bg:#071329;
+--navy:#0A1B3D;
+--blue:#0879D1;
+--electric:#00B4FF;
+--gold:#FFC107;
+--white:#fff;
+--muted:#A9BAD3;
+--green:#16C784;
+--red:#F04465;
 }
+
 *{box-sizing:border-box}
+
 body{
-margin:0;font-family:Arial,Helvetica,sans-serif;
-background:radial-gradient(ellipse at 50% 0%,#102d59,transparent 45%),
+margin:0;
+font-family:Arial,Helvetica,sans-serif;
+background:
+radial-gradient(ellipse at 50% 0%,#102d59,transparent 45%),
 linear-gradient(180deg,#071329,#040B19);
-color:#F4F8FF;min-height:100vh
+color:#F4F8FF;
+min-height:100vh;
 }
+
 button,input,select{font:inherit}
 a{text-decoration:none;color:inherit}
-body.menu-open{overflow:hidden}
 
 .app-header{
-min-height:70px;display:flex;align-items:center;
-padding:0 15px;gap:12px;
+min-height:70px;
+display:flex;
+align-items:center;
+padding:0 15px;
 background:linear-gradient(115deg,#06132B,#073B85,#071329);
 border-bottom:2px solid var(--electric);
-position:sticky;top:0;z-index:100
+position:sticky;
+top:0;
+z-index:100;
 }
-.menu-toggle{
-width:43px;height:43px;border-radius:11px;
-border:1px solid #168FE5;background:#102C59;
-color:white;font-size:23px;cursor:pointer
+
+.brand{
+display:flex;
+align-items:center;
+gap:10px;
 }
-.brand{display:flex;align-items:center;gap:9px}
+
 .brand-icon{
-width:42px;height:42px;border-radius:12px;
+width:46px;
+height:46px;
+border-radius:13px;
 background:linear-gradient(140deg,#FFE66B,#FFC107);
-display:grid;place-items:center;color:#071C40;
-font-size:25px;font-weight:900
+display:grid;
+place-items:center;
+color:#071C40;
+font-size:27px;
+font-weight:900;
 }
-.brand-text{font-size:14px;font-weight:900}
+
+.brand-text{
+font-size:16px;
+font-weight:900;
+}
+
 .brand-text span{color:var(--gold)}
-.brand-text small{display:block;font-size:8px;letter-spacing:3px;margin-top:3px}
 
-.drawer-overlay{
-position:fixed;inset:0;background:#000b;z-index:200;
-opacity:0;visibility:hidden;transition:.25s
+.brand-text small{
+display:block;
+font-size:9px;
+letter-spacing:4px;
+margin-top:4px;
 }
-.drawer-overlay.show{opacity:1;visibility:visible}
-.sidebar{
-position:fixed;top:0;bottom:0;left:0;width:285px;
-max-width:85vw;overflow-y:auto;padding:20px 14px;
-background:linear-gradient(180deg,#06142E,#0A2C60,#071329);
-border-right:1px solid #168FE5;z-index:201;
-transform:translateX(-105%);transition:.28s
-}
-.sidebar.open{transform:translateX(0)}
-.drawer-top{display:flex;justify-content:space-between;align-items:center;padding-bottom:20px;border-bottom:1px solid #ffffff22}
-.drawer-brand{font-size:22px;font-weight:900;color:var(--gold)}
-.drawer-brand small{display:block;font-size:10px;color:white;letter-spacing:4px}
-.drawer-close{background:#ffffff18;color:white;border:1px solid #ffffff44;border-radius:8px;font-size:22px;padding:5px 12px}
-.menu-title{color:#72CFFF;font-size:10px;font-weight:bold;padding:17px 12px 8px;letter-spacing:1.5px}
-.menu a{display:flex;gap:13px;padding:13px 12px;margin:3px 0;border-radius:9px;color:#DDEAFF;font-size:13px}
-.menu a.active,.menu a:hover{background:linear-gradient(100deg,#0757A9,#078DDB);color:white}
-.menu-icon{width:23px;text-align:center}
 
-main{max-width:1200px;margin:auto;padding:23px 16px 40px}
-.page-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
-.page-heading h1{font-size:26px;margin:0 0 7px}
-.page-heading h1:before{content:"♟ ";color:var(--gold)}
-.page-heading p{color:#B3C5DF;font-size:12px;margin:0;line-height:1.6}
+main{
+max-width:1200px;
+margin:auto;
+padding:23px 16px 40px;
+}
+
+.page-heading{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:12px;
+margin-bottom:20px;
+}
+
+.page-heading h1{
+font-size:26px;
+margin:0 0 7px;
+}
+
+.page-heading h1:before{
+content:"♟ ";
+color:var(--gold);
+}
+
+.page-heading p{
+color:#B3C5DF;
+font-size:12px;
+margin:0;
+line-height:1.6;
+}
+
 .refresh-btn{
-border:1px solid #00C8FF;background:linear-gradient(135deg,#008BD9,#064BB0);
-color:white;padding:12px 16px;border-radius:11px;font-size:12px;
-font-weight:bold;cursor:pointer;white-space:nowrap
+border:1px solid #00C8FF;
+background:linear-gradient(135deg,#008BD9,#064BB0);
+color:white;
+padding:12px 16px;
+border-radius:11px;
+font-size:12px;
+font-weight:bold;
+cursor:pointer;
+white-space:nowrap;
 }
+
 .refresh-btn:disabled{opacity:.5}
 
-.notice{display:none;border-radius:10px;padding:12px;margin-bottom:15px;font-size:12px;line-height:1.6}
-.notice.error{display:block;background:#E5393520;color:#FFB7B7;border:1px solid #E5393577}
-.notice.info{display:block;background:#008DFF20;color:#B9E5FF;border:1px solid #00B4FF66}
-.notice.success{display:block;background:#16A34A20;color:#9FFFC0;border:1px solid #16A34A77}
+.notice{
+display:none;
+border-radius:10px;
+padding:12px;
+margin-bottom:15px;
+font-size:12px;
+line-height:1.6;
+}
 
-.summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.notice.error{
+display:block;
+background:#E5393520;
+color:#FFB7B7;
+border:1px solid #E5393577;
+}
+
+.notice.info{
+display:block;
+background:#008DFF20;
+color:#B9E5FF;
+border:1px solid #00B4FF66;
+}
+
+.notice.success{
+display:block;
+background:#16A34A20;
+color:#9FFFC0;
+border:1px solid #16A34A77;
+}
+
+.summary-grid{
+display:grid;
+grid-template-columns:repeat(2,minmax(0,1fr));
+gap:12px;
+margin-bottom:18px;
+}
+
 .summary-card{
 background:linear-gradient(140deg,#102D59,#071A3A 70%,#064B8C);
-border:1px solid #168FE5;border-radius:16px;padding:16px;min-height:130px
+border:1px solid #168FE5;
+border-radius:16px;
+padding:16px;
+min-height:130px;
 }
-.summary-card:nth-child(2){background:linear-gradient(140deg,#481078,#211044);border-color:#D05AFF}
-.summary-card:nth-child(3){background:linear-gradient(140deg,#79500A,#2C1D0B);border-color:#FFD34D}
-.summary-card:nth-child(4){background:linear-gradient(140deg,#841638,#390C29);border-color:#FF397C}
-.summary-top{display:flex;justify-content:space-between;align-items:center}
-.summary-card p{font-size:12px;font-weight:bold;margin:0}
+
+.summary-card:nth-child(2){
+background:linear-gradient(140deg,#481078,#211044);
+border-color:#D05AFF;
+}
+
+.summary-card:nth-child(3){
+background:linear-gradient(140deg,#79500A,#2C1D0B);
+border-color:#FFD34D;
+}
+
+.summary-card:nth-child(4){
+background:linear-gradient(140deg,#841638,#390C29);
+border-color:#FF397C;
+}
+
+.summary-top{
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+.summary-card p{
+font-size:12px;
+font-weight:bold;
+margin:0;
+}
+
 .summary-icon{font-size:23px}
-.summary-card strong{display:block;color:#FFD21F;font-size:29px;margin-top:12px;overflow-wrap:anywhere}
-.summary-card small{display:block;color:#E3EFFF;font-size:10px;margin-top:5px;line-height:1.5}
+
+.summary-card strong{
+display:block;
+color:#FFD21F;
+font-size:29px;
+margin-top:12px;
+overflow-wrap:anywhere;
+}
+
+.summary-card small{
+display:block;
+color:#E3EFFF;
+font-size:10px;
+margin-top:5px;
+line-height:1.5;
+}
 
 .panel{
 background:linear-gradient(145deg,#0C2450,#07172F 70%,#0A2855);
-border:1px solid #2388d577;border-radius:17px;
-padding:17px;margin-bottom:17px;min-width:0;
-box-shadow:0 5px 20px #0004
+border:1px solid #2388d577;
+border-radius:17px;
+padding:17px;
+margin-bottom:17px;
+min-width:0;
+box-shadow:0 5px 20px #0004;
 }
-.panel-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:17px}
-.panel-heading h2{font-size:16px;margin:0}
-.panel-heading h2:before{content:"◆ ";color:var(--gold)}
-.panel-heading span{color:#B8D6F5;font-size:9px;background:#031027;padding:7px 10px;border-radius:20px;border:1px solid #00B4FF33;white-space:nowrap}
 
-.member-info{display:grid;grid-template-columns:1fr;gap:10px}
-.info-box{padding:13px 16px;border:1px solid #268BFF77;background:linear-gradient(110deg,#102D60,#08244E,#0754A1);border-radius:13px;min-height:72px}
-.info-box p{color:#B9D3F4;font-size:11px;margin:0 0 7px}
-.info-box strong{font-size:15px;overflow-wrap:anywhere}
+.panel-heading{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:10px;
+margin-bottom:17px;
+}
 
-.level-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
-.level-card{border:1px solid #00B4FF55;background:linear-gradient(145deg,#10346C,#091A39);border-radius:11px;padding:13px 5px;text-align:center}
-.level-card span{display:block;color:#B8D4F2;font-size:10px;margin-bottom:8px}
-.level-card strong{display:block;color:#FFD21F;font-size:23px}
-.level-card small{display:block;color:#75CCFF;font-size:9px;margin-top:5px}
+.panel-heading h2{
+font-size:16px;
+margin:0;
+}
+
+.panel-heading h2:before{
+content:"◆ ";
+color:var(--gold);
+}
+
+.panel-heading span{
+color:#B8D6F5;
+font-size:9px;
+background:#031027;
+padding:7px 10px;
+border-radius:20px;
+border:1px solid #00B4FF33;
+white-space:nowrap;
+}
+
+.member-info{
+display:grid;
+grid-template-columns:repeat(2,minmax(0,1fr));
+gap:10px;
+}
+
+.info-box{
+padding:13px 16px;
+border:1px solid #268BFF77;
+background:linear-gradient(110deg,#102D60,#08244E,#0754A1);
+border-radius:13px;
+min-height:72px;
+}
+
+.info-box p{
+color:#B9D3F4;
+font-size:11px;
+margin:0 0 7px;
+}
+
+.info-box strong{
+font-size:15px;
+overflow-wrap:anywhere;
+}
+
+.level-grid{
+display:grid;
+grid-template-columns:repeat(5,minmax(0,1fr));
+gap:9px;
+}
+
+.level-card{
+border:1px solid #00B4FF55;
+background:linear-gradient(145deg,#10346C,#091A39);
+border-radius:11px;
+padding:13px 5px;
+text-align:center;
+}
+
+.level-card span{
+display:block;
+color:#B8D4F2;
+font-size:10px;
+margin-bottom:8px;
+}
+
+.level-card strong{
+display:block;
+color:#FFD21F;
+font-size:23px;
+}
+
+.level-card small{
+display:block;
+color:#75CCFF;
+font-size:9px;
+margin-top:5px;
+}
 
 /* VISUAL NETWORK */
 
 .network-toolbar{
-display:flex;justify-content:space-between;align-items:center;
-gap:10px;flex-wrap:wrap;margin-bottom:13px
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:10px;
+flex-wrap:wrap;
+margin-bottom:13px;
 }
-.network-toolbar p{font-size:11px;color:#B8D6F5;margin:0}
-.network-controls{display:flex;gap:7px;flex-wrap:wrap}
+
+.network-toolbar p{
+font-size:11px;
+color:#B8D6F5;
+margin:0;
+}
+
+.network-controls{
+display:flex;
+gap:7px;
+flex-wrap:wrap;
+}
+
 .network-controls button{
-border:1px solid #168FE5;background:#102D59;color:white;
-border-radius:8px;padding:8px 11px;font-size:10px;cursor:pointer
+border:1px solid #168FE5;
+background:#102D59;
+color:white;
+border-radius:8px;
+padding:8px 11px;
+font-size:10px;
+cursor:pointer;
 }
-.network-controls button:active{background:#0879D1}
+
+.network-controls button:active{
+background:#0879D1;
+}
 
 .network-legend{
-display:flex;gap:13px;flex-wrap:wrap;margin-bottom:14px;
-font-size:10px;color:#BCD1EA
+display:flex;
+gap:13px;
+flex-wrap:wrap;
+margin-bottom:14px;
+font-size:10px;
+color:#BCD1EA;
 }
-.network-legend span{display:flex;align-items:center;gap:5px}
-.legend-dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+
+.network-legend span{
+display:flex;
+align-items:center;
+gap:5px;
+}
+
+.legend-dot{
+width:9px;
+height:9px;
+border-radius:50%;
+display:inline-block;
+}
+
 .legend-active{background:#16C784}
 .legend-inactive{background:#F04465}
 .legend-you{background:#FFC107}
 
 .network-scroll{
-width:100%;overflow:auto;padding:20px 15px 25px;
-border:1px solid #168FE544;border-radius:13px;
-background:radial-gradient(ellipse at center,#10346C66,transparent 75%),
-#06152E;min-height:270px;
--webkit-overflow-scrolling:touch
+width:100%;
+overflow:auto;
+padding:24px 15px 35px;
+border:1px solid #168FE544;
+border-radius:13px;
+background:
+radial-gradient(ellipse at center,#10346C66,transparent 75%),
+#06152E;
+min-height:300px;
+-webkit-overflow-scrolling:touch;
 }
+
 .network-tree{
-display:flex;justify-content:center;min-width:max-content;
-transform-origin:top center;transition:transform .2s
+width:100%;
+min-width:max-content;
+display:block;
+transform-origin:top center;
+transition:transform .2s;
 }
+
+/* TREE ROOT CENTER FIX */
+
+.network-tree > ul{
+display:block;
+width:max-content;
+margin:0 auto;
+padding:0;
+position:relative;
+}
+
 .network-tree ul{
-padding-top:28px;position:relative;display:flex;
-justify-content:center;margin:0;padding-left:0
+padding-top:28px;
+position:relative;
+display:flex;
+justify-content:center;
+margin:0;
 }
+
 .network-tree li{
-list-style:none;text-align:center;position:relative;
-padding:28px 5px 0
+list-style:none;
+text-align:center;
+position:relative;
+padding:28px 5px 0;
 }
-.network-tree li:before,.network-tree li:after{
-content:"";position:absolute;top:0;right:50%;
-border-top:2px solid #178ED5;width:50%;height:28px
+
+.network-tree > ul > li{
+padding-top:0;
 }
+
+.network-tree li:before,
 .network-tree li:after{
-right:auto;left:50%;border-left:2px solid #178ED5
+content:"";
+position:absolute;
+top:0;
+right:50%;
+border-top:2px solid #178ED5;
+width:50%;
+height:28px;
 }
+
+.network-tree li:after{
+right:auto;
+left:50%;
+border-left:2px solid #178ED5;
+}
+
 .network-tree li:only-child:before,
-.network-tree li:only-child:after{display:none}
-.network-tree li:only-child{padding-top:0}
-.network-tree li:first-child:before,
-.network-tree li:last-child:after{border:0}
-.network-tree li:last-child:before{border-right:2px solid #178ED5;border-radius:0 7px 0 0}
-.network-tree li:first-child:after{border-radius:7px 0 0 0}
-.network-tree ul ul:before{
-content:"";position:absolute;top:0;left:50%;
-height:28px;border-left:2px solid #178ED5
+.network-tree li:only-child:after{
+display:none;
 }
-.network-tree>ul{padding-top:0}
-.network-tree>ul>li{padding-top:0}
-.network-tree>ul>li:before,
-.network-tree>ul>li:after{display:none}
+
+.network-tree li:only-child{
+padding-top:0;
+}
+
+.network-tree li:first-child:before,
+.network-tree li:last-child:after{
+border:0;
+}
+
+.network-tree li:last-child:before{
+border-right:2px solid #178ED5;
+border-radius:0 7px 0 0;
+}
+
+.network-tree li:first-child:after{
+border-radius:7px 0 0 0;
+}
+
+.network-tree ul ul:before{
+content:"";
+position:absolute;
+top:0;
+left:50%;
+height:28px;
+border-left:2px solid #178ED5;
+}
+
+/* ROOT MEMBER AND DIRECT MEMBERS */
+
+.network-tree > ul > li > ul{
+display:flex;
+justify-content:center;
+width:max-content;
+margin:0 auto;
+padding-top:28px;
+}
+
+.network-tree > ul > li:before,
+.network-tree > ul > li:after{
+display:none;
+}
+
+/* PERSON NODE */
 
 .person-node{
-width:78px;min-height:86px;padding:7px 4px;
-display:flex;flex-direction:column;align-items:center;
-justify-content:center;gap:4px;
-border:1px solid #168FE5;border-radius:12px;
+width:86px;
+min-height:96px;
+padding:7px 4px;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+gap:4px;
+border:1px solid #168FE5;
+border-radius:12px;
 background:linear-gradient(145deg,#103C77,#071A39);
-color:white;cursor:pointer;position:relative;
+color:white;
+cursor:pointer;
+position:relative;
 box-shadow:0 3px 12px #0005;
-transition:.2s
+transition:.2s;
 }
-.person-node:hover{transform:translateY(-3px);border-color:#FFD21F}
+
+.person-node:hover{
+transform:translateY(-3px);
+border-color:#FFD21F;
+}
+
 .person-node.you{
-width:92px;border:2px solid #FFC107;
+width:104px;
+min-height:110px;
+border:2px solid #FFC107;
 background:linear-gradient(145deg,#805B0B,#29200D);
-box-shadow:0 0 18px #FFC10733
+box-shadow:0 0 18px #FFC10733;
 }
-.person-node.inactive{border-color:#F0446588;background:linear-gradient(145deg,#4B1935,#17132D)}
+
+.person-node.inactive{
+border-color:#F0446588;
+background:linear-gradient(145deg,#4B1935,#17132D);
+}
+
 .person-icon{
-width:34px;height:34px;border-radius:50%;
-display:grid;place-items:center;font-size:19px;
+width:37px;
+height:37px;
+border-radius:50%;
+display:grid;
+place-items:center;
+font-size:20px;
 background:linear-gradient(145deg,#16C784,#087D75);
-color:white
+color:white;
 }
-.person-node.inactive .person-icon{background:linear-gradient(145deg,#F04465,#92234D)}
-.person-node.you .person-icon{background:linear-gradient(145deg,#FFE66B,#E99B00);color:#17233B}
+
+.person-node.inactive .person-icon{
+background:linear-gradient(145deg,#F04465,#92234D);
+}
+
+.person-node.you .person-icon{
+background:linear-gradient(145deg,#FFE66B,#E99B00);
+color:#17233B;
+}
+
 .person-name{
-font-size:9px;font-weight:bold;width:100%;
-white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+font-size:9px;
+font-weight:bold;
+width:100%;
+white-space:nowrap;
+overflow:hidden;
+text-overflow:ellipsis;
 }
-.person-level{font-size:8px;color:#8DD9FF}
-.person-node.you .person-level{color:#FFD54F}
-.person-status{width:7px;height:7px;border-radius:50%;background:#16C784;position:absolute;right:6px;top:6px}
-.person-node.inactive .person-status{background:#F04465}
-.person-node.you .person-status{background:#FFC107}
-.node-count{font-size:8px;color:#B7D6F5}
+
+.person-level{
+font-size:8px;
+color:#8DD9FF;
+}
+
+.person-node.you .person-level{
+color:#FFD54F;
+}
+
+.person-status{
+width:8px;
+height:8px;
+border-radius:50%;
+background:#16C784;
+position:absolute;
+right:6px;
+top:6px;
+}
+
+.person-node.inactive .person-status{
+background:#F04465;
+}
+
+.person-node.you .person-status{
+background:#FFC107;
+}
+
+.node-count{
+font-size:8px;
+color:#B7D6F5;
+}
 
 .network-details{
-margin-top:14px;padding:14px;border:1px solid #168FE566;
-border-radius:12px;background:#06152F
+margin-top:14px;
+padding:14px;
+border:1px solid #168FE566;
+border-radius:12px;
+background:#06152F;
 }
-.network-details h3{font-size:13px;color:#FFD54F;margin:0 0 10px}
-.detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.detail-item{background:#102D59;padding:10px;border-radius:8px;min-width:0}
-.detail-item small{display:block;color:#9DB7D9;font-size:9px;margin-bottom:5px}
-.detail-item strong{font-size:11px;overflow-wrap:anywhere}
-.network-empty{text-align:center;padding:45px 15px;color:#A9BEDA;font-size:12px}
-.network-hint{font-size:10px;color:#8FAACB;line-height:1.7;margin-top:12px}
 
-.search-row{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}
-.search-row input,.search-row select{
-height:42px;border:1px solid #00B4FF66;border-radius:9px;
-padding:0 12px;font-size:11px;outline:none;background:#081B39;color:white
+.network-details h3{
+font-size:13px;
+color:#FFD54F;
+margin:0 0 10px;
 }
-.search-row input{flex:1;min-width:150px}
+
+.detail-grid{
+display:grid;
+grid-template-columns:repeat(2,minmax(0,1fr));
+gap:10px;
+}
+
+.detail-item{
+background:#102D59;
+padding:10px;
+border-radius:8px;
+min-width:0;
+}
+
+.detail-item small{
+display:block;
+color:#9DB7D9;
+font-size:9px;
+margin-bottom:5px;
+}
+
+.detail-item strong{
+font-size:11px;
+overflow-wrap:anywhere;
+}
+
+.network-empty{
+text-align:center;
+padding:45px 15px;
+color:#A9BEDA;
+font-size:12px;
+}
+
+.network-hint{
+font-size:10px;
+color:#8FAACB;
+line-height:1.7;
+margin-top:12px;
+}
+
+.search-row{
+display:flex;
+gap:9px;
+flex-wrap:wrap;
+margin-bottom:14px;
+}
+
+.search-row input,
+.search-row select{
+height:42px;
+border:1px solid #00B4FF66;
+border-radius:9px;
+padding:0 12px;
+font-size:11px;
+outline:none;
+background:#081B39;
+color:white;
+}
+
+.search-row input{
+flex:1;
+min-width:150px;
+}
+
 .search-row select{min-width:120px}
-.search-row input::placeholder{color:#8FAACB}
 
-.table-wrap{overflow-x:auto;border:1px solid #008DFF44;border-radius:10px}
-table{width:100%;min-width:650px;border-collapse:collapse}
-th,td{padding:12px 10px;text-align:left;border-bottom:1px solid #5F9BDC2E;font-size:10px;color:#E4EEFF}
-th{color:#FFD54F;background:#102C59;white-space:nowrap;font-size:9px}
+.search-row input::placeholder{
+color:#8FAACB;
+}
+
+.table-wrap{
+overflow-x:auto;
+border:1px solid #008DFF44;
+border-radius:10px;
+}
+
+table{
+width:100%;
+min-width:650px;
+border-collapse:collapse;
+}
+
+th,td{
+padding:12px 10px;
+text-align:left;
+border-bottom:1px solid #5F9BDC2E;
+font-size:10px;
+color:#E4EEFF;
+}
+
+th{
+color:#FFD54F;
+background:#102C59;
+white-space:nowrap;
+font-size:9px;
+}
+
 tbody tr{background:#05142D}
 tbody tr:nth-child(even){background:#0E284E}
-.member-name{font-weight:bold;color:white}
-.member-email{color:#9DB7D9;font-size:9px;margin-top:4px}
-.level-badge{background:#FFC10720;color:#FFD75C;border:1px solid #FFC10755;padding:5px 8px;border-radius:20px;font-size:9px}
-.status{display:inline-block;padding:5px 8px;border-radius:20px;font-size:9px;text-transform:capitalize}
-.status.active{background:#16A34A33;color:#66F0A0}
-.status.inactive{background:#DC323233;color:#FF9999}
-.status.other{background:#829CC033;color:#C6D7EB}
-.empty-message{text-align:center;padding:23px;color:#A9BEDA;font-size:11px}
-.business-note{color:#B7CAE3;font-size:11px;line-height:1.9}
+
+.member-name{
+font-weight:bold;
+color:white;
+}
+
+.member-email{
+color:#9DB7D9;
+font-size:9px;
+margin-top:4px;
+}
+
+.level-badge{
+background:#FFC10720;
+color:#FFD75C;
+border:1px solid #FFC10755;
+padding:5px 8px;
+border-radius:20px;
+font-size:9px;
+}
+
+.status{
+display:inline-block;
+padding:5px 8px;
+border-radius:20px;
+font-size:9px;
+text-transform:capitalize;
+}
+
+.status.active{
+background:#16A34A33;
+color:#66F0A0;
+}
+
+.status.inactive{
+background:#DC323233;
+color:#FF9999;
+}
+
+.status.other{
+background:#829CC033;
+color:#C6D7EB;
+}
+
+.empty-message{
+text-align:center;
+padding:23px;
+color:#A9BEDA;
+font-size:11px;
+}
+
+.business-note{
+color:#B7CAE3;
+font-size:11px;
+line-height:1.9;
+}
+
 .business-note strong{color:#FFD54F}
-footer{text-align:center;padding:22px;color:#8DA6C8;font-size:10px;border-top:1px solid #008DFF22}
+
+footer{
+text-align:center;
+padding:22px;
+color:#8DA6C8;
+font-size:10px;
+border-top:1px solid #008DFF22;
+}
+
 footer strong{color:#FFD54F}
 
 @media(max-width:650px){
+
 main{padding:18px 11px 30px}
+
 .page-heading h1{font-size:22px}
+
 .page-heading p{font-size:10px}
-.refresh-btn{padding:10px;font-size:10px}
+
+.refresh-btn{
+padding:10px;
+font-size:10px;
+}
+
 .summary-grid{gap:9px}
-.summary-card{padding:13px 10px;min-height:125px}
+
+.summary-card{
+padding:13px 10px;
+min-height:125px;
+}
+
 .summary-card p{font-size:10px}
+
 .summary-card strong{font-size:25px}
+
 .summary-card small{font-size:9px}
+
 .summary-icon{font-size:19px}
-.panel{padding:13px;border-radius:14px}
+
+.panel{
+padding:13px;
+border-radius:14px;
+}
+
 .panel-heading h2{font-size:14px}
-.level-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-.person-node{width:70px}
-.network-scroll{padding:17px 10px 22px}
-.detail-grid{grid-template-columns:1fr 1fr}
+
+.level-grid{
+grid-template-columns:repeat(2,minmax(0,1fr));
+}
+
+.network-scroll{
+padding:20px 10px 25px;
+}
+
+.person-node{width:76px}
+
+.person-node.you{
+width:96px;
+}
+
+.detail-grid{
+grid-template-columns:1fr 1fr;
+}
+
 }
 </style>
 </head>
 
 <body>
 
+<!-- HEADER: HAMBURGER REMOVED -->
+
 <header class="app-header">
-<div class="header-left">
-<button class="menu-toggle" id="menuToggle">☰</button>
 <a href="dashboard.html" class="brand">
 <div class="brand-icon">R</div>
-<div class="brand-text">RUBALIA <span>NETWORK</span><small>GROW WITH TRUST</small></div>
+<div class="brand-text">
+RUBALIA <span>NETWORK</span>
+<small>GROW WITH TRUST</small>
+</div>
 </a>
-</div>
 </header>
-
-<div class="drawer-overlay" id="drawerOverlay"></div>
-
-<aside class="sidebar" id="sidebar">
-<div class="drawer-top">
-<div class="drawer-brand">RUBALIA<small>NETWORK</small></div>
-<button class="drawer-close" id="drawerClose">×</button>
-</div>
-
-<div class="menu-title">MAIN MENU</div>
-<nav class="menu">
-<a href="dashboard.html"><span class="menu-icon">⌂</span>Dashboard</a>
-<a href="profile.html"><span class="menu-icon">♙</span>My Profile</a>
-<a href="dashboard.html"><span class="menu-icon">▣</span>Packages</a>
-<a href="orders.html"><span class="menu-icon">▤</span>My Orders</a>
-<a href="team.html" class="active"><span class="menu-icon">♧</span>My Team</a>
-<a href="income.html"><span class="menu-icon">৳</span>Income Details</a>
-<a href="wallet.html"><span class="menu-icon">◈</span>My Wallet</a>
-<a href="withdraw.html"><span class="menu-icon">⇧</span>Withdraw</a>
-</nav>
-
-<div class="menu-title">ACCOUNT</div>
-<nav class="menu">
-<a href="settings.html"><span class="menu-icon">⚙</span>Settings</a>
-<a href="contact.html"><span class="menu-icon">✉</span>Contact Support</a>
-<a href="#" id="logoutLink"><span class="menu-icon">↪</span>Logout</a>
-</nav>
-</aside>
 
 <main>
 
@@ -338,33 +853,49 @@ main{padding:18px 11px 30px}
 <div class="notice" id="notice"></div>
 
 <section class="summary-grid">
+
 <div class="summary-card">
-<div class="summary-top"><p>Direct Members</p><div class="summary-icon">👥</div></div>
+<div class="summary-top">
+<p>Direct Members</p>
+<div class="summary-icon">👥</div>
+</div>
 <strong id="directMembers">—</strong>
 <small>Level 01 members</small>
 </div>
 
 <div class="summary-card">
-<div class="summary-top"><p>Total Team</p><div class="summary-icon">🌐</div></div>
+<div class="summary-top">
+<p>Total Team</p>
+<div class="summary-icon">🌐</div>
+</div>
 <strong id="totalMembers">—</strong>
 <small>Members across 10 levels</small>
 </div>
 
 <div class="summary-card">
-<div class="summary-top"><p>Active Members</p><div class="summary-icon">✓</div></div>
+<div class="summary-top">
+<p>Active Members</p>
+<div class="summary-icon">✓</div>
+</div>
 <strong id="activeMembers">—</strong>
 <small>Active team accounts</small>
 </div>
 
 <div class="summary-card">
-<div class="summary-top"><p>Team Commission</p><div class="summary-icon">৳</div></div>
+<div class="summary-top">
+<p>Team Commission</p>
+<div class="summary-icon">৳</div>
+</div>
 <strong id="teamCommission">Loading...</strong>
 <small id="commissionCaption">Loading commission information...</small>
 </div>
+
 </section>
 
-<!-- VISUAL REFERRAL NETWORK -->
+<!-- VISUAL NETWORK -->
+
 <section class="panel">
+
 <div class="panel-heading">
 <h2>Visual Referral Network</h2>
 <span>10 LEVELS</span>
@@ -372,6 +903,7 @@ main{padding:18px 11px 30px}
 
 <div class="network-toolbar">
 <p>Tap a person icon to see member information.</p>
+
 <div class="network-controls">
 <button id="zoomOut">− Zoom</button>
 <button id="zoomReset">Reset</button>
@@ -393,51 +925,105 @@ main{padding:18px 11px 30px}
 
 <div class="network-details" id="networkDetails">
 <h3>Member Information</h3>
+
 <div class="detail-grid">
-<div class="detail-item"><small>Member Name</small><strong>Select a person icon</strong></div>
-<div class="detail-item"><small>Member ID</small><strong>—</strong></div>
-<div class="detail-item"><small>Level</small><strong>—</strong></div>
-<div class="detail-item"><small>Status</small><strong>—</strong></div>
+<div class="detail-item">
+<small>Member Name</small>
+<strong>Select a person icon</strong>
+</div>
+
+<div class="detail-item">
+<small>Member ID</small>
+<strong>—</strong>
+</div>
+
+<div class="detail-item">
+<small>Level</small>
+<strong>—</strong>
+</div>
+
+<div class="detail-item">
+<small>Status</small>
+<strong>—</strong>
+</div>
 </div>
 </div>
 
 <div class="network-hint">
 The network is built using actual sponsor relationships returned by the server.
-If a member's sponsor is not included in the response, that member is displayed separately as an unlinked member.
+Members are positioned according to their sponsor IDs.
+Unlinked members are displayed separately.
 </div>
+
 </section>
 
+<!-- ACCOUNT INFORMATION -->
+
 <section class="panel">
+
 <div class="panel-heading">
 <h2>My Account Information</h2>
 <span>SERVER DATA</span>
 </div>
+
 <div class="member-info">
-<div class="info-box"><p>Member Name</p><strong id="memberName">Loading...</strong></div>
-<div class="info-box"><p>Member ID</p><strong id="memberId">Loading...</strong></div>
-<div class="info-box"><p>Account Email</p><strong id="memberEmail">Loading...</strong></div>
-<div class="info-box"><p>Account Status</p><strong id="memberStatus">Loading...</strong></div>
+
+<div class="info-box">
+<p>Member Name</p>
+<strong id="memberName">Loading...</strong>
+</div>
+
+<div class="info-box">
+<p>Member ID</p>
+<strong id="memberId">Loading...</strong>
+</div>
+
+<div class="info-box">
+<p>Account Email</p>
+<strong id="memberEmail">Loading...</strong>
+</div>
+
+<div class="info-box">
+<p>Account Status</p>
+<strong id="memberStatus">Loading...</strong>
+</div>
+
 </div>
 </section>
 
+<!-- LEVEL OVERVIEW -->
+
 <section class="panel">
+
 <div class="panel-heading">
 <h2>10-Level Team Overview</h2>
 <span>LIVE SERVER DATA</span>
 </div>
+
 <div class="level-grid" id="levelGrid">
 <div class="empty-message">Loading levels...</div>
 </div>
+
 </section>
 
+<!-- TEAM TABLE -->
+
 <section class="panel">
+
 <div class="panel-heading">
 <h2>Team Member List</h2>
 <span id="memberCountLabel">Loading...</span>
 </div>
 
 <div class="search-row">
-<input type="search" id="memberSearch" placeholder="Search name, email or ID..." autocomplete="off">
+
+<input
+type="search"
+id="memberSearch"
+placeholder="Search name, email or ID..."
+autocomplete="off"
+>
+
 <select id="levelFilter">
 <option value="all">All Levels</option>
 <option value="1">Level 01</option>
@@ -451,10 +1037,12 @@ If a member's sponsor is not included in the response, that member is displayed 
 <option value="9">Level 09</option>
 <option value="10">Level 10</option>
 </select>
+
 </div>
 
 <div class="table-wrap">
 <table>
+
 <thead>
 <tr>
 <th>MEMBER</th>
@@ -465,29 +1053,52 @@ If a member's sponsor is not included in the response, that member is displayed 
 <th>JOINED DATE</th>
 </tr>
 </thead>
+
 <tbody id="teamTable">
-<tr><td colspan="6" class="empty-message">Loading...</td></tr>
+<tr>
+<td colspan="6" class="empty-message">Loading...</td>
+</tr>
 </tbody>
+
 </table>
 </div>
-<div class="empty-message" id="emptyMessage" hidden>No matching members found.</div>
+
+<div class="empty-message" id="emptyMessage" hidden>
+No matching members found.
+</div>
+
 </section>
 
+<!-- BUSINESS INFORMATION -->
+
 <section class="panel">
-<div class="panel-heading"><h2>Network Business Information</h2></div>
+
+<div class="panel-heading">
+<h2>Network Business Information</h2>
+</div>
+
 <div class="business-note">
 <p><strong>Unilevel Structure:</strong> The network displays the actual referral hierarchy returned by the RUBALIA NETWORK backend.</p>
+
 <p><strong>Product Sales:</strong> Commission calculations are handled by the server-side commission system.</p>
+
 <p><strong>Income:</strong> Credited and pending commission information is retrieved from the authenticated commission API.</p>
 </div>
+
 </section>
 
 </main>
 
-<footer>© <strong>RUBALIA NETWORK</strong> — All Rights Reserved.</footer>
+<footer>
+© <strong>RUBALIA NETWORK</strong> — All Rights Reserved.
+</footer>
 
 <script>
 "use strict";
+
+/* =====================================
+   CONFIGURATION
+===================================== */
 
 const API_BASE="https://rubalia.onrender.com/api";
 
@@ -499,130 +1110,196 @@ let networkZoom=1;
 
 const $=id=>document.getElementById(id);
 
-/* SIDEBAR */
+/* =====================================
+   LOGOUT
+===================================== */
 
-const sidebar=$("sidebar");
-const overlay=$("drawerOverlay");
-const menuToggle=$("menuToggle");
+function logout(){
 
-function openMenu(){
-sidebar.classList.add("open");
-overlay.classList.add("show");
-document.body.classList.add("menu-open");
+if(!confirm("Are you sure you want to log out?")){
+return;
 }
 
-function closeMenu(){
-sidebar.classList.remove("open");
-overlay.classList.remove("show");
-document.body.classList.remove("menu-open");
-}
-
-menuToggle.addEventListener("click",()=>{
-sidebar.classList.contains("open")?closeMenu():openMenu();
-});
-
-$("drawerClose").addEventListener("click",closeMenu);
-overlay.addEventListener("click",closeMenu);
-
-document.addEventListener("keydown",e=>{
-if(e.key==="Escape")closeMenu();
-});
-
-sidebar.querySelectorAll("a").forEach(a=>{
-if(a.id!=="logoutLink")a.addEventListener("click",closeMenu);
-});
-
-/* LOGOUT */
-
-$("logoutLink").addEventListener("click",e=>{
-e.preventDefault();
-if(confirm("Are you sure you want to log out?")){
 sessionStorage.removeItem("rubalia_token");
 sessionStorage.removeItem("rubalia_user");
+
 location.replace("login.html");
 }
-});
 
-/* HELPERS */
+/* =====================================
+   HELPERS
+===================================== */
 
 function safeText(value,fallback="—"){
-if(value===null||value===undefined||value==="")return fallback;
+
+if(value===null||value===undefined||value===""){
+return fallback;
+}
+
 return String(value);
 }
 
+function normalize(value){
+
+return String(value??"").trim().toLowerCase();
+}
+
 function formatDate(value){
+
 if(!value)return "—";
-const d=new Date(value);
-if(Number.isNaN(d.getTime()))return "—";
-return d.toLocaleDateString("en-GB",{
-day:"2-digit",month:"short",year:"numeric"
+
+const date=new Date(value);
+
+if(Number.isNaN(date.getTime()))return "—";
+
+return date.toLocaleDateString("en-GB",{
+day:"2-digit",
+month:"short",
+year:"numeric"
 });
 }
 
 function money(value){
+
 const amount=Number(value);
+
 if(!Number.isFinite(amount))return "—";
+
 return "৳"+amount.toLocaleString("en-BD",{
-minimumFractionDigits:2,maximumFractionDigits:2
+minimumFractionDigits:2,
+maximumFractionDigits:2
 });
 }
 
 function showNotice(type,message){
-const n=$("notice");
-n.className="notice "+type;
-n.textContent=message;
+
+const notice=$("notice");
+
+notice.className="notice "+type;
+notice.textContent=message;
 }
 
 function clearNotice(){
+
 $("notice").className="notice";
 $("notice").textContent="";
 }
 
-function normalize(value){
-return String(value??"").trim().toLowerCase();
-}
+/* =====================================
+   MEMBER DATA MAPPING
 
-/* MEMBER IDENTIFIERS */
+   Original API fields:
+   id
+   full_name
+   level
+   sponsor_id
+   status
+   email
+   created_at
+===================================== */
 
 function memberIdOf(member){
-return safeText(
-member.memberId??member.member_id??member.id??member.user_id,
-""
-);
-}
 
-function sponsorIdOf(member){
 return safeText(
-member.sponsor_id??member.sponsorId??member.referrer_id??member.referrerId,
+member?.id ??
+member?.member_id ??
+member?.memberId ??
+member?.user_id,
 ""
 );
 }
 
 function memberNameOf(member){
+
+if(!member)return "Unnamed Member";
+
+const name=
+member.full_name ??
+member.fullName ??
+member.name ??
+member.username ??
+member.member_name ??
+member.memberName ??
+member.user?.full_name ??
+member.profile?.full_name;
+
+if(name)return String(name);
+
+const first=
+member.first_name ??
+member.firstName ??
+"";
+
+const last=
+member.last_name ??
+member.lastName ??
+"";
+
+const combined=(first+" "+last).trim();
+
+return combined||"Unnamed Member";
+}
+
+function sponsorIdOf(member){
+
 return safeText(
-member.full_name??member.name??member.username,
-"Unnamed Member"
+member?.sponsor_id ??
+member?.sponsorId ??
+member?.referrer_id ??
+member?.referrerId,
+""
 );
 }
 
 function memberStatusOf(member){
-return normalize(member.status||"unknown");
+
+return normalize(
+member?.status ??
+member?.account_status ??
+member?.accountStatus ??
+"unknown"
+);
 }
 
-function currentUserKeys(){
-if(!currentUser)return [];
+function memberLevelOf(member){
 
-return [
-currentUser.memberId,
-currentUser.member_id,
-currentUser.id,
+return Number(
+member?.level ??
+member?.level_number ??
+member?.levelNumber ??
+0
+);
+}
+
+function currentUserId(){
+
+if(!currentUser)return "";
+
+return normalize(
+currentUser.id ??
+currentUser.member_id ??
+currentUser.memberId ??
 currentUser.user_id
-].filter(v=>v!==null&&v!==undefined&&v!=="").map(normalize);
+);
 }
 
-/* API */
+function sameId(a,b){
+
+if(a===null||a===undefined||b===null||b===undefined){
+return false;
+}
+
+return normalize(a)===normalize(b);
+}
+
+/* =====================================
+   API REQUEST
+
+   Existing endpoints preserved.
+===================================== */
 
 async function apiRequest(path){
+
 const response=await fetch(API_BASE+path,{
 method:"GET",
 headers:{
@@ -635,115 +1312,243 @@ cache:"no-store"
 const data=await response.json().catch(()=>({}));
 
 if(response.status===401){
+
 sessionStorage.removeItem("rubalia_token");
 sessionStorage.removeItem("rubalia_user");
+
 location.replace("login.html");
+
 throw new Error("Your login session has expired.");
 }
 
 if(response.status===403){
-throw new Error(data.message||"Access denied.");
+
+throw new Error(
+data.message||"Access denied."
+);
 }
 
 if(!response.ok||data.success===false){
-throw new Error(data.message||"Unable to load information.");
+
+throw new Error(
+data.message||"Unable to load information."
+);
 }
 
 return data;
 }
 
-/* AUTH */
+/* =====================================
+   AUTHENTICATION
+===================================== */
 
 async function verifyUser(){
+
 const data=await apiRequest("/auth/me");
-const user=data.user||data.profile;
 
-if(!user)throw new Error("Unable to verify your account.");
+const user=
+data.user ??
+data.profile ??
+data.data?.user ??
+data.data?.profile;
 
-if(String(user.role||"").toLowerCase()==="admin"){
-location.replace("admin-dashboard.html");
-throw new Error("Opening administrator dashboard.");
+if(!user){
+
+throw new Error(
+"Unable to verify your account."
+);
 }
 
-if(user.status&&normalize(user.status)!=="active"){
+if(String(user.role||"").toLowerCase()==="admin"){
+
+location.replace("admin-dashboard.html");
+
+throw new Error(
+"Opening administrator dashboard."
+);
+}
+
+if(
+user.status &&
+normalize(user.status)!=="active"
+){
+
 sessionStorage.removeItem("rubalia_token");
 sessionStorage.removeItem("rubalia_user");
+
 location.replace("login.html");
-throw new Error("Your account is not active.");
+
+throw new Error(
+"Your account is not active."
+);
 }
 
 currentUser=user;
 
-$("memberName").textContent=safeText(user.full_name||user.name);
-$("memberId").textContent=safeText(
-user.memberId,
-user.id?"RUB"+String(user.id).padStart(6,"0"):"—"
+$("memberName").textContent=
+memberNameOf(user);
+
+$("memberId").textContent=
+safeText(
+user.memberId ??
+user.member_id ??
+(
+user.id
+?"RUB"+String(user.id).padStart(6,"0")
+:"—"
+)
 );
-$("memberEmail").textContent=safeText(user.email);
-$("memberStatus").textContent=safeText(user.status);
+
+$("memberEmail").textContent=
+safeText(user.email);
+
+$("memberStatus").textContent=
+safeText(user.status);
 }
 
-/* COMMISSION */
+/* =====================================
+   COMMISSION
+===================================== */
 
 async function loadCommission(){
+
 try{
+
 const data=await apiRequest("/commission/me");
-const income=data.income||{};
 
-const earned=Number(income.totalEarned);
-const pending=Number(income.totalPending);
+const income=data.income||data.data?.income||{};
 
-if(!Number.isFinite(earned)||!Number.isFinite(pending)){
+const earned=Number(
+income.totalEarned??0
+);
+
+const pending=Number(
+income.totalPending??0
+);
+
+if(
+!Number.isFinite(earned)||
+!Number.isFinite(pending)
+){
+
 throw new Error("Invalid commission data");
 }
 
-$("teamCommission").textContent=money(earned+pending);
+$("teamCommission").textContent=
+money(earned+pending);
+
 $("commissionCaption").textContent=
-"Credited: "+money(earned)+" | Pending: "+money(pending);
+"Credited: "+money(earned)+
+" | Pending: "+money(pending);
 
 }catch(error){
-if(error.message==="Your login session has expired.")throw error;
+
+if(
+error.message==="Your login session has expired."
+){
+throw error;
+}
 
 $("teamCommission").textContent="Unavailable";
-$("commissionCaption").textContent="Check Income Details for commission information.";
+
+$("commissionCaption").textContent=
+"Check Income Details for commission information.";
 }
 }
 
-/* SUMMARY */
+/* =====================================
+   RESPONSE NORMALIZATION
+===================================== */
+
+function getTeamResponse(data){
+
+const source=
+data.data &&
+!Array.isArray(data.data)
+?data.data
+:data;
+
+const members=
+Array.isArray(source.members)
+?source.members
+:Array.isArray(source.team)
+?source.team
+:Array.isArray(source.users)
+?source.users
+:null;
+
+if(!members){
+
+throw new Error(
+"Invalid team response from server."
+);
+}
+
+return{
+members,
+totalMembers:source.totalMembers??members.length,
+levelSummary:Array.isArray(source.levelSummary)
+?source.levelSummary
+:[]
+};
+}
+
+/* =====================================
+   SUMMARY
+===================================== */
 
 function renderSummary(data){
+
 const members=data.members||[];
 
-$("directMembers").textContent=
-members.filter(m=>Number(m.level)===1).length;
+const direct=members.filter(member=>
+memberLevelOf(member)===1
+).length;
+
+const active=members.filter(member=>
+memberStatusOf(member)==="active"
+).length;
+
+$("directMembers").textContent=direct;
 
 $("totalMembers").textContent=
 Number(data.totalMembers??members.length);
 
-$("activeMembers").textContent=
-members.filter(m=>memberStatusOf(m)==="active").length;
+$("activeMembers").textContent=active;
 
-$("memberCountLabel").textContent=members.length+" Members";
+$("memberCountLabel").textContent=
+members.length+" Members";
 }
 
-/* LEVELS */
+/* =====================================
+   LEVELS
+===================================== */
 
 function renderLevels(summary){
+
 const grid=$("levelGrid");
+
 grid.replaceChildren();
 
 const map=new Map();
 
 summary.forEach(item=>{
-map.set(Number(item.level),Number(item.members||0));
+
+map.set(
+Number(item.level),
+Number(item.members??item.total??item.count??0)
+);
+
 });
 
 for(let i=1;i<=10;i++){
+
 const card=document.createElement("div");
 card.className="level-card";
 
 const label=document.createElement("span");
-label.textContent="Level "+String(i).padStart(2,"0");
+label.textContent=
+"Level "+String(i).padStart(2,"0");
 
 const count=document.createElement("strong");
 count.textContent=map.get(i)||0;
@@ -752,33 +1557,56 @@ const small=document.createElement("small");
 small.textContent="Members";
 
 card.append(label,count,small);
+
 grid.appendChild(card);
 }
 }
 
-/* NETWORK DETAILS */
+/* =====================================
+   MEMBER DETAILS
+===================================== */
 
 function showMemberDetails(member,isYou=false){
+
 const box=$("networkDetails");
+
 box.replaceChildren();
 
 const heading=document.createElement("h3");
-heading.textContent=isYou?"Your Account Information":"Selected Team Member";
+
+heading.textContent=
+isYou
+?"Your Account Information"
+:"Selected Team Member";
+
 box.appendChild(heading);
 
 const grid=document.createElement("div");
 grid.className="detail-grid";
 
 const details=[
+
 ["Member Name",memberNameOf(member)],
+
 ["Member ID",memberIdOf(member)],
-["Level",isYou?"You":"Level "+String(member.level||"—").padStart(2,"0")],
+
+[
+"Level",
+isYou
+?"ROOT MEMBER"
+:"Level "+String(memberLevelOf(member)||"—").padStart(2,"0")
+],
+
 ["Sponsor ID",isYou?"—":sponsorIdOf(member)],
-["Email",member.email],
-["Status",member.status]
+
+["Email",member?.email],
+
+["Status",member?.status]
+
 ];
 
 details.forEach(([label,value])=>{
+
 const item=document.createElement("div");
 item.className="detail-item";
 
@@ -789,21 +1617,30 @@ const strong=document.createElement("strong");
 strong.textContent=safeText(value);
 
 item.append(small,strong);
+
 grid.appendChild(item);
+
 });
 
 box.appendChild(grid);
 }
 
-/* NETWORK NODE */
+/* =====================================
+   PERSON NODE
+===================================== */
 
 function createPersonNode(member,isYou=false,childCount=0){
+
 const button=document.createElement("button");
+
 button.type="button";
 
-const active=isYou||memberStatusOf(member)==="active";
+const active=
+isYou ||
+memberStatusOf(member)==="active";
 
-button.className="person-node"+
+button.className=
+"person-node"+
 (isYou?" you":"")+
 (!active?" inactive":"");
 
@@ -816,320 +1653,596 @@ status.className="person-status";
 
 const name=document.createElement("span");
 name.className="person-name";
-name.textContent=isYou?"YOU":memberNameOf(member);
+
+name.textContent=
+isYou
+?"YOU"
+:memberNameOf(member);
 
 const level=document.createElement("span");
 level.className="person-level";
-level.textContent=isYou?"ROOT MEMBER":
-"LEVEL "+String(member.level||"—").padStart(2,"0");
+
+level.textContent=
+isYou
+?"ROOT MEMBER"
+:"LEVEL "+String(
+memberLevelOf(member)||"—"
+).padStart(2,"0");
 
 const count=document.createElement("span");
 count.className="node-count";
-count.textContent=childCount+" direct";
 
-button.append(status,icon,name,level,count);
+count.textContent=
+childCount+" direct";
+
+button.append(
+status,
+icon,
+name,
+level,
+count
+);
 
 button.addEventListener("click",()=>{
+
 showMemberDetails(member,isYou);
+
 });
 
 return button;
 }
 
-/* BUILD REFERRAL TREE */
+/* =====================================
+   REFERRAL TREE
+
+   Root is always centered.
+
+   Sponsor relationship:
+   member.sponsor_id === parent.id
+
+   Maximum depth: 10 levels.
+===================================== */
 
 function buildNetwork(){
+
 const container=$("networkTree");
+
 container.replaceChildren();
 
 if(!currentUser){
-container.textContent="Account information unavailable.";
+
+container.textContent=
+"Account information unavailable.";
+
 return;
 }
 
-const userKeys=currentUserKeys();
+/* Build member ID map */
+
 const byId=new Map();
 
 teamMembers.forEach(member=>{
+
 const id=normalize(memberIdOf(member));
-if(id)byId.set(id,member);
+
+if(id){
+
+byId.set(id,member);
+
+}
+
 });
 
-/*
-  A member belongs directly under the logged-in user
-  when their sponsor_id matches one of the current user's IDs.
-*/
+/* Build child relationships */
 
 const childrenMap=new Map();
+
 const rootMembers=[];
 const unlinked=[];
 
 teamMembers.forEach(member=>{
+
+const memberId=normalize(memberIdOf(member));
+
 const sponsor=normalize(sponsorIdOf(member));
 
-if(!sponsor){
+if(!memberId){
 unlinked.push(member);
 return;
 }
 
-if(userKeys.includes(sponsor)){
+/* Prevent self-parenting */
+
+if(memberId===sponsor){
+unlinked.push(member);
+return;
+}
+
+/* Direct referral */
+
+if(
+sponsor &&
+sameId(sponsor,currentUserId())
+){
+
 rootMembers.push(member);
 return;
 }
 
-const parent=byId.get(sponsor);
+/* No sponsor ID */
 
-if(!parent){
+if(!sponsor){
+
 unlinked.push(member);
 return;
 }
 
+/* Find actual sponsor */
+
+const parent=byId.get(sponsor);
+
+if(!parent){
+
+unlinked.push(member);
+return;
+}
+
+/* Add to parent */
+
 if(!childrenMap.has(sponsor)){
+
 childrenMap.set(sponsor,[]);
+
 }
 
 childrenMap.get(sponsor).push(member);
+
 });
 
-/* Remove accidental self-parenting */
+/* Sort nodes by member ID for stable layout */
+
+function sortMembers(list){
+
+return list.slice().sort((a,b)=>{
+
+return memberNameOf(a).localeCompare(
+memberNameOf(b)
+);
+
+});
+
+}
+
+/* Create recursive tree node */
 
 function createTreeItem(member,depth,visited){
+
 const li=document.createElement("li");
+
+const id=normalize(memberIdOf(member));
+
+const children=
+sortMembers(childrenMap.get(id)||[]);
 
 li.appendChild(
 createPersonNode(
 member,
 false,
-(childrenMap.get(normalize(memberIdOf(member)))||[]).length
+children.length
 )
 );
 
+/* Stop at level 10 */
+
 if(depth>=10)return li;
 
-const id=normalize(memberIdOf(member));
+/* Prevent circular relationships */
 
 if(visited.has(id))return li;
 
 const nextVisited=new Set(visited);
+
 nextVisited.add(id);
 
-const children=childrenMap.get(id)||[];
+const validChildren=children.filter(child=>{
 
-if(children.length){
+return !nextVisited.has(
+normalize(memberIdOf(child))
+);
+
+});
+
+if(validChildren.length){
+
 const ul=document.createElement("ul");
 
-children.forEach(child=>{
+validChildren.forEach(child=>{
+
 ul.appendChild(
-createTreeItem(child,depth+1,nextVisited)
+createTreeItem(
+child,
+depth+1,
+nextVisited
+)
 );
+
 });
 
 li.appendChild(ul);
+
 }
 
 return li;
 }
 
+/* ROOT */
+
 const root=document.createElement("ul");
+
 const rootItem=document.createElement("li");
 
 rootItem.appendChild(
-createPersonNode(currentUser,true,rootMembers.length)
+createPersonNode(
+currentUser,
+true,
+rootMembers.length
+)
 );
 
+/* Direct members */
+
 if(rootMembers.length){
+
 const children=document.createElement("ul");
 
-rootMembers.forEach(member=>{
-children.appendChild(createTreeItem(member,1,new Set()));
+sortMembers(rootMembers).forEach(member=>{
+
+children.appendChild(
+createTreeItem(
+member,
+1,
+new Set()
+)
+);
+
 });
 
 rootItem.appendChild(children);
+
 }
 
 root.appendChild(rootItem);
+
 container.appendChild(root);
 
-/* Unlinked members are not falsely connected to the root */
+/* UNLINKED MEMBERS */
 
 if(unlinked.length){
+
 const section=document.createElement("div");
+
 section.style.marginTop="25px";
 section.style.borderTop="1px solid #168FE555";
 section.style.paddingTop="15px";
 
 const heading=document.createElement("div");
+
 heading.style.color="#FFD54F";
 heading.style.fontSize="11px";
 heading.style.marginBottom="12px";
-heading.textContent="UNLINKED MEMBERS ("+unlinked.length+")";
+
+heading.textContent=
+"UNLINKED MEMBERS ("+unlinked.length+")";
 
 const list=document.createElement("div");
+
 list.style.display="flex";
 list.style.flexWrap="wrap";
 list.style.justifyContent="center";
 list.style.gap="12px";
 
 unlinked.forEach(member=>{
+
 const wrap=document.createElement("div");
-wrap.appendChild(createPersonNode(member,false,0));
+
+wrap.appendChild(
+createPersonNode(member,false,0)
+);
+
 list.appendChild(wrap);
+
 });
 
 section.append(heading,list);
+
 container.appendChild(section);
+
 }
 
+/* EMPTY TEAM */
+
 if(!teamMembers.length){
+
 container.replaceChildren();
 
 const empty=document.createElement("div");
+
 empty.className="network-empty";
-empty.textContent="👤 Your team is empty. New referral members will appear here.";
+
+empty.textContent=
+"👤 Your team is empty. New referral members will appear here.";
+
 container.appendChild(empty);
-}
 
 }
 
-/* ZOOM */
+/* Restore zoom */
+
+updateZoom();
+
+}
+
+/* =====================================
+   ZOOM
+===================================== */
 
 function updateZoom(){
-$("networkTree").style.transform="scale("+networkZoom+")";
+
+$("networkTree").style.transform=
+"scale("+networkZoom+")";
+
 }
 
 $("zoomIn").addEventListener("click",()=>{
-networkZoom=Math.min(1.5,networkZoom+0.1);
+
+networkZoom=Math.min(
+1.5,
+networkZoom+0.1
+);
+
 updateZoom();
+
 });
 
 $("zoomOut").addEventListener("click",()=>{
-networkZoom=Math.max(0.5,networkZoom-0.1);
+
+networkZoom=Math.max(
+0.5,
+networkZoom-0.1
+);
+
 updateZoom();
+
 });
 
 $("zoomReset").addEventListener("click",()=>{
+
 networkZoom=1;
+
 updateZoom();
+
 });
 
-/* TEAM TABLE */
+/* =====================================
+   TEAM TABLE
+===================================== */
 
 function createCell(value){
+
 const td=document.createElement("td");
+
 td.textContent=safeText(value);
+
 return td;
 }
 
 function renderTeamTable(){
+
 const body=$("teamTable");
+
 body.replaceChildren();
 
-const search=normalize($("memberSearch").value);
+const search=normalize(
+$("memberSearch").value
+);
+
 const selected=$("levelFilter").value;
 
 const filtered=teamMembers.filter(member=>{
+
 const text=[
+
 memberNameOf(member),
+
 member.email,
+
 memberIdOf(member),
+
 sponsorIdOf(member)
+
 ].join(" ").toLowerCase();
 
-return (!search||text.includes(search))&&
-(selected==="all"||Number(member.level)===Number(selected));
+return(
+(!search||text.includes(search))&&
+(
+selected==="all"||
+memberLevelOf(member)===Number(selected)
+)
+);
+
 });
 
-$("emptyMessage").hidden=filtered.length>0;
+$("emptyMessage").hidden=
+filtered.length>0;
 
 if(!filtered.length){
+
 const row=document.createElement("tr");
+
 const cell=document.createElement("td");
+
 cell.colSpan=6;
 cell.className="empty-message";
 cell.textContent="No matching team members found.";
+
 row.appendChild(cell);
+
 body.appendChild(row);
+
 return;
 }
 
 filtered.forEach(member=>{
+
 const row=document.createElement("tr");
+
+/* MEMBER */
 
 const nameCell=document.createElement("td");
 
 const name=document.createElement("div");
+
 name.className="member-name";
 name.textContent=memberNameOf(member);
 
 const email=document.createElement("div");
+
 email.className="member-email";
 email.textContent=safeText(member.email,"");
 
 nameCell.append(name,email);
 
-const idCell=createCell(memberIdOf(member));
+/* MEMBER ID */
+
+const idCell=createCell(
+memberIdOf(member)
+);
+
+/* LEVEL */
 
 const levelCell=document.createElement("td");
+
 const badge=document.createElement("span");
+
 badge.className="level-badge";
-badge.textContent="Level "+String(member.level||"—").padStart(2,"0");
+
+badge.textContent=
+"Level "+String(
+memberLevelOf(member)||"—"
+).padStart(2,"0");
+
 levelCell.appendChild(badge);
 
-const sponsorCell=createCell(sponsorIdOf(member));
+/* SPONSOR */
+
+const sponsorCell=createCell(
+sponsorIdOf(member)
+);
+
+/* STATUS */
 
 const statusCell=document.createElement("td");
+
 const status=document.createElement("span");
+
 const value=memberStatusOf(member);
 
-status.className="status "+
-(value==="active"?"active":
-value==="inactive"?"inactive":"other");
+status.className=
+"status "+
+(
+value==="active"
+?"active"
+:value==="inactive"
+?"inactive"
+:"other"
+);
 
 status.textContent=value;
+
 statusCell.appendChild(status);
 
-const dateCell=createCell(formatDate(member.created_at));
+/* DATE */
 
-row.append(nameCell,idCell,levelCell,sponsorCell,statusCell,dateCell);
+const dateCell=createCell(
+formatDate(
+member.created_at ??
+member.createdAt
+)
+);
+
+row.append(
+nameCell,
+idCell,
+levelCell,
+sponsorCell,
+statusCell,
+dateCell
+);
+
 body.appendChild(row);
+
 });
+
 }
 
-/* LOAD TEAM */
+/* =====================================
+   LOAD TEAM
+===================================== */
 
 async function loadTeam(){
+
 const button=$("refreshBtn");
 
 button.disabled=true;
 button.textContent="Loading...";
+
 clearNotice();
 
 try{
-token=sessionStorage.getItem("rubalia_token")||"";
+
+token=sessionStorage.getItem(
+"rubalia_token"
+)||"";
 
 if(!token){
+
 location.replace("login.html");
+
 return;
+
 }
+
+/* Verify logged-in user */
 
 await verifyUser();
 
+/* Existing API endpoints */
+
 const teamPromise=apiRequest("/team");
+
 const commissionPromise=loadCommission();
 
-const data=await teamPromise;
+/* Team API */
 
-if(!Array.isArray(data.members)){
-throw new Error("Invalid team response from server.");
-}
+const rawData=await teamPromise;
+
+const data=getTeamResponse(rawData);
 
 teamMembers=data.members;
-levelSummary=Array.isArray(data.levelSummary)?data.levelSummary:[];
+
+levelSummary=data.levelSummary;
+
+/* Render everything */
 
 renderSummary(data);
+
 renderLevels(levelSummary);
+
 renderTeamTable();
+
 buildNetwork();
+
+/* Commission */
 
 await commissionPromise;
 
@@ -1139,36 +2252,66 @@ if(
 error.message==="Opening administrator dashboard."||
 error.message==="Your login session has expired."||
 error.message==="Your account is not active."
-)return;
+){
 
-showNotice("error",error.message||"Unable to load your team.");
+return;
+
+}
+
+showNotice(
+"error",
+error.message||"Unable to load your team."
+);
 
 $("directMembers").textContent="—";
 $("totalMembers").textContent="—";
 $("activeMembers").textContent="—";
-$("memberCountLabel").textContent="Unavailable";
 
-$("networkTree").textContent="Network information could not be loaded.";
+$("memberCountLabel").textContent=
+"Unavailable";
+
+$("networkTree").textContent=
+"Network information could not be loaded.";
 
 $("teamTable").innerHTML=
 '<tr><td colspan="6" class="empty-message">Team information could not be loaded.</td></tr>';
 
 }finally{
+
 button.disabled=false;
+
 button.textContent="↻ Refresh";
+
 }
+
 }
 
-/* SEARCH */
+/* =====================================
+   SEARCH AND FILTER
+===================================== */
 
-$("memberSearch").addEventListener("input",renderTeamTable);
-$("levelFilter").addEventListener("change",renderTeamTable);
-$("refreshBtn").addEventListener("click",loadTeam);
+$("memberSearch").addEventListener(
+"input",
+renderTeamTable
+);
 
-/* START */
+$("levelFilter").addEventListener(
+"change",
+renderTeamTable
+);
+
+$("refreshBtn").addEventListener(
+"click",
+loadTeam
+);
+
+/* =====================================
+   START
+===================================== */
 
 loadTeam();
 
 </script>
+
 </body>
 </html>
