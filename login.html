@@ -110,13 +110,17 @@ a{text-decoration:none}
 }
 .remember-option input{width:17px;height:17px;accent-color:var(--navy)}
 .forgot{color:var(--navy);font-size:11px;font-weight:800}
-.login-btn{
+.login-btn,.biometric-btn{
   width:100%;min-height:52px;border:0;border-radius:10px;
-  background:var(--navy);color:#fff;font-size:14px;
-  font-weight:900;letter-spacing:1px;cursor:pointer;
+  font-size:14px;font-weight:900;letter-spacing:1px;cursor:pointer;
 }
+.login-btn{background:var(--navy);color:#fff}
 .login-btn:active{background:var(--navy2)}
-.login-btn:disabled{opacity:.6;cursor:wait}
+.biometric-btn{
+  margin-top:12px;background:#f5edda;color:var(--navy);
+  border:1px solid var(--gold);
+}
+.login-btn:disabled,.biometric-btn:disabled{opacity:.6;cursor:wait}
 .form-message{
   display:none;margin-top:14px;padding:11px 12px;border-radius:8px;
   font-size:12px;line-height:1.6;overflow-wrap:anywhere;
@@ -202,6 +206,15 @@ a{text-decoration:none}
     </div>
 
     <button type="submit" class="login-btn" id="loginBtn">SIGN IN</button>
+
+    <button
+      type="button"
+      class="biometric-btn"
+      id="biometricBtn"
+      hidden>
+      <span id="biometricButtonText">UNLOCK WITH BIOMETRICS</span>
+    </button>
+
     <div class="form-message" id="formMessage" role="status" aria-live="polite"></div>
   </form>
 
@@ -237,11 +250,28 @@ const emailInput=$("email");
 const passwordInput=$("password");
 const rememberMe=$("rememberMe");
 const loginBtn=$("loginBtn");
+const biometricBtn=$("biometricBtn");
+const biometricButtonText=$("biometricButtonText");
 const formMessage=$("formMessage");
 const showPasswordBtn=$("showPassword");
 const emailSuggestions=$("emailSuggestions");
 
 $("year").textContent=new Date().getFullYear();
+
+/* NATIVE ANDROID DETECTION */
+function isNativeAndroid(){
+  return !!(
+    window.Capacitor &&
+    typeof window.Capacitor.isNativePlatform==="function" &&
+    window.Capacitor.isNativePlatform() &&
+    window.Capacitor.getPlatform()==="android"
+  );
+}
+
+/* NATIVE BIOMETRIC PLUGIN */
+function getBiometricPlugin(){
+  return window.Capacitor?.Plugins?.SecureBiometric||null;
+}
 
 /* MESSAGE */
 function showMessage(type,message){
@@ -254,14 +284,21 @@ function clearMessage(){
   formMessage.textContent="";
 }
 
-/* SESSION STORAGE HELPERS */
+/* SESSION STORAGE */
 function getStoredToken(){
+  if(isNativeAndroid()){
+    return sessionStorage.getItem(TOKEN_KEY)||"";
+  }
+
   return localStorage.getItem(TOKEN_KEY)||"";
 }
 
 function getStoredUser(){
   try{
-    const value=localStorage.getItem(USER_KEY);
+    const value=isNativeAndroid()
+      ?sessionStorage.getItem(USER_KEY)
+      :localStorage.getItem(USER_KEY);
+
     return value?JSON.parse(value):null;
   }catch(error){
     return null;
@@ -275,16 +312,36 @@ function clearLoginSession(){
 
   sessionStorage.removeItem(TOKEN_KEY);
   sessionStorage.removeItem(USER_KEY);
+
+  if(isNativeAndroid()){
+    const plugin=getBiometricPlugin();
+
+    if(plugin){
+      plugin.clearToken().catch(()=>{});
+    }
+  }
 }
 
 function saveLoginSession(token,user){
   const now=Date.now();
 
+  if(isNativeAndroid()){
+    /*
+      Android: never persist the authentication token
+      in localStorage. Keep it in sessionStorage only.
+    */
+    sessionStorage.setItem(TOKEN_KEY,token);
+    sessionStorage.setItem(USER_KEY,JSON.stringify(user));
+
+    localStorage.setItem(LAST_ACTIVITY_KEY,String(now));
+    return;
+  }
+
+  /* Browser compatibility */
   localStorage.setItem(TOKEN_KEY,token);
   localStorage.setItem(USER_KEY,JSON.stringify(user));
   localStorage.setItem(LAST_ACTIVITY_KEY,String(now));
 
-  /* Temporary compatibility with existing pages */
   sessionStorage.setItem(TOKEN_KEY,token);
   sessionStorage.setItem(USER_KEY,JSON.stringify(user));
 }
@@ -344,8 +401,33 @@ async function requestAPI(path,options={}){
   }
 }
 
-/* VERIFY EXISTING SESSION ON LOGIN PAGE */
+/* VERIFY TOKEN WITH SERVER */
+async function verifyTokenWithServer(token){
+  const verifyData=await requestAPI("/auth/me",{
+    method:"GET",
+    headers:{
+      "Authorization":"Bearer "+token,
+      "Accept":"application/json"
+    }
+  });
+
+  const user=verifyData.user||verifyData.profile;
+
+  if(!user){
+    throw new Error("Unable to verify your account information.");
+  }
+
+  if(!String(user.role||"").trim()){
+    throw new Error("Your account role could not be verified.");
+  }
+
+  return user;
+}
+
+/* RESTORE NORMAL BROWSER SESSION */
 async function restoreExistingSession(){
+  if(isNativeAndroid())return false;
+
   const token=getStoredToken();
 
   if(!token)return false;
@@ -366,25 +448,10 @@ async function restoreExistingSession(){
   loginBtn.textContent="CHECKING SESSION...";
 
   try{
-    const verifyData=await requestAPI("/auth/me",{
-      method:"GET",
-      headers:{
-        "Authorization":"Bearer "+token,
-        "Accept":"application/json"
-      }
-    });
-
-    const user=verifyData.user||getStoredUser();
-
-    if(!user){
-      clearLoginSession();
-      return false;
-    }
-
-    const now=Date.now();
+    const user=await verifyTokenWithServer(token);
 
     localStorage.setItem(USER_KEY,JSON.stringify(user));
-    localStorage.setItem(LAST_ACTIVITY_KEY,String(now));
+    localStorage.setItem(LAST_ACTIVITY_KEY,String(Date.now()));
 
     sessionStorage.setItem(TOKEN_KEY,token);
     sessionStorage.setItem(USER_KEY,JSON.stringify(user));
@@ -397,11 +464,166 @@ async function restoreExistingSession(){
       clearLoginSession();
     }
 
-    /* Keep the stored token if the server is temporarily unavailable. */
     loginBtn.disabled=false;
     loginBtn.textContent="SIGN IN";
-
     return false;
+  }
+}
+
+/* ANDROID BIOMETRIC BUTTON */
+async function prepareBiometricButton(){
+  if(!isNativeAndroid())return;
+
+  const plugin=getBiometricPlugin();
+
+  if(!plugin){
+    showMessage(
+      "error",
+      "Biometric service is not connected in this app build. Use Password Login."
+    );
+    return;
+  }
+
+  try{
+    const availability=await plugin.isAvailable();
+
+    if(!availability.available){
+      biometricBtn.hidden=true;
+      return;
+    }
+
+    const saved=await plugin.hasSavedToken();
+
+    if(saved.exists){
+      biometricBtn.hidden=false;
+      biometricButtonText.textContent="UNLOCK WITH BIOMETRICS";
+    }
+
+  }catch(error){
+    biometricBtn.hidden=true;
+  }
+}
+
+/* ANDROID BIOMETRIC LOGIN */
+let biometricInProgress=false;
+
+async function biometricLogin(){
+  if(biometricInProgress)return;
+
+  const plugin=getBiometricPlugin();
+
+  if(!plugin){
+    showMessage("error","Biometric service is unavailable. Use Password Login.");
+    return;
+  }
+
+  biometricInProgress=true;
+  biometricBtn.disabled=true;
+  biometricButtonText.textContent="VERIFYING...";
+
+  clearMessage();
+
+  try{
+    const saved=await plugin.hasSavedToken();
+
+    if(!saved.exists){
+      throw new Error("No biometric session found. Please sign in with your password.");
+    }
+
+    /* Android biometric prompt and secure decryption */
+    const result=await plugin.getToken();
+
+    if(!result||!result.token){
+      throw new Error("Unable to unlock your secure session.");
+    }
+
+    const lastActivity=Number(
+      localStorage.getItem(LAST_ACTIVITY_KEY)||0
+    );
+
+    if(
+      !lastActivity||
+      Date.now()-lastActivity>=INACTIVITY_LIMIT
+    ){
+      clearLoginSession();
+
+      throw new Error(
+        "Your session expired. Please sign in with your password."
+      );
+    }
+
+    /* Always verify decrypted token with backend */
+    const user=await verifyTokenWithServer(result.token);
+
+    /* Only after server verification */
+    sessionStorage.setItem(TOKEN_KEY,result.token);
+    sessionStorage.setItem(USER_KEY,JSON.stringify(user));
+
+    localStorage.setItem(LAST_ACTIVITY_KEY,String(Date.now()));
+
+    showMessage("success","Biometric verification successful.");
+
+    redirectToDashboard(user);
+
+  }catch(error){
+    if(error.status===401||error.status===403){
+      clearLoginSession();
+    }
+
+    showMessage(
+      "error",
+      error.message||"Biometric login failed. Use Password Login."
+    );
+
+  }finally{
+    biometricInProgress=false;
+    biometricBtn.disabled=false;
+    biometricButtonText.textContent="UNLOCK WITH BIOMETRICS";
+  }
+}
+
+biometricBtn.addEventListener("click",biometricLogin);
+
+/* OFFER BIOMETRIC ENROLLMENT AFTER PASSWORD LOGIN */
+async function offerBiometricEnrollment(token){
+  if(!isNativeAndroid())return;
+
+  const plugin=getBiometricPlugin();
+
+  if(!plugin)return;
+
+  try{
+    const availability=await plugin.isAvailable();
+
+    if(!availability.available)return;
+
+    const existing=await plugin.hasSavedToken();
+
+    if(existing.exists)return;
+
+    const accepted=window.confirm(
+      "আপনি কি RUBALIA NETWORK-এ পরবর্তীবার দ্রুত ও নিরাপদে প্রবেশের জন্য Face Unlock অথবা Fingerprint চালু করতে চান?"
+    );
+
+    if(!accepted)return;
+
+    showMessage(
+      "success",
+      "বায়োমেট্রিক যাচাই করুন। আপনার Session নিরাপদভাবে সংরক্ষণ করা হবে।"
+    );
+
+    await plugin.saveToken({token});
+
+    showMessage(
+      "success",
+      "Biometric Login সফলভাবে চালু হয়েছে।"
+    );
+
+  }catch(error){
+    showMessage(
+      "error",
+      "Biometric চালু করা যায়নি। Password Login ব্যবহার করতে পারবেন।"
+    );
   }
 }
 
@@ -552,7 +774,7 @@ document.addEventListener("click",event=>{
   }
 });
 
-/* LOGIN */
+/* PASSWORD LOGIN */
 let loginInProgress=false;
 
 loginForm.addEventListener("submit",async event=>{
@@ -601,32 +823,14 @@ loginForm.addEventListener("submit",async event=>{
     }
 
     /* STEP 2: VERIFY USER */
-    const verifyData=await requestAPI("/auth/me",{
-      method:"GET",
-      headers:{
-        "Authorization":"Bearer "+loginData.token,
-        "Accept":"application/json"
-      }
-    });
+    const user=await verifyTokenWithServer(loginData.token);
 
-    const user=verifyData.user||verifyData.profile;
-
-    if(!user){
-      throw new Error("Unable to verify your account information.");
-    }
-
-    const role=String(user.role||"").trim().toLowerCase();
-
-    if(!role){
-      throw new Error("Your account role could not be verified.");
-    }
-
-    /* STEP 3: SAVE PERSISTENT SESSION */
+    /* STEP 3: SAVE SESSION */
     try{
       saveLoginSession(loginData.token,user);
     }catch(storageError){
       throw new Error(
-        "Unable to save your login session. Please check browser storage."
+        "Unable to save your login session. Please check storage."
       );
     }
 
@@ -635,10 +839,17 @@ loginForm.addEventListener("submit",async event=>{
       saveEmail(email);
     }
 
-    /* STEP 5: REDIRECT */
-    loginBtn.textContent="SUCCESS";
-
     passwordInput.value="";
+
+    /*
+      On Android, offer biometric enrollment.
+      Do not wait for enrollment to redirect the user.
+    */
+    if(isNativeAndroid()){
+      offerBiometricEnrollment(loginData.token).catch(()=>{});
+    }
+
+    loginBtn.textContent="SUCCESS";
 
     showMessage(
       "success",
@@ -661,7 +872,26 @@ loginForm.addEventListener("submit",async event=>{
 
 /* STARTUP */
 (async function initLoginPage(){
+
+  if(isNativeAndroid()){
+
+    /*
+      Do not reuse a previously loaded plaintext session
+      when the app is opened again.
+    */
+    sessionStorage.removeItem(TOKEN_KEY);
+    sessionStorage.removeItem(USER_KEY);
+
+    await prepareBiometricButton();
+
+    loginBtn.disabled=false;
+    loginBtn.textContent="SIGN IN";
+
+    return;
+  }
+
   await restoreExistingSession();
+
 })();
 </script>
 
