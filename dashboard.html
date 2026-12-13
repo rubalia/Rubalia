@@ -800,43 +800,89 @@ let logoutRunning=false;
 
 const $=id=>document.getElementById(id);
 
+function isNativeAndroid(){
+ try{
+  return !!(window.Capacitor&&
+   typeof window.Capacitor.isNativePlatform==="function"&&
+   window.Capacitor.isNativePlatform()&&
+   typeof window.Capacitor.getPlatform==="function"&&
+   window.Capacitor.getPlatform()==="android");
+ }catch(error){
+  return false;
+ }
+}
+
+function getSecureBiometricPlugin(){
+ if(!isNativeAndroid())return null;
+ return window.Capacitor?.Plugins?.SecureBiometric||null;
+}
+
 function getToken(){
+ // Native Android keeps the active token in memory for this app session only.
+ // The persistent copy is encrypted by SecureBiometricPlugin/Android Keystore.
+ if(isNativeAndroid())return sessionStorage.getItem(TOKEN_KEY)||"";
  return localStorage.getItem(TOKEN_KEY)||
         sessionStorage.getItem(TOKEN_KEY)||"";
 }
 
 function getStoredUser(){
  try{
-  return JSON.parse(
-   localStorage.getItem(USER_KEY)||
-   sessionStorage.getItem(USER_KEY)||"null"
-  );
+  const raw=isNativeAndroid()
+   ?sessionStorage.getItem(USER_KEY)
+   :(localStorage.getItem(USER_KEY)||sessionStorage.getItem(USER_KEY));
+  return JSON.parse(raw||"null");
  }catch(error){
   return null;
  }
 }
 
 function clearSession(){
+ // Remove any legacy plaintext token too, including data from older app builds.
  localStorage.removeItem(TOKEN_KEY);
  localStorage.removeItem(USER_KEY);
  localStorage.removeItem(LAST_ACTIVITY_KEY);
  sessionStorage.removeItem(TOKEN_KEY);
  sessionStorage.removeItem(USER_KEY);
+ sessionStorage.removeItem(LAST_ACTIVITY_KEY);
+}
+
+async function clearNativeBiometricToken(){
+ const plugin=getSecureBiometricPlugin();
+ if(!plugin||typeof plugin.clearToken!=="function")return;
+ try{
+  await plugin.clearToken();
+ }catch(error){
+  console.warn("Native biometric token could not be cleared:",error?.message||error);
+ }
 }
 
 function saveSession(token,user){
+ const serialized=JSON.stringify(user);
+ if(isNativeAndroid()){
+  // Never persist the native access token or user record in localStorage.
+  localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(USER_KEY);
+  sessionStorage.setItem(TOKEN_KEY,token);
+  sessionStorage.setItem(USER_KEY,serialized);
+  return;
+ }
  localStorage.setItem(TOKEN_KEY,token);
- localStorage.setItem(USER_KEY,JSON.stringify(user));
+ localStorage.setItem(USER_KEY,serialized);
  sessionStorage.setItem(TOKEN_KEY,token);
- sessionStorage.setItem(USER_KEY,JSON.stringify(user));
+ sessionStorage.setItem(USER_KEY,serialized);
 }
 
 function getLastActivity(){
- return Number(localStorage.getItem(LAST_ACTIVITY_KEY)||0);
+ const value=isNativeAndroid()
+  ?sessionStorage.getItem(LAST_ACTIVITY_KEY)
+  :localStorage.getItem(LAST_ACTIVITY_KEY);
+ return Number(value||0);
 }
 
 function updateLocalActivity(){
- localStorage.setItem(LAST_ACTIVITY_KEY,String(Date.now()));
+ const value=String(Date.now());
+ if(isNativeAndroid())sessionStorage.setItem(LAST_ACTIVITY_KEY,value);
+ else localStorage.setItem(LAST_ACTIVITY_KEY,value);
 }
 
 async function performLogout(askConfirmation=true){
@@ -861,6 +907,8 @@ async function performLogout(askConfirmation=true){
  }catch(error){
   console.warn("Server logout request failed:",error.message);
  }finally{
+  // Clear the encrypted Keystore token as well as temporary web storage.
+  await clearNativeBiometricToken();
   clearSession();
   location.replace("login.html");
  }
@@ -878,8 +926,11 @@ function isSessionLocallyExpired(){
 }
 
 function handleSessionExpired(){
+ // An expired/rejected server session must not remain available for biometric unlock.
  clearSession();
- location.replace("login.html");
+ clearNativeBiometricToken().finally(()=>{
+  location.replace("login.html");
+ });
 }
 
 function recordUserActivity(){
@@ -1222,8 +1273,7 @@ async function verifySession(){
 
  sessionToken=token;
  if(isSessionLocallyExpired()){
-  clearSession();
-  location.replace("login.html");
+  handleSessionExpired();
   throw new Error("Your login session has expired.");
  }
 
