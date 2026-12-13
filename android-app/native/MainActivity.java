@@ -72,6 +72,10 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
+
+        // Register custom biometric plugin before Capacitor starts.
+        registerPlugin(SecureBiometricPlugin.class);
+
         super.onCreate(savedInstanceState);
 
         // =====================================
@@ -82,11 +86,13 @@ public class MainActivity extends BridgeActivity {
             new Intent(this, KeepAliveService.class);
 
         try {
+
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 startForegroundService(keepAliveIntent);
             } else {
                 startService(keepAliveIntent);
             }
+
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -130,12 +136,15 @@ public class MainActivity extends BridgeActivity {
         );
 
         if (Build.VERSION.SDK_INT >= 33) {
+
             registerReceiver(
                 downloadReceiver,
                 filter,
                 Context.RECEIVER_NOT_EXPORTED
             );
+
         } else {
+
             registerReceiver(downloadReceiver, filter);
         }
 
@@ -144,7 +153,8 @@ public class MainActivity extends BridgeActivity {
         // =====================================
 
         getWindow().getDecorView().postDelayed(
-            this::checkForUpdate, 2500
+            this::checkForUpdate,
+            2500
         );
     }
 
@@ -340,7 +350,6 @@ public class MainActivity extends BridgeActivity {
 
                 return info.getLongVersionCode()
                     + ":" + info.versionName;
-
             }
 
             return info.versionCode
