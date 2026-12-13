@@ -312,38 +312,44 @@ function clearLoginSession(){
 
   sessionStorage.removeItem(TOKEN_KEY);
   sessionStorage.removeItem(USER_KEY);
+  sessionStorage.removeItem(LAST_ACTIVITY_KEY);
 
   if(isNativeAndroid()){
     const plugin=getBiometricPlugin();
 
-    if(plugin){
+    if(plugin&&typeof plugin.clearToken==="function"){
       plugin.clearToken().catch(()=>{});
     }
   }
 }
 
+/*
+  IMPORTANT:
+  Android Dashboard reads LAST_ACTIVITY_KEY from sessionStorage.
+  Therefore save the activity timestamp in BOTH storages.
+*/
 function saveLoginSession(token,user){
-  const now=Date.now();
+  const now=String(Date.now());
 
   if(isNativeAndroid()){
-    /*
-      Android: never persist the authentication token
-      in localStorage. Keep it in sessionStorage only.
-    */
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(USER_KEY);
+
     sessionStorage.setItem(TOKEN_KEY,token);
     sessionStorage.setItem(USER_KEY,JSON.stringify(user));
 
-    localStorage.setItem(LAST_ACTIVITY_KEY,String(now));
+    sessionStorage.setItem(LAST_ACTIVITY_KEY,now);
+    localStorage.setItem(LAST_ACTIVITY_KEY,now);
     return;
   }
 
-  /* Browser compatibility */
   localStorage.setItem(TOKEN_KEY,token);
   localStorage.setItem(USER_KEY,JSON.stringify(user));
-  localStorage.setItem(LAST_ACTIVITY_KEY,String(now));
+  localStorage.setItem(LAST_ACTIVITY_KEY,now);
 
   sessionStorage.setItem(TOKEN_KEY,token);
   sessionStorage.setItem(USER_KEY,JSON.stringify(user));
+  sessionStorage.setItem(LAST_ACTIVITY_KEY,now);
 }
 
 /* ROLE REDIRECT */
@@ -450,11 +456,14 @@ async function restoreExistingSession(){
   try{
     const user=await verifyTokenWithServer(token);
 
+    const now=String(Date.now());
+
     localStorage.setItem(USER_KEY,JSON.stringify(user));
-    localStorage.setItem(LAST_ACTIVITY_KEY,String(Date.now()));
+    localStorage.setItem(LAST_ACTIVITY_KEY,now);
 
     sessionStorage.setItem(TOKEN_KEY,token);
     sessionStorage.setItem(USER_KEY,JSON.stringify(user));
+    sessionStorage.setItem(LAST_ACTIVITY_KEY,now);
 
     redirectToDashboard(user);
     return true;
@@ -487,16 +496,18 @@ async function prepareBiometricButton(){
   try{
     const availability=await plugin.isAvailable();
 
-    if(!availability.available){
+    if(!availability||!availability.available){
       biometricBtn.hidden=true;
       return;
     }
 
     const saved=await plugin.hasSavedToken();
 
-    if(saved.exists){
+    if(saved&&saved.exists){
       biometricBtn.hidden=false;
       biometricButtonText.textContent="UNLOCK WITH BIOMETRICS";
+    }else{
+      biometricBtn.hidden=true;
     }
 
   }catch(error){
@@ -526,11 +537,10 @@ async function biometricLogin(){
   try{
     const saved=await plugin.hasSavedToken();
 
-    if(!saved.exists){
+    if(!saved||!saved.exists){
       throw new Error("No biometric session found. Please sign in with your password.");
     }
 
-    /* Android biometric prompt and secure decryption */
     const result=await plugin.getToken();
 
     if(!result||!result.token){
@@ -538,7 +548,9 @@ async function biometricLogin(){
     }
 
     const lastActivity=Number(
-      localStorage.getItem(LAST_ACTIVITY_KEY)||0
+      localStorage.getItem(LAST_ACTIVITY_KEY)||
+      sessionStorage.getItem(LAST_ACTIVITY_KEY)||
+      0
     );
 
     if(
@@ -552,14 +564,16 @@ async function biometricLogin(){
       );
     }
 
-    /* Always verify decrypted token with backend */
     const user=await verifyTokenWithServer(result.token);
 
-    /* Only after server verification */
+    /* Store the active session for Dashboard */
     sessionStorage.setItem(TOKEN_KEY,result.token);
     sessionStorage.setItem(USER_KEY,JSON.stringify(user));
 
-    localStorage.setItem(LAST_ACTIVITY_KEY,String(Date.now()));
+    const now=String(Date.now());
+
+    sessionStorage.setItem(LAST_ACTIVITY_KEY,now);
+    localStorage.setItem(LAST_ACTIVITY_KEY,now);
 
     showMessage("success","Biometric verification successful.");
 
@@ -595,11 +609,11 @@ async function offerBiometricEnrollment(token){
   try{
     const availability=await plugin.isAvailable();
 
-    if(!availability.available)return;
+    if(!availability||!availability.available)return;
 
     const existing=await plugin.hasSavedToken();
 
-    if(existing.exists)return;
+    if(existing&&existing.exists)return;
 
     const accepted=window.confirm(
       "আপনি কি RUBALIA NETWORK-এ পরবর্তীবার দ্রুত ও নিরাপদে প্রবেশের জন্য Face Unlock অথবা Fingerprint চালু করতে চান?"
@@ -842,11 +856,11 @@ loginForm.addEventListener("submit",async event=>{
     passwordInput.value="";
 
     /*
-      On Android, offer biometric enrollment.
-      Do not wait for enrollment to redirect the user.
+      Wait for the biometric prompt to finish before redirecting.
+      If enrollment is cancelled or fails, password login still works.
     */
     if(isNativeAndroid()){
-      offerBiometricEnrollment(loginData.token).catch(()=>{});
+      await offerBiometricEnrollment(loginData.token);
     }
 
     loginBtn.textContent="SUCCESS";
@@ -878,6 +892,7 @@ loginForm.addEventListener("submit",async event=>{
     /*
       Do not reuse a previously loaded plaintext session
       when the app is opened again.
+      Keep the activity timestamp for the 24-hour check.
     */
     sessionStorage.removeItem(TOKEN_KEY);
     sessionStorage.removeItem(USER_KEY);
