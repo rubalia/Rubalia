@@ -46,6 +46,11 @@ const nativeKeepAliveService = path.join(
   "KeepAliveService.java"
 );
 
+const nativeBiometricPlugin = path.join(
+  nativeDir,
+  "SecureBiometricPlugin.java"
+);
+
 // =====================================
 // VERIFY ANDROID PROJECT
 // =====================================
@@ -63,12 +68,18 @@ if (
 // VERIFY NATIVE JAVA FILES
 // =====================================
 
-if (!fs.existsSync(nativeMainActivity)) {
-  throw new Error("native/MainActivity.java not found.");
-}
+const requiredFiles = [
+  nativeMainActivity,
+  nativeKeepAliveService,
+  nativeBiometricPlugin
+];
 
-if (!fs.existsSync(nativeKeepAliveService)) {
-  throw new Error("native/KeepAliveService.java not found.");
+for (const file of requiredFiles) {
+  if (!fs.existsSync(file)) {
+    throw new Error(
+      `Required native file not found: ${file}`
+    );
+  }
 }
 
 // =====================================
@@ -87,14 +98,53 @@ fs.copyFileSync(
   path.join(javaDir, "KeepAliveService.java")
 );
 
+fs.copyFileSync(
+  nativeBiometricPlugin,
+  path.join(javaDir, "SecureBiometricPlugin.java")
+);
+
 console.log("MainActivity.java copied.");
 console.log("KeepAliveService.java copied.");
+console.log("SecureBiometricPlugin.java copied.");
+
+// =====================================
+// ADD ANDROIDX BIOMETRIC DEPENDENCY
+// =====================================
+
+let gradle = fs.readFileSync(gradlePath, "utf8");
+
+const biometricDependency =
+  "implementation 'androidx.biometric:biometric:1.1.0'";
+
+if (
+  !gradle.includes("androidx.biometric:biometric")
+) {
+  const dependenciesMatch = gradle.match(
+    /dependencies\s*\{/
+  );
+
+  if (!dependenciesMatch) {
+    throw new Error(
+      "Could not locate dependencies block in android/app/build.gradle."
+    );
+  }
+
+  const insertPosition =
+    dependenciesMatch.index + dependenciesMatch[0].length;
+
+  gradle =
+    gradle.slice(0, insertPosition) +
+    "\n    " + biometricDependency + "\n" +
+    gradle.slice(insertPosition);
+
+  console.log("AndroidX Biometric dependency added.");
+} else {
+  console.log("AndroidX Biometric dependency already exists.");
+}
 
 // =====================================
 // UPDATE ANDROID VERSION
 // =====================================
-
-let gradle = fs.readFileSync(gradlePath, "utf8");
 
 if (
   !/versionCode\s+\d+/.test(gradle) ||
