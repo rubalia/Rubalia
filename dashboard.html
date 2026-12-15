@@ -595,6 +595,25 @@ body.call-confirm-open{overflow:hidden}
 
 <main>
 
+ <header class="app-header">
+ <div class="top-menu-bar">
+  <button class="menu-toggle" id="menuToggle" type="button"
+          aria-label="Open navigation menu" aria-expanded="false">☰</button>
+ </div>
+ <div class="app-brand">
+  <h1 class="app-brand-name">RUBALIA <span>NETWORK</span></h1>
+ </div>
+ <div class="header-account">
+  <a class="profile-link" id="headerProfile" href="profile.html"
+     aria-label="My Profile" title="My Profile">R</a>
+  <div class="header-balance" id="headerBalance"
+       role="status" aria-label="Available wallet balance">
+   <small>৳</small><span id="headerBalanceValue">--</span>
+  </div>
+ </div>
+</header>
+
+
  <section class="slider-frame" aria-label="Rubalia promotional slider">
   <iframe src="slide/slider.html" title="RUBALIA promotional slider"
           loading="lazy" allow="autoplay"
@@ -615,23 +634,7 @@ body.call-confirm-open{overflow:hidden}
   </iframe>
  </section>
 
- <header class="app-header">
- <div class="top-menu-bar">
-  <button class="menu-toggle" id="menuToggle" type="button"
-          aria-label="Open navigation menu" aria-expanded="false">☰</button>
- </div>
- <div class="app-brand">
-  <h1 class="app-brand-name">RUBALIA <span>NETWORK</span></h1>
- </div>
- <div class="header-account">
-  <a class="profile-link" id="headerProfile" href="profile.html"
-     aria-label="My Profile" title="My Profile">R</a>
-  <div class="header-balance" id="headerBalance"
-       role="status" aria-label="Available wallet balance">
-   <small>৳</small><span id="headerBalanceValue">--</span>
-  </div>
- </div>
-</header>
+
 
 <section class="announcement-ticker" aria-label="Latest announcement">
  <span class="announcement-bell" aria-hidden="true">🔔</span>
