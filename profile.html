@@ -259,28 +259,6 @@ svg{display:block}
 .link-row:active{transform:scale(.995)}
 footer{text-align:center;color:#a99acb;font-size:11px;padding:22px 0 0}
 
-/* DRAWER */
-.overlay{position:fixed;inset:0;background:rgba(3,0,17,.72);z-index:20;opacity:0;visibility:hidden;transition:.25s}
-.overlay.show{opacity:1;visibility:visible}
-.drawer{
-  position:fixed;z-index:21;top:0;left:0;width:min(310px,86vw);height:100dvh;overflow:auto;
-  padding:22px 16px;background:linear-gradient(180deg,#170044,#31006b,#140039);
-  border-right:1px solid #a72cff;box-shadow:10px 0 30px rgba(0,0,0,.5);
-  transform:translateX(-105%);transition:.25s
-}
-.drawer.open{transform:translateX(0)}
-.drawer-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:17px;border-bottom:1px solid rgba(255,255,255,.18)}
-.drawer-head strong{font-size:18px;letter-spacing:1px}
-.drawer-head strong span{color:#ffda2f}
-.drawer-close{width:38px;height:38px;border-radius:10px;border:1px solid #9d39ff;background:#25005b;color:#fff;font-size:25px}
-.drawer-profile{text-align:center;padding:22px 0;border-bottom:1px solid rgba(255,255,255,.15)}
-.drawer-avatar{width:70px;height:70px;border-radius:50%;overflow:hidden;display:grid;place-items:center;margin:auto auto 9px;background:linear-gradient(135deg,#fff2a1,#ffa900);color:#4b168d;font-size:22px;font-weight:900}
-.drawer-avatar img{width:100%;height:100%;object-fit:cover}
-.drawer-profile strong{display:block}
-.drawer-profile small{color:#d3c4f4}
-.drawer-links{display:grid;gap:6px;padding-top:15px}
-.drawer-links a{padding:13px 12px;border-radius:12px;color:#eee5ff;font-weight:700}
-.drawer-links a:hover{background:rgba(191,75,255,.2)}
 button:disabled{opacity:.55;cursor:wait}
 
 /* RESPONSIVE */
@@ -400,50 +378,15 @@ button:disabled{opacity:.55;cursor:wait}
   <symbol id="i-qr" viewBox="0 0 48 48"><rect x="4" y="4" width="14" height="14" rx="2"/><rect x="30" y="4" width="14" height="14" rx="2"/><rect x="4" y="30" width="14" height="14" rx="2"/><path d="M9 9h4v4H9zM35 9h4v4h-4zM9 35h4v4H9zM26 26h5v5h-5zM36 26h8v5h-8zM26 36h5v8h-5zM36 37h3M42 37v7"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
   <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.8 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.8-1l-1.7.7-1.4-2.4L5.1 15a8 8 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.8-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.8 1l1.7-.7 1.4 2.4-1.4 1.1a8 8 0 0 1-.1 2Z"/></symbol>
-  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></symbol>
-  <symbol id="i-menuclose" viewBox="0 0 24 24"><path d="m18 6-12 12M6 6l12 12"/></symbol>
   <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.7 6.6-4.4M8.7 13.3l6.6 4.4"/></symbol>
 </svg>
-
-<div class="overlay" id="overlay"></div>
-
-<aside class="drawer" id="drawer">
-  <div class="drawer-head">
-    <strong>RUBALIA <span>NETWORK</span></strong>
-    <button class="drawer-close" id="drawerClose" aria-label="Close menu">
-      <svg class="icon"><use href="#i-menuclose"/></svg>
-    </button>
-  </div>
-
-  <div class="drawer-profile">
-    <div class="drawer-avatar" id="drawerAvatar">RN</div>
-    <strong id="drawerName">Member</strong>
-    <small id="drawerEmail">Member account</small>
-  </div>
-
-  <nav class="drawer-links">
-    <a href="dashboard.html">▦ &nbsp; Dashboard</a>
-    <a href="profile.html">👤 &nbsp; My Profile</a>
-    <a href="team.html">♧ &nbsp; My Team</a>
-    <a href="wallet.html">▣ &nbsp; Wallet</a>
-    <a href="income.html">▤ &nbsp; Income Details</a>
-    <a href="orders.html">▧ &nbsp; My Orders</a>
-    <a href="settings.html">⚙ &nbsp; Settings</a>
-    <a href="#" id="logoutLink">
-      <svg class="icon" style="display:inline-block;vertical-align:middle;width:19px">
-        <use href="#i-logout"/>
-      </svg>
-      &nbsp; Logout
-    </a>
-  </nav>
-</aside>
 
 <div class="page">
 
 <header class="topbar">
-  <button class="menu-btn" id="menuOpen" aria-label="Open navigation">
+  <a href="dashboard.html" class="menu-btn" aria-label="Go to Dashboard" title="Dashboard">
     <svg class="icon"><use href="#i-menu"/></svg>
-  </button>
+  </a>
 
   <a href="dashboard.html" class="brand" aria-label="Rubalia Network home">
     <svg class="brand-mark" viewBox="0 0 100 86" role="img" aria-label="Rubalia R logo">
@@ -807,7 +750,7 @@ function setPhoto(url,name){
   const text = initials(name);
   const safeURL = typeof url==="string" ? url.trim() : "";
 
-  [$("profileAvatar"),$("drawerAvatar")].forEach(el=>{
+  [$("profileAvatar")].forEach(el=>{
     if(!el) return;
 
     el.replaceChildren();
@@ -958,8 +901,6 @@ function renderMember(user){
   $("memberNameBadge").textContent = name;
   $("memberId").textContent = memberId;
   $("joinedDate").textContent = fmtDate(user.created_at || user.createdAt);
-  $("drawerName").textContent = name;
-  $("drawerEmail").textContent = user.email || "Member account";
 
   const photoURL = findPhotoURL(user);
   setPhoto(photoURL,name);
@@ -991,15 +932,11 @@ async function loadWallet(){
   }
 }
 
-/* BUILD CANONICAL REFERRAL LINK */
-const FRONTEND_BASE_URL = "https://rubalia.github.io/Rubalia/";
-
+/* BUILD REFERRAL LINK */
 function makeReferralLink(code){
-  const cleanCode = String(code || "").trim();
-  if(!cleanCode) return "";
-
-  const url = new URL("register.html",FRONTEND_BASE_URL);
-  url.searchParams.set("ref",cleanCode);
+  const url = new URL("register.html",location.href);
+  url.search = "";
+  url.searchParams.set("ref",code);
   return url.toString();
 }
 
@@ -1023,9 +960,15 @@ async function loadReferral(){
 
     $("referralCode").textContent = code || "Not available";
 
-    /* Always use the public RUBALIA website URL.
-       This prevents an incorrect API/backend URL from being shared. */
-    currentReferralLink = code ? makeReferralLink(code) : "";
+    /* Prefer the backend referral URL */
+    const backendLink =
+      me.referralLink ||
+      me.referral_link ||
+      me.member?.referralLink ||
+      me.member?.referral_link ||
+      "";
+
+    currentReferralLink = backendLink || (code ? makeReferralLink(code) : "");
 
     $("referralLink").textContent =
       currentReferralLink || "Not available";
@@ -1138,34 +1081,6 @@ $("shareReferralBtn").addEventListener("click",async()=>{
       if(copied) alert("Referral link copied!");
     }
   }
-});
-
-/* DRAWER */
-const drawer = $("drawer");
-const overlay = $("overlay");
-
-function openDrawer(){
-  drawer.classList.add("open");
-  overlay.classList.add("show");
-}
-
-function closeDrawer(){
-  drawer.classList.remove("open");
-  overlay.classList.remove("show");
-}
-
-$("menuOpen").addEventListener("click",openDrawer);
-$("drawerClose").addEventListener("click",closeDrawer);
-overlay.addEventListener("click",closeDrawer);
-
-document.addEventListener("keydown",e=>{
-  if(e.key==="Escape") closeDrawer();
-});
-
-/* LOGOUT */
-$("logoutLink").addEventListener("click",e=>{
-  e.preventDefault();
-  if(confirm("Are you sure you want to log out?")) logout();
 });
 
 /* LOAD PROFILE */
