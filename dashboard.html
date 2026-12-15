@@ -893,6 +893,23 @@ async function performLogout(askConfirmation=true){
  closeMenu();
  const token=getToken();
 
+ if(isNativeAndroid()){
+  /*
+   * Android biometric sign-in reuses the encrypted token held by
+   * SecureBiometricPlugin. Do not revoke that token on an ordinary
+   * device logout, otherwise the next biometric verification will fail.
+   * Remove only the active WebView session. Keep the timestamp so the
+   * 24-hour limit can still be checked on the Login page.
+   */
+  localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(USER_KEY);
+  sessionStorage.removeItem(TOKEN_KEY);
+  sessionStorage.removeItem(USER_KEY);
+  sessionStorage.removeItem(LAST_ACTIVITY_KEY);
+  location.replace("login.html");
+  return;
+ }
+
  try{
   if(token){
    await fetch(API_BASE+"/auth/logout",{
@@ -907,8 +924,6 @@ async function performLogout(askConfirmation=true){
  }catch(error){
   console.warn("Server logout request failed:",error.message);
  }finally{
-  // Clear the encrypted Keystore token as well as temporary web storage.
-  await clearNativeBiometricToken();
   clearSession();
   location.replace("login.html");
  }
