@@ -47,119 +47,24 @@ html,body{
   visibility:visible;
   pointer-events:auto;
   z-index:2;
-}
-
-/* 1. Welcome - Zoom In */
-.slide-frame.anim-zoom.active{
-  animation:zoomIn 1s cubic-bezier(.2,.7,.3,1) both;
-}
-
-@keyframes zoomIn{
-  from{
-    opacity:0;
-    transform:scale(.65);
-  }
-  to{
-    opacity:1;
-    transform:scale(1);
-  }
-}
-
-/* 2. Alibaba - Right to Left */
-.slide-frame.anim-right.active{
-  animation:slideRight .8s cubic-bezier(.22,.61,.36,1) both;
-}
-
-@keyframes slideRight{
-  from{
-    opacity:0;
-    transform:translateX(100%);
-  }
-  to{
-    opacity:1;
-    transform:translateX(0);
-  }
-}
-
-/* 3. Campaign - Bottom to Top */
-.slide-frame.anim-up.active{
   animation:slideUp .8s cubic-bezier(.22,.61,.36,1) both;
 }
+
+/* ALL SLIDES: BOTTOM TO TOP */
 
 @keyframes slideUp{
   from{
     opacity:0;
     transform:translateY(100%);
   }
+
   to{
     opacity:1;
     transform:translateY(0);
   }
 }
 
-/* 4. Income - Left to Right */
-.slide-frame.anim-left.active{
-  animation:slideLeft .8s cubic-bezier(.22,.61,.36,1) both;
-}
-
-@keyframes slideLeft{
-  from{
-    opacity:0;
-    transform:translateX(-100%);
-  }
-  to{
-    opacity:1;
-    transform:translateX(0);
-  }
-}
-
-/* 5. Leader - Fade and Zoom */
-.slide-frame.anim-fade.active{
-  animation:fadeZoom 1s ease both;
-}
-
-@keyframes fadeZoom{
-  from{
-    opacity:0;
-    transform:scale(1.12);
-  }
-  to{
-    opacity:1;
-    transform:scale(1);
-  }
-}
-
-/* 6. Media - Top to Bottom */
-.slide-frame.anim-down.active{
-  animation:slideDown .8s cubic-bezier(.22,.61,.36,1) both;
-}
-
-@keyframes slideDown{
-  from{
-    opacity:0;
-    transform:translateY(-100%);
-  }
-  to{
-    opacity:1;
-    transform:translateY(0);
-  }
-}
-
-/* 7. Referral - Right with Zoom */
-.slide-frame.anim-right-zoom.active{
-  animation:rightZoom .9s cubic-bezier(.2,.7,.3,1) both;
-}
-
-@keyframes rightZoom{
-  from{
-    opacity:0;
-    transform:translateX(70%) scale(.85);
-  }
-  to{
-    opacity:1;
-    transform:translateX(0) scale(1);
-  }
-}
+/* LOADING AND ERROR */
 
 .loading,.error{
   width:100%;
@@ -179,6 +84,8 @@ html,body{
   );
 }
 
+/* REDUCED MOTION */
+
 @media(prefers-reduced-motion:reduce){
   .slide-frame.active{
     animation:none!important;
@@ -190,9 +97,11 @@ html,body{
 <body>
 
 <div class="slider" id="slider">
+
   <div class="loading">
     Loading all Rubalia promotions...
   </div>
+
 </div>
 
 <script>
@@ -201,21 +110,31 @@ html,body{
 /* ================================================
    RUBALIA NETWORK PROMOTION SLIDER
 
-   প্রতিটি ফাইলের আলাদা অ্যানিমেশন।
-   নতুন ফাইল যোগ করতে নিচের তালিকায় যোগ করো।
+   সব স্লাইড নিচ থেকে উপরে উঠবে।
+   প্রতিটি স্লাইড ৬ সেকেন্ড থাকবে।
 ================================================ */
 
+/* PROMOTION FILE LIST */
+
 const SLIDE_FILES = [
-  {file:"a.html", animation:"anim-zoom"},
-  {file:"alibaba.html", animation:"anim-right"},
-  {file:"campain.html", animation:"anim-up"},
-  {file:"income.html", animation:"anim-left"},
-  {file:"leader.html", animation:"anim-fade"},
-  {file:"media.html", animation:"anim-down"},
-  {file:"reffer.html", animation:"anim-right-zoom"}
+
+  {file:"a.html"},
+  {file:"alibaba.html"},
+  {file:"campain.html"},
+  {file:"income.html"},
+  {file:"leader.html"},
+  {file:"media.html"},
+  {file:"reffer.html"}
+
 ];
 
-const SLIDE_DURATION = 4000;
+/* SLIDE DURATION: 6 SECONDS */
+
+const SLIDE_DURATION = 6000;
+
+/* ANIMATION DURATION */
+
+const ANIMATION_DURATION = 800;
 
 const slider = document.getElementById("slider");
 
@@ -223,11 +142,12 @@ let frames = [];
 let currentIndex = 0;
 let slideTimer = null;
 
+
 /* ================================================
    SHOW MESSAGE
 ================================================ */
 
-function showMessage(message, className = "loading"){
+function showMessage(message,className="loading"){
 
   clearTimeout(slideTimer);
 
@@ -239,7 +159,9 @@ function showMessage(message, className = "loading"){
   box.textContent = message;
 
   slider.appendChild(box);
+
 }
+
 
 /* ================================================
    SHOW SLIDE
@@ -257,11 +179,7 @@ function showSlide(index){
 
     frame.classList.toggle("active",active);
 
-    if(!active){
-      frame.style.zIndex = "1";
-    }else{
-      frame.style.zIndex = "2";
-    }
+    frame.style.zIndex = active ? "2" : "1";
 
   });
 
@@ -274,7 +192,9 @@ function showSlide(index){
     );
 
   },SLIDE_DURATION);
+
 }
+
 
 /* ================================================
    BUILD SLIDES
@@ -290,10 +210,12 @@ function buildSlides(){
   currentIndex = 0;
 
   const validSlides = SLIDE_FILES.filter(item =>
+
     item &&
     typeof item.file === "string" &&
     item.file.toLowerCase().endsWith(".html") &&
     item.file.toLowerCase() !== "slider.html"
+
   );
 
   if(!validSlides.length){
@@ -304,13 +226,14 @@ function buildSlides(){
     );
 
     return;
+
   }
 
   validSlides.forEach((item,index)=>{
 
     const frame = document.createElement("iframe");
 
-    frame.className = "slide-frame " + item.animation;
+    frame.className = "slide-frame";
 
     frame.src = "./" + encodeURIComponent(item.file);
 
@@ -346,9 +269,12 @@ function buildSlides(){
 
   });
 
-  /* প্রথমে a.html Zoom In হবে */
+  /* FIRST SLIDE */
+
   showSlide(0);
+
 }
+
 
 /* ================================================
    INITIALIZE
@@ -375,6 +301,7 @@ function initializeSlider(){
   }
 
 }
+
 
 /* ================================================
    START
