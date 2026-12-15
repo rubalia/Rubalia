@@ -70,7 +70,8 @@ body.menu-open{overflow:hidden}
 }
 .header-balance small{font-size:10px;color:#ffe58a}
 .top-menu-bar{
- position:absolute;top:9px;left:9px;z-index:250;pointer-events:none
+ position:absolute;top:50%;left:9px;z-index:250;
+ transform:translateY(-50%);pointer-events:none
 }
 .top-menu-bar .menu-toggle{pointer-events:auto}
 .menu-toggle{
@@ -461,7 +462,7 @@ body.video-guide-open{overflow:hidden}
  .app-brand-name{font-size:13px;letter-spacing:.25px}
  .profile-link{width:34px;height:34px}
  .header-balance{min-width:72px;min-height:32px;padding:0 7px;font-size:12px}
- .top-menu-bar{top:7px;left:8px}
+ .top-menu-bar{top:50%;left:8px;transform:translateY(-50%)}
  .menu-toggle{width:35px;height:35px;font-size:19px}
  .announcement-ticker{height:27px;padding:2px 7px}
  .announcement-window{height:23px}
@@ -562,36 +563,6 @@ body.call-confirm-open{overflow:hidden}
 
 <body>
 
-<header class="app-header">
- <div class="app-brand">
-  <h1 class="app-brand-name">RUBALIA <span>NETWORK</span></h1>
- </div>
- <div class="header-account">
-  <a class="profile-link" id="headerProfile" href="profile.html"
-     aria-label="My Profile" title="My Profile">R</a>
-  <div class="header-balance" id="headerBalance"
-       role="status" aria-label="Available wallet balance">
-   <small>৳</small><span id="headerBalanceValue">--</span>
-  </div>
- </div>
-</header>
-
-<div class="top-menu-bar">
- <button class="menu-toggle" id="menuToggle" type="button"
-         aria-label="Open navigation menu" aria-expanded="false">☰</button>
-</div>
-
-<section class="announcement-ticker" aria-label="Latest announcement">
- <span class="announcement-bell" aria-hidden="true">🔔</span>
- <div class="announcement-window" aria-live="polite">
-  <div class="announcement-track" id="announcementTrack">
-   <span class="announcement-message" id="announcementMessage">
-    Loading latest announcement...
-   </span>
-  </div>
- </div>
-</section>
-
 <div class="drawer-overlay" id="drawerOverlay"></div>
 
 <aside class="sidebar" id="sidebar">
@@ -643,6 +614,35 @@ body.call-confirm-open{overflow:hidden}
    referrerpolicy="strict-origin-when-cross-origin">
   </iframe>
  </section>
+
+ <header class="app-header">
+ <div class="top-menu-bar">
+  <button class="menu-toggle" id="menuToggle" type="button"
+          aria-label="Open navigation menu" aria-expanded="false">☰</button>
+ </div>
+ <div class="app-brand">
+  <h1 class="app-brand-name">RUBALIA <span>NETWORK</span></h1>
+ </div>
+ <div class="header-account">
+  <a class="profile-link" id="headerProfile" href="profile.html"
+     aria-label="My Profile" title="My Profile">R</a>
+  <div class="header-balance" id="headerBalance"
+       role="status" aria-label="Available wallet balance">
+   <small>৳</small><span id="headerBalanceValue">--</span>
+  </div>
+ </div>
+</header>
+
+<section class="announcement-ticker" aria-label="Latest announcement">
+ <span class="announcement-bell" aria-hidden="true">🔔</span>
+ <div class="announcement-window" aria-live="polite">
+  <div class="announcement-track" id="announcementTrack">
+   <span class="announcement-message" id="announcementMessage">
+    Loading latest announcement...
+   </span>
+  </div>
+ </div>
+</section>
 
  <div class="notice" id="notice" role="status"></div>
 
