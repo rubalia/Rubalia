@@ -26,60 +26,57 @@ button,input{font-family:inherit}
 button{cursor:pointer}
 body.menu-open{overflow:hidden}
 
-/* HEADER */
+/* PREMIUM RUBALIA HEADER */
 .app-header{
- position:relative;z-index:10;width:100%;min-height:54px;
- padding:6px 10px 6px 62px;display:flex;align-items:center;
- justify-content:space-between;gap:8px;color:#fff;
- background:linear-gradient(115deg,#06152b,#123b67 48%,#071b36);
- border-bottom:1px solid #8bd8ff55;
- box-shadow:0 4px 0 #041126,0 7px 16px #06152b55,inset 0 1px 0 #ffffff35
+ position:relative;isolation:isolate;z-index:10;width:100%;min-height:94px;
+ padding:12px 14px 12px 66px;display:flex;align-items:center;
+ justify-content:space-between;gap:10px;color:#fff;overflow:hidden;
+ background:linear-gradient(110deg,#03152f 0%,#071d48 46%,#06152e 100%);
+ border:1px solid #f4c84d;border-left:0;border-right:0;
+ border-radius:0 0 18px 18px;
+ box-shadow:0 5px 0 #06112b,0 9px 22px #06152b66,inset 0 1px 0 #ffffff45;
+}
+.app-header:before{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:linear-gradient(105deg,transparent 0 24%,#13caff12 44%,transparent 57%),
+ radial-gradient(ellipse at 50% 110%,#6d25ff55,transparent 55%);
 }
 .app-header:after{
- content:"";position:absolute;inset:0;pointer-events:none;
- background:linear-gradient(180deg,#ffffff13,transparent 48%,#00000018)
+ content:"";position:absolute;left:0;right:0;bottom:0;height:4px;z-index:-1;
+ background:linear-gradient(90deg,#f5c542,#f9f4a4,#06d8ff,#8b38ff,#f5c542);
+ box-shadow:0 0 12px #1bdcff99;
 }
-.app-brand{
- min-width:0;display:flex;align-items:center;position:relative;z-index:1
-}
+.app-brand{min-width:0;display:flex;align-items:center;gap:8px;position:relative;z-index:1;flex:1}
+.brand-crown{width:27px;height:27px;flex:0 0 auto;color:#ffd34d;filter:drop-shadow(0 2px 3px #0008)}
 .app-brand-name{
- margin:0;color:#f5f8ff;font-size:clamp(13px,2.2vw,19px);
- font-weight:900;letter-spacing:.65px;white-space:nowrap;
- overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 2px #0008
+ margin:0;color:#f8faff;font-size:clamp(15px,3.4vw,25px);
+ font-weight:950;letter-spacing:.45px;line-height:1.05;white-space:nowrap;
+ text-shadow:0 2px 3px #0009
 }
-.app-brand-name span{color:#35e39a;text-shadow:0 1px 5px #1c9c71}
-.header-account{
- display:flex;align-items:center;justify-content:flex-end;
- gap:8px;flex-shrink:0;position:relative;z-index:1
-}
+.app-brand-name span{color:#ffd34d;text-shadow:0 1px 7px #e7a80088}
+.app-brand-tagline{display:block;margin-top:5px;color:#f0e9d6;font-size:clamp(8px,1.8vw,11px);font-weight:700;letter-spacing:.45px;white-space:nowrap}
+.header-account{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-shrink:0;position:relative;z-index:1}
 .profile-link{
- display:flex;align-items:center;justify-content:center;
- width:39px;height:39px;overflow:hidden;border-radius:50%;
- border:2px solid #ffe58a;
- background:linear-gradient(145deg,#fff0a5,#f4b83d 55%,#a96a13);
- box-shadow:0 3px 0 #805018,0 5px 9px #0005,inset 0 2px 4px #fff9;
- color:#17233a;font-size:14px;font-weight:900
+ display:flex;align-items:center;justify-content:center;width:43px;height:43px;overflow:hidden;
+ border-radius:50%;border:2px solid #ffe58a;background:linear-gradient(145deg,#fff0a5,#f4b83d 55%,#a96a13);
+ box-shadow:0 0 0 2px #ffffff22,0 3px 0 #805018,0 5px 9px #0005;color:#17233a;font-size:14px;font-weight:900
 }
 .profile-link img{width:100%;height:100%;object-fit:cover}
 .header-balance{
- min-width:82px;min-height:36px;display:flex;align-items:center;
- justify-content:center;gap:5px;padding:0 9px;border:1px solid #50e5d2;
- border-radius:9px;color:#8ffff0;background:linear-gradient(145deg,#061a2c,#0b3d50);
- box-shadow:0 3px 0 #031522,0 5px 9px #0005,inset 0 1px 4px #ffffff25;
- font-size:14px;font-weight:900;white-space:nowrap
+ min-width:105px;min-height:43px;display:flex;align-items:center;justify-content:center;gap:6px;
+ padding:0 10px;border:1px solid #12e7d2;border-radius:13px;color:#a4fff2;
+ background:linear-gradient(145deg,#061a2c,#0b3d50);box-shadow:0 0 0 2px #00d5c522,0 3px 0 #031522,0 5px 10px #0006,inset 0 1px 5px #ffffff2a;
+ font-size:clamp(11px,2.8vw,15px);font-weight:950;white-space:nowrap
 }
-.header-balance small{font-size:10px;color:#ffe58a}
-.top-menu-bar{
- position:absolute;top:50%;left:9px;z-index:250;
- transform:translateY(-50%);pointer-events:none
-}
+.header-balance small{font-size:15px;color:#ffe16b;font-weight:950}
+.top-menu-bar{position:absolute;top:50%;left:12px;z-index:250;transform:translateY(-50%);pointer-events:none}
 .top-menu-bar .menu-toggle{pointer-events:auto}
 .menu-toggle{
- width:38px;height:38px;border:1px solid #91d8ff;border-radius:10px;
- color:#fff;background:linear-gradient(145deg,#3b8ac0,#15517e 48%,#082b4b);
- font-size:21px;cursor:pointer;
- box-shadow:0 4px 0 #041b31,0 6px 10px #0006,inset 0 2px 4px #ffffff55
+ width:42px;height:42px;display:grid;place-items:center;border:1px solid #13d9ff;border-radius:12px;
+ color:#fff;background:linear-gradient(145deg,#0b4c83,#09284d 58%,#061a35);font-size:0;cursor:pointer;
+ box-shadow:0 0 0 2px #16bfff25,0 4px 0 #041326,0 6px 12px #0007,inset 0 2px 5px #ffffff45
 }
+.menu-toggle svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round}
 .menu-toggle:active{transform:translateY(2px)}
 
 /* ANNOUNCEMENT */
@@ -134,26 +131,23 @@ body.menu-open{overflow:hidden}
  color:#fff;background:#ffffff1a;font-size:22px;cursor:pointer
 }
 .menu-title{
- color:#c8b5e9;font-size:10px;font-weight:bold;
+ color:#d8c9f5;font-size:11px;font-weight:900;
  padding:15px 12px 8px;letter-spacing:1.5px
 }
 .menu a{
  display:flex;align-items:center;gap:13px;padding:13px 12px;
- margin:3px 0;border-radius:9px;color:#eee8fa;font-size:13px;
- border-bottom:1px solid #ffffff14
+ margin:3px 0;border-radius:11px;color:#f5efff;font-size:15px;font-weight:800;letter-spacing:.1px;
+ border-bottom:1px solid #ffffff18;min-height:57px
 }
 .menu a:hover,.menu a.active{
  background:linear-gradient(100deg,#e64c9a,#a14de0);color:#fff
 }
-.menu-icon{width:23px;text-align:center;font-size:17px}
+.menu-icon{width:27px;height:27px;flex:0 0 27px;display:grid;place-items:center;color:#e9ddff}
+.menu-icon svg{width:21px;height:21px;display:block;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.menu a.active .menu-icon,.menu a:hover .menu-icon{color:#fff}
 
 /* MAIN DASHBOARD */
-main{
- width:100%;
- max-width:900px;
- margin:0 auto;
- padding:8px 12px 14px;
-}
+main{width:100%;max-width:none;margin:0 auto;padding:0 0 14px}
 
 /* EXISTING PROMOTIONAL SLIDER */
 .slider-frame{
@@ -164,37 +158,6 @@ main{
 }
 .slider-frame iframe{
  display:block;width:100%;height:100%;border:0;background:transparent
-}
-
-/* VIDEO BANNER SLIDER - REDUCED SIZE */
-.video-slider-frame{
- display:block;
- position:relative;
- width:100%;
- height:70px;
- min-height:70px;
- margin:0 0 5px;
- padding:0;
- overflow:hidden;
- border-radius:7px;
- background:#071b36;
- box-shadow:0 3px 9px #27123d25;
- isolation:isolate;
-}
-.video-slider-frame iframe{
- display:block;
- position:absolute;
- inset:0;
- width:100%;
- height:100%;
- min-height:0;
- margin:0;
- padding:0;
- border:0;
- overflow:hidden;
- background:#071b36;
- touch-action:pan-x;
- overscroll-behavior:none;
 }
 
 /* NOTICE */
@@ -382,44 +345,6 @@ body.referral-open{overflow:hidden}
 }
 
 
-/* DASHBOARD VIDEO POPUP - OUTSIDE THE SMALL SLIDER IFRAME */
-.video-guide-modal{
- position:fixed;inset:0;z-index:10000;display:none;
- align-items:center;justify-content:center;padding:16px;
- background:rgba(0,0,0,.88);
-}
-.video-guide-modal.open{display:flex}
-.video-guide-panel{
- position:relative;width:min(920px,100%);overflow:hidden;
- border:1px solid #d6ad55;border-radius:14px;
- background:#071b36;box-shadow:0 15px 55px #000a;
-}
-.video-guide-head{
- min-height:48px;padding:10px 58px 10px 15px;
- display:flex;align-items:center;color:#ffe6a3;
- font-size:14px;font-weight:800;
- background:linear-gradient(110deg,#071b36,#173b65);
-}
-.video-guide-close{
- position:absolute;right:9px;top:7px;width:34px;height:34px;
- border:1px solid #d6ad55;border-radius:50%;
- background:#172e4d;color:#fff;font-size:23px;line-height:1;
- cursor:pointer;z-index:2;
-}
-.video-guide-area{
- width:100%;aspect-ratio:16/9;display:flex;align-items:center;
- justify-content:center;background:#000;color:#ffe6a3;
- text-align:center;font-size:14px;line-height:1.6;padding:20px;
-}
-.video-guide-area iframe{display:block;width:100%;height:100%;border:0}
-body.video-guide-open{overflow:hidden}
-@media(max-width:500px){
- .video-guide-modal{padding:10px}
- .video-guide-panel{border-radius:10px}
- .video-guide-head{min-height:42px;font-size:12px}
-}
-
-
 /* AUTOMATIC REFERRAL CAMPAIGN OVERLAY */
 .referral-campaign-overlay{
  position:fixed;inset:0;z-index:20000;display:none;
@@ -458,29 +383,22 @@ body.video-guide-open{overflow:hidden}
 
 /* RESPONSIVE */
 @media(max-width:700px){
- .app-header{min-height:49px;padding:5px 7px 5px 54px;gap:5px}
- .app-brand-name{font-size:13px;letter-spacing:.25px}
- .profile-link{width:34px;height:34px}
- .header-balance{min-width:72px;min-height:32px;padding:0 7px;font-size:12px}
+ .app-header{min-height:88px;padding:10px 8px 10px 58px;gap:6px}
+ .app-brand{gap:5px}
+ .brand-crown{width:20px;height:20px}
+ .app-brand-name{font-size:clamp(13px,3.6vw,18px);letter-spacing:.1px}
+ .app-brand-tagline{font-size:8px;margin-top:4px}
+ .profile-link{width:36px;height:36px}
+ .header-account{gap:5px}
+ .header-balance{min-width:83px;min-height:37px;padding:0 7px;font-size:11px;border-radius:10px}
+ .header-balance small{font-size:12px}
  .top-menu-bar{top:50%;left:8px;transform:translateY(-50%)}
- .menu-toggle{width:35px;height:35px;font-size:19px}
+ .menu-toggle{width:39px;height:39px}
  .announcement-ticker{height:27px;padding:2px 7px}
  .announcement-window{height:23px}
 
- main{
-  width:100%;
-  max-width:100%;
-  padding:7px 7px 11px;
- }
-
- .slider-frame{margin-bottom:7px;border-radius:8px}
-
- .video-slider-frame{
-  height:45px;
-  min-height:45px;
-  margin-bottom:4px;
-  border-radius:5px;
- }
+ main{width:100%;max-width:100%;padding:0 0 11px}
+ .slider-frame{margin:7px 7px;border-radius:8px;width:calc(100% - 14px)}
 
  .product-category-frame{margin-bottom:8px;border-radius:12px}
  .section-heading{padding:0 5px}
@@ -499,10 +417,11 @@ body.video-guide-open{overflow:hidden}
  .buy-btn{padding:8px 7px;font-size:8px;border-radius:7px}
 }
 @media(max-width:360px){
- .app-header{padding-left:50px}
- .app-brand-name{font-size:11px}
- .profile-link{width:31px;height:31px}
- .header-balance{min-width:65px;font-size:11px}
+ .app-header{padding-left:52px;min-height:82px}
+ .app-brand-name{font-size:12px}
+ .brand-crown{display:none}
+ .profile-link{width:32px;height:32px}
+ .header-balance{min-width:75px;font-size:10px}
  .item-image{height:88px}
  .item-body{padding:5px;gap:5px}
  .item-title{font-size:10px}
@@ -574,22 +493,22 @@ body.call-confirm-open{overflow:hidden}
 
  <div class="menu-title">MAIN MENU</div>
  <nav class="menu">
-  <a href="dashboard.html" class="active"><span class="menu-icon">⌂</span>Dashboard</a>
-  <a href="profile.html"><span class="menu-icon">♙</span>My Profile</a>
-  <a href="packages.html"><span class="menu-icon">▣</span>Packages</a>
-  <a href="orders.html"><span class="menu-icon">▤</span>My Orders</a>
-  <a href="team.html"><span class="menu-icon">♧</span>My Team</a>
-  <a href="income.html"><span class="menu-icon">৳</span>Income Details</a>
-  <a href="wallet.html"><span class="menu-icon">◈</span>My Wallet</a>
-  <a href="withdraw.html"><span class="menu-icon">⇧</span>Withdraw</a>
-  <a href="#" id="referralOpenLink"><span class="menu-icon">🔗</span>রেফার করুন</a>
+  <a href="dashboard.html" class="active"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span>Dashboard</a>
+  <a href="profile.html"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2z"/></svg></span>My Profile</a>
+  <a href="packages.html"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 8h8v8H8z"/></svg></span>Packages</a>
+  <a href="orders.html"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 3h8l4 4v14H4V3z"/><path d="M8 3v5h8V3M8 13h8M8 17h8"/></svg></span>My Orders</a>
+  <a href="team.html"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="6" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="12" r="3"/><path d="M12 9v12m-5 0h10"/></svg></span>My Team</a>
+  <a href="income.html"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 9h16M8 5c6 0 7 3 7 7s-2 7-7 7"/></svg></span>Income Details</a>
+  <a href="wallet.html"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 2 10 10-10 10L2 12z"/><path d="m12 7 5 5-5 5-5-5z"/></svg></span>My Wallet</a>
+  <a href="withdraw.html"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M5 21h14"/></svg></span>Withdraw</a>
+  <a href="#" id="referralOpenLink"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.1 0l3-3a5 5 0 0 0-7.1-7.1l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.1 0l-3 3A5 5 0 0 0 11 21.1l1.7-1.7"/></svg></span>রেফার করুন</a>
  </nav>
 
  <div class="menu-title">ACCOUNT</div>
  <nav class="menu">
-  <a href="settings.html"><span class="menu-icon">⚙</span>Settings</a>
-  <a href="contact.html"><span class="menu-icon">✉</span>Contact Support</a>
-  <a href="#" id="logoutLink"><span class="menu-icon">↪</span>Logout</a>
+  <a href="settings.html"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.6a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.6-1.4-2.4 1.4-1.1a8 8 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.6a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.6 1.4 2.4-1.4 1.1a8 8 0 0 1 0 1.8z"/></svg></span>Settings</a>
+  <a href="contact.html"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>Contact Support</a>
+  <a href="#" id="logoutLink"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 17 15 12 10 7M15 12H3"/><path d="M13 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg></span>Logout</a>
  </nav>
 </aside>
 
@@ -598,10 +517,13 @@ body.call-confirm-open{overflow:hidden}
  <header class="app-header">
  <div class="top-menu-bar">
   <button class="menu-toggle" id="menuToggle" type="button"
-          aria-label="Open navigation menu" aria-expanded="false">☰</button>
+          aria-label="Open navigation menu" aria-expanded="false">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+  </button>
  </div>
  <div class="app-brand">
-  <h1 class="app-brand-name">RUBALIA <span>NETWORK</span></h1>
+  <svg class="brand-crown" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M3 24 1 9l8 6 7-11 7 11 8-6-2 15H3Zm2 3h22v3H5z"/><circle cx="2" cy="8" r="2" fill="currentColor"/><circle cx="16" cy="3" r="2" fill="currentColor"/><circle cx="30" cy="8" r="2" fill="currentColor"/></svg>
+  <div><h1 class="app-brand-name">RUBALIA <span>NETWORK</span></h1><small class="app-brand-tagline">Business&nbsp; | &nbsp;E-Commerce&nbsp; | &nbsp;Network</small></div>
  </div>
  <div class="header-account">
   <a class="profile-link" id="headerProfile" href="profile.html"
@@ -620,19 +542,7 @@ body.call-confirm-open{overflow:hidden}
           referrerpolicy="strict-origin-when-cross-origin"></iframe>
  </section>
 
- <section class="video-slider-frame"
-          aria-label="RUBALIA video banner slider">
-  <iframe
-   src="video/video-slider.html"
-   title="RUBALIA Video Banner Slider"
-   loading="eager"
-   scrolling="no"
-   frameborder="0"
-   allow="autoplay; encrypted-media; picture-in-picture"
-   allowfullscreen
-   referrerpolicy="strict-origin-when-cross-origin">
-  </iframe>
- </section>
+
 
 
 
@@ -733,22 +643,6 @@ body.call-confirm-open{overflow:hidden}
   </div>
  </section>
 </div>
-
-<!-- VIDEO GUIDE POPUP: rendered in the dashboard, not inside the 45px/70px iframe -->
-<div class="video-guide-modal" id="videoGuideModal"
-     aria-hidden="true">
- <section class="video-guide-panel" role="dialog" aria-modal="true"
-          aria-labelledby="videoGuideTitle">
-  <div class="video-guide-head" id="videoGuideTitle">RUBALIA Video Guide</div>
-  <button class="video-guide-close" id="videoGuideClose" type="button"
-          aria-label="Close video">×</button>
-  <div class="video-guide-area" id="videoGuideArea">
-   ভিডিও লিংক পাওয়া যায়নি। ব্যানার ফাইলের YOUTUBE_URL-এ ভিডিও লিংক যোগ করুন।
-  </div>
- </section>
-</div>
-
-
 
 <!-- FLOATING SUPPORT / CALL SHORTCUTS -->
 <div class="quick-contact" aria-label="RUBALIA quick contact">
@@ -1068,87 +962,6 @@ sidebar.querySelectorAll("a").forEach(link=>{
  if(link.id!=="logoutLink")link.addEventListener("click",closeMenu);
 });
 
-
-/* DASHBOARD VIDEO POPUP HANDLER */
-const videoSliderFrame=document.querySelector(".video-slider-frame iframe");
-const videoGuideModal=$("videoGuideModal");
-const videoGuideArea=$("videoGuideArea");
-const videoGuideTitle=$("videoGuideTitle");
-const videoGuideClose=$("videoGuideClose");
-
-function getSafeYouTubeEmbedURL(value){
- if(typeof value!=="string"||!value.trim())return "";
- try{
-  const url=new URL(value.trim());
-  const host=url.hostname.toLowerCase().replace(/^www\./,"");
-  let videoId="";
-  if(host==="youtu.be"){
-   videoId=url.pathname.split("/").filter(Boolean)[0]||"";
-  }else if(host==="youtube.com"||host==="m.youtube.com"||host==="youtube-nocookie.com"){
-   if(url.pathname==="/watch")videoId=url.searchParams.get("v")||"";
-   else{
-    const match=url.pathname.match(/^\/(?:embed|shorts)\/([A-Za-z0-9_-]{6,})/);
-    if(match)videoId=match[1];
-   }
-  }
-  if(!/^[A-Za-z0-9_-]{6,}$/.test(videoId))return "";
-  return "https://www.youtube-nocookie.com/embed/"+videoId+
-   "?autoplay=1&rel=0&playsinline=1";
- }catch(error){
-  return "";
- }
-}
-
-function closeVideoGuide(){
- videoGuideModal.classList.remove("open");
- videoGuideModal.setAttribute("aria-hidden","true");
- document.body.classList.remove("video-guide-open");
- videoGuideArea.replaceChildren();
- videoGuideArea.textContent="ভিডিও বন্ধ করা হয়েছে।";
-}
-
-function openVideoGuide(title,url){
- videoGuideTitle.textContent=title||"RUBALIA Video Guide";
- videoGuideArea.replaceChildren();
- const embedURL=getSafeYouTubeEmbedURL(url);
- if(embedURL){
-  const player=document.createElement("iframe");
-  player.src=embedURL;
-  player.title=title||"RUBALIA Video Guide";
-  player.allow="autoplay; encrypted-media; picture-in-picture";
-  player.allowFullscreen=true;
-  player.referrerPolicy="strict-origin-when-cross-origin";
-  videoGuideArea.appendChild(player);
- }else{
-  videoGuideArea.textContent=
-   "এই ব্যানারের ভিডিও লিংক এখনো যোগ করা হয়নি। সংশ্লিষ্ট banner HTML ফাইলের YOUTUBE_URL-এ YouTube লিংক বসাতে হবে।";
- }
- videoGuideModal.classList.add("open");
- videoGuideModal.setAttribute("aria-hidden","false");
- document.body.classList.add("video-guide-open");
- videoGuideClose.focus();
-}
-
-videoGuideClose.addEventListener("click",closeVideoGuide);
-videoGuideModal.addEventListener("click",event=>{
- if(event.target===videoGuideModal)closeVideoGuide();
-});
-document.addEventListener("keydown",event=>{
- if(event.key==="Escape"&&videoGuideModal.classList.contains("open")){
-  closeVideoGuide();
- }
-});
-
-/* Accept messages only from the dashboard's own video-slider iframe. */
-window.addEventListener("message",event=>{
- if(!videoSliderFrame||event.origin!==location.origin||
-    event.source!==videoSliderFrame.contentWindow)return;
- const data=event.data;
- if(!data||data.type!=="RUBALIA_OPEN_VIDEO")return;
- const title=String(data.title||"RUBALIA Video Guide").slice(0,100);
- const url=typeof data.url==="string"?data.url:"";
- openVideoGuide(title,url);
-});
 
 /* HELPERS */
 function safeImageURL(value){
