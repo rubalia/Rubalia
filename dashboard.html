@@ -503,20 +503,38 @@ body.call-confirm-open{overflow:hidden}
  position:absolute;inset:0;display:block;z-index:4;
  pointer-events:none;
 }
-/* Member photo is clipped to the existing shield artwork: no extra round avatar. */
+/* One profile photo inside the shield already printed in the header artwork.
+   Keep the shield's gold outer frame visible; do not draw a second badge. */
 .profile-link{
- position:absolute;left:66.0%;top:49%;
+ position:absolute;
+ left:65.9%;
+ top:37%;
  transform:translate(-50%,-50%);
- display:flex;width:9.35%;height:63%;
- align-items:center;justify-content:center;overflow:hidden;
- border:2px solid #f8d66c;border-radius:0;
- clip-path:polygon(50% 0%,94% 22%,89% 66%,50% 100%,11% 66%,6% 22%);
- background:linear-gradient(145deg,#fff0a5,#f4b83d 55%,#a96a13);
- box-shadow:0 0 12px #ffd34d99;
- color:#17233a;font-size:clamp(12px,2vw,24px);font-weight:900;
+ display:flex;
+ width:6.15%;
+ height:34%;
+ align-items:center;
+ justify-content:center;
+ overflow:hidden;
+ border:0;
+ border-radius:0;
+ clip-path:polygon(50% 0%,91% 20%,87% 66%,50% 100%,13% 66%,9% 20%);
+ background:#10254b;
+ box-shadow:none;
+ color:#fff;
+ font-size:clamp(10px,1.7vw,20px);
+ font-weight:900;
  pointer-events:auto;
 }
-.profile-link img{display:block;width:100%;height:100%;object-fit:cover;border-radius:0;clip-path:inherit}
+.profile-link img{
+ display:block;
+ width:100%;
+ height:100%;
+ object-fit:cover;
+ border:0;
+ border-radius:0;
+ clip-path:inherit;
+}
 .header-balance{
  position:absolute;right:2.5%;top:50%;transform:translateY(-50%);
  width:23.3%;height:48%;min-width:82px;min-height:39px;
@@ -534,14 +552,14 @@ body.call-confirm-open{overflow:hidden}
 @media(max-width:700px){
  .app-header{height:94px;min-height:94px;background-size:100% 100%}
  .top-menu-bar{left:.6%;top:19%;width:10.5%;height:62%}
- .profile-link{width:9.35%;height:63%;border-width:1px}
+ .profile-link{width:6.15%;height:34%}
  .header-balance{right:2.5%;width:23.5%;height:47%;min-width:80px;min-height:38px;gap:3px;padding:0 4px;font-size:clamp(9px,2.8vw,12px);border-radius:10px}
  .header-balance small svg{width:17px}
 }
 @media(max-width:360px){
  .app-header{height:88px;min-height:88px}
  .header-balance{min-width:72px;font-size:9px}
- .profile-link{width:9.35%;height:63%}
+ .profile-link{width:6.15%;height:34%}
 }
 
 </style>
@@ -1124,7 +1142,9 @@ function updateProfile(user){
  const profile=$("headerProfile");
  const avatar=safeImageURL(
   user.avatar_url||user.avatarUrl||user.profile_image||
-  user.photo_url||user.profile_picture
+  user.photo_url||user.profile_picture||user.profilePicture||
+  user.profile_photo||user.profilePhoto||user.image_url||user.avatar||
+  user.photo
  );
  const name=String(user.full_name||user.fullName||"R").trim();
  const initials=name.split(/\s+/).slice(0,2)
