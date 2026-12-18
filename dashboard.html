@@ -56,12 +56,6 @@ body.menu-open{overflow:hidden}
 .app-brand-name span{color:#ffd34d;text-shadow:0 1px 7px #e7a80088}
 .app-brand-tagline{display:block;margin-top:5px;color:#f0e9d6;font-size:clamp(8px,1.8vw,11px);font-weight:700;letter-spacing:.45px;white-space:nowrap}
 .header-account{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-shrink:0;position:relative;z-index:1}
-.profile-link{
- display:flex;align-items:center;justify-content:center;width:43px;height:43px;overflow:hidden;
- border-radius:50%;border:2px solid #ffe58a;background:linear-gradient(145deg,#fff0a5,#f4b83d 55%,#a96a13);
- box-shadow:0 0 0 2px #ffffff22,0 3px 0 #805018,0 5px 9px #0005;color:#17233a;font-size:14px;font-weight:900
-}
-.profile-link img{width:100%;height:100%;object-fit:cover}
 .header-balance{
  min-width:105px;min-height:43px;display:flex;align-items:center;justify-content:center;gap:6px;
  padding:0 10px;border:1px solid #12e7d2;border-radius:13px;color:#a4fff2;
@@ -388,7 +382,6 @@ body.referral-open{overflow:hidden}
  .brand-crown{width:20px;height:20px}
  .app-brand-name{font-size:clamp(13px,3.6vw,18px);letter-spacing:.1px}
  .app-brand-tagline{font-size:8px;margin-top:4px}
- .profile-link{width:36px;height:36px}
  .header-account{gap:5px}
  .header-balance{min-width:83px;min-height:37px;padding:0 7px;font-size:11px;border-radius:10px}
  .header-balance small{font-size:12px}
@@ -420,7 +413,6 @@ body.referral-open{overflow:hidden}
  .app-header{padding-left:52px;min-height:82px}
  .app-brand-name{font-size:12px}
  .brand-crown{display:none}
- .profile-link{width:32px;height:32px}
  .header-balance{min-width:75px;font-size:10px}
  .item-image{height:88px}
  .item-body{padding:5px;gap:5px}
@@ -503,38 +495,7 @@ body.call-confirm-open{overflow:hidden}
  position:absolute;inset:0;display:block;z-index:4;
  pointer-events:none;
 }
-/* One profile photo inside the shield already printed in the header artwork.
-   Keep the shield's gold outer frame visible; do not draw a second badge. */
-.profile-link{
- position:absolute;
- left:65.9%;
- top:37%;
- transform:translate(-50%,-50%);
- display:flex;
- width:6.15%;
- height:34%;
- align-items:center;
- justify-content:center;
- overflow:hidden;
- border:0;
- border-radius:0;
- clip-path:polygon(50% 0%,91% 20%,87% 66%,50% 100%,13% 66%,9% 20%);
- background:#10254b;
- box-shadow:none;
- color:#fff;
- font-size:clamp(10px,1.7vw,20px);
- font-weight:900;
- pointer-events:auto;
-}
-.profile-link img{
- display:block;
- width:100%;
- height:100%;
- object-fit:cover;
- border:0;
- border-radius:0;
- clip-path:inherit;
-}
+/* Member photo is clipped to the existing shield artwork: no extra round avatar. */
 .header-balance{
  position:absolute;right:2.5%;top:50%;transform:translateY(-50%);
  width:23.3%;height:48%;min-width:82px;min-height:39px;
@@ -552,15 +513,13 @@ body.call-confirm-open{overflow:hidden}
 @media(max-width:700px){
  .app-header{height:94px;min-height:94px;background-size:100% 100%}
  .top-menu-bar{left:.6%;top:19%;width:10.5%;height:62%}
- .profile-link{width:6.15%;height:34%}
  .header-balance{right:2.5%;width:23.5%;height:47%;min-width:80px;min-height:38px;gap:3px;padding:0 4px;font-size:clamp(9px,2.8vw,12px);border-radius:10px}
  .header-balance small svg{width:17px}
 }
 @media(max-width:360px){
  .app-header{height:88px;min-height:88px}
  .header-balance{min-width:72px;font-size:9px}
- .profile-link{width:6.15%;height:34%}
-}
+ }
 
 </style>
 </head>
@@ -610,9 +569,7 @@ body.call-confirm-open{overflow:hidden}
    <h1 class="app-brand-name">RUBALIA <span>NETWORK</span></h1>
   </div>
   <div class="header-account">
-   <a class="profile-link" id="headerProfile" href="profile.html"
-      aria-label="My Profile" title="My Profile">R</a>
-   <div class="header-balance" id="headerBalance"
+<div class="header-balance" id="headerBalance"
         role="status" aria-label="Available wallet balance">
     <small aria-hidden="true">
      <svg viewBox="0 0 32 32"><path d="M5 9.5h20a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-16a3 3 0 0 1 3-3h18v4H5z" fill="currentColor"/><path d="M21 15h9v8h-9a4 4 0 0 1 0-8z" fill="#fff0a0"/><circle cx="22" cy="19" r="1.3" fill="#7c5200"/></svg>
@@ -1137,31 +1094,6 @@ async function fetchJSON(path,token=sessionToken){
  return data;
 }
 
-/* PROFILE */
-function updateProfile(user){
- const profile=$("headerProfile");
- const avatar=safeImageURL(
-  user.avatar_url||user.avatarUrl||user.profile_image||
-  user.photo_url||user.profile_picture||user.profilePicture||
-  user.profile_photo||user.profilePhoto||user.image_url||user.avatar||
-  user.photo
- );
- const name=String(user.full_name||user.fullName||"R").trim();
- const initials=name.split(/\s+/).slice(0,2)
-  .map(word=>word[0]||"").join("").toUpperCase()||"R";
-
- if(avatar){
-  const image=document.createElement("img");
-  image.src=avatar;
-  image.alt=name;
-  image.referrerPolicy="no-referrer";
-  image.onerror=()=>{profile.textContent=initials;};
-  profile.replaceChildren(image);
- }else{
-  profile.textContent=initials;
- }
-}
-
 /* WALLET */
 async function loadWalletBalance(){
  const balanceElement=$("headerBalanceValue");
@@ -1218,28 +1150,12 @@ async function verifySession(){
  // Show the campaign immediately after account verification,
  // without waiting for profile or wallet requests.
  showReferralCampaignOncePerAppSession();
-
- try{
-  const profileData=await fetchJSON("/profile");
-  if(profileData.profile)user={...user,...profileData.profile};
- }catch(error){
-  console.warn("Extended profile data unavailable:",error.message);
-  const cached=getStoredUser()||{};
-  if(!user.avatar_url&&!user.avatarUrl&&!user.profile_image&&
-     !user.photo_url&&!user.profile_picture){
-   user.avatar_url=cached.avatar_url||"";
-  }
- }
-
- updateProfile(user);
  const savedUser={
   id:user.id,
   full_name:user.full_name||user.fullName||"",
   email:user.email||"",
   role:user.role||"",
-  status:user.status||"",
-  avatar_url:user.avatar_url||user.avatarUrl||
-   user.profile_image||user.photo_url||user.profile_picture||""
+  status:user.status||""
  };
  saveSession(token,savedUser);
 
