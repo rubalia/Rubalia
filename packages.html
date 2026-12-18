@@ -15,7 +15,7 @@
  --gold:#d6ad55;
  --orange:#f57224;
  --red:#e53955;
- --bg:#f1f2f5;
+ --bg:#ffffff;
  --white:#fff;
  --text:#212121;
  --muted:#757575;
@@ -24,21 +24,18 @@
 }
 
 *{box-sizing:border-box}
-
 html{scroll-behavior:smooth}
 
 body{
  margin:0;
  font-family:Arial,Helvetica,sans-serif;
- background:var(--bg);
+ background:#fff;
  color:var(--text);
  min-height:100vh;
 }
 
 a{text-decoration:none;color:inherit}
 button,input{font:inherit}
-
-/* HEADER */
 
 .app-header{
  position:sticky;
@@ -50,9 +47,10 @@ button,input{font:inherit}
  align-items:center;
  justify-content:space-between;
  gap:10px;
- background:linear-gradient(110deg,var(--navy),var(--navy2));
- color:white;
- box-shadow:0 2px 8px rgba(0,0,0,.13);
+ background:#fff;
+ color:var(--navy);
+ border-bottom:1px solid #eee;
+ box-shadow:0 2px 8px rgba(0,0,0,.05);
 }
 
 .header-left{
@@ -65,10 +63,10 @@ button,input{font:inherit}
 .back-button{
  width:38px;
  height:38px;
- border:1px solid rgba(255,255,255,.25);
+ border:1px solid #ddd;
  border-radius:9px;
- background:rgba(255,255,255,.09);
- color:white;
+ background:#fff;
+ color:var(--navy);
  font-size:23px;
  cursor:pointer;
  flex-shrink:0;
@@ -100,30 +98,29 @@ button,input{font:inherit}
  font-weight:900;
  letter-spacing:.5px;
  white-space:nowrap;
+ color:var(--navy);
 }
 
-.brand-text span{color:#ffd54f}
+.brand-text span{color:#c18c20}
 
 .brand-text small{
  display:block;
  font-size:8px;
  letter-spacing:2.5px;
- color:#d8e7f8;
+ color:#777;
  margin-top:3px;
 }
 
 .orders-button{
  padding:10px 12px;
- border:1px solid rgba(0,180,255,.65);
+ border:1px solid #dce5ef;
  border-radius:9px;
- background:#0757a9;
- color:white;
+ background:#f4f7fb;
+ color:var(--navy);
  font-size:11px;
  font-weight:bold;
  white-space:nowrap;
 }
-
-/* MAIN */
 
 main{
  width:100%;
@@ -131,8 +128,6 @@ main{
  margin:auto;
  padding:15px 14px 45px;
 }
-
-/* CATEGORY TITLE */
 
 .category-heading{
  display:flex;
@@ -166,8 +161,6 @@ main{
  white-space:nowrap;
 }
 
-/* SEARCH BAR */
-
 .search-section{
  display:flex;
  gap:8px;
@@ -185,7 +178,6 @@ main{
  border:1px solid #ddd;
  border-radius:30px;
  background:white;
- box-shadow:0 2px 5px rgba(0,0,0,.035);
 }
 
 .search-icon{
@@ -203,8 +195,6 @@ main{
  font-size:13px;
  color:#333;
 }
-
-.search-box input::placeholder{color:#999}
 
 .search-btn{
  height:39px;
@@ -235,8 +225,6 @@ main{
  cursor:wait;
 }
 
-/* RESULTS BAR */
-
 .results-bar{
  display:flex;
  align-items:center;
@@ -254,16 +242,12 @@ main{
  color:#888;
 }
 
-/* PRODUCT GRID */
-
 .package-grid{
  display:grid;
  grid-template-columns:repeat(2,minmax(0,1fr));
  gap:10px;
  align-items:start;
 }
-
-/* PRODUCT CARD */
 
 .item-card{
  min-width:0;
@@ -280,8 +264,6 @@ main{
  box-shadow:0 5px 13px rgba(0,0,0,.09);
 }
 
-/* PRODUCT IMAGE */
-
 .item-image{
  width:100%;
  aspect-ratio:1/1;
@@ -289,7 +271,7 @@ main{
  display:flex;
  align-items:center;
  justify-content:center;
- background:#fff;
+ background:#f8f8f8;
  position:relative;
 }
 
@@ -311,15 +293,12 @@ main{
  font-size:45px;
 }
 
-/* PRODUCT INFORMATION */
-
 .item-info{
  padding:7px 10px 9px;
 }
 
 .item-name{
- min-height:0;
- margin:0 0 5px;
+ margin:0 0 4px;
  color:#292929;
  font-size:12px;
  font-weight:500;
@@ -335,7 +314,7 @@ main{
  color:#e53955;
  font-size:19px;
  font-weight:800;
- margin:0 0 5px;
+ margin:0 0 4px;
  line-height:1.2;
 }
 
@@ -344,7 +323,7 @@ main{
  align-items:center;
  justify-content:space-between;
  gap:5px;
- margin-bottom:6px;
+ margin-bottom:5px;
  color:#777;
  font-size:10px;
  line-height:1.3;
@@ -360,10 +339,8 @@ main{
 .product-divider{
  height:1px;
  background:#f0f0f0;
- margin-bottom:7px;
+ margin-bottom:6px;
 }
-
-/* BUY BUTTON */
 
 .buy-btn{
  width:100%;
@@ -375,7 +352,6 @@ main{
  font-size:11px;
  font-weight:900;
  cursor:pointer;
- transition:.2s;
 }
 
 .buy-btn:active{transform:scale(.97)}
@@ -384,8 +360,6 @@ main{
  background:#bbb;
  cursor:not-allowed;
 }
-
-/* EMPTY / LOADING STATES */
 
 .state-box{
  grid-column:1/-1;
@@ -426,8 +400,6 @@ main{
  cursor:pointer;
 }
 
-/* NOTICE */
-
 .notice{
  display:none;
  margin:0 0 13px;
@@ -451,195 +423,86 @@ main{
  border:1px solid #c6ead2;
 }
 
-/* FOOTER */
-
 footer{
  margin-top:35px;
  padding:25px 12px;
- background:linear-gradient(110deg,#071a35,#102b50);
- color:#c7d5e8;
+ background:#fff;
+ border-top:1px solid #eee;
+ color:#777;
  text-align:center;
  font-size:11px;
 }
 
-footer strong{color:#ffd54f}
-
-/* DESKTOP */
+footer strong{color:#c18c20}
 
 @media(min-width:701px){
-
- main{
-  padding:25px 22px 55px;
- }
+ main{padding:25px 22px 55px}
 
  .package-grid{
   grid-template-columns:repeat(4,minmax(0,1fr));
   gap:17px;
  }
 
- .item-image{aspect-ratio:1/1}
-
- .item-info{
-  padding:8px 12px 10px;
- }
-
- .item-name{
-  font-size:14px;
-  min-height:0;
- }
-
+ .item-info{padding:8px 12px 10px}
+ .item-name{font-size:14px}
  .item-price{font-size:22px}
-
- .buy-btn{
-  min-height:38px;
-  font-size:12px;
- }
+ .buy-btn{min-height:38px;font-size:12px}
 }
 
-/* SMALL MOBILE */
-
 @media(max-width:360px){
-
  .app-header{padding:8px}
-
  .brand-text{font-size:11px}
-
- .brand-icon{
-  width:36px;
-  height:36px;
-  font-size:22px;
- }
-
- .orders-button{
-  padding:9px 7px;
-  font-size:9px;
- }
-
+ .brand-icon{width:36px;height:36px;font-size:22px}
+ .orders-button{padding:9px 7px;font-size:9px}
  main{padding:12px 9px 35px}
-
  .package-grid{gap:8px}
-
- .item-info{padding:6px 8px 8px}
-
+ .item-info{padding:5px 7px 7px}
  .item-name{font-size:11px}
-
  .item-price{font-size:17px}
-
  .item-stock{font-size:9px}
-
  .buy-btn{font-size:10px}
 }
-
-/* FINAL COMPACT SPACING FIX */
-
-.item-info{
- padding-top:6px;
- padding-bottom:8px;
-}
-
-.item-name{
- min-height:0 !important;
- margin-top:0;
- margin-bottom:4px !important;
- line-height:1.3;
-}
-
-.item-price{
- margin-top:0;
- margin-bottom:4px !important;
- line-height:1.2;
-}
-
-.item-stock{
- margin-top:0;
- margin-bottom:5px !important;
- line-height:1.3;
-}
-
-.product-divider{
- margin-top:0;
- margin-bottom:6px !important;
-}
-
-.buy-btn{
- min-height:34px;
-}
-
-@media(min-width:701px){
- .item-info{
-  padding:7px 12px 9px;
- }
-}
-
-@media(max-width:360px){
- .item-info{
-  padding:5px 7px 7px;
- }
- .item-name{
-  margin-bottom:3px !important;
- }
- .item-price{
-  margin-bottom:3px !important;
- }
- .item-stock{
-  margin-bottom:4px !important;
- }
-}
-
 </style>
 </head>
 
 <body>
 
 <header class="app-header">
-
  <div class="header-left">
-
   <button class="back-button" id="backButton"
    type="button" aria-label="Go back">←</button>
 
   <a href="dashboard.html" class="brand">
    <div class="brand-icon">R</div>
-
    <div class="brand-text">
     RUBALIA <span>NETWORK</span>
     <small>GROW WITH TRUST</small>
    </div>
   </a>
-
  </div>
 
  <a href="orders.html" class="orders-button">
   📦 My Orders
  </a>
-
 </header>
 
 <main>
 
  <section class="category-heading">
-
   <div>
    <h1 id="categoryTitle">Our Packages</h1>
    <p>Discover products and packages from RUBALIA NETWORK.</p>
   </div>
-
   <div class="category-tag">✦ OFFICIAL STORE</div>
-
  </section>
 
  <div class="notice" id="notice" role="status"></div>
 
  <section class="search-section">
-
   <div class="search-box">
    <span class="search-icon">⌕</span>
-
-   <input type="search"
-    id="searchInput"
-    placeholder="Search packages..."
-    autocomplete="off">
-
+   <input type="search" id="searchInput"
+    placeholder="Search packages..." autocomplete="off">
    <button class="search-btn" id="searchBtn" type="button">
     Search
    </button>
@@ -647,7 +510,6 @@ footer strong{color:#ffd54f}
 
   <button class="refresh-btn" id="refreshBtn"
    type="button" aria-label="Refresh packages">↻</button>
-
  </section>
 
  <div class="results-bar">
@@ -656,17 +518,13 @@ footer strong{color:#ffd54f}
  </div>
 
  <section id="packages">
-
   <div class="package-grid" id="packageGrid">
-
    <div class="state-box">
     <div class="state-icon">⏳</div>
     <h3>Loading Packages</h3>
     <p>Please wait while we load available packages.</p>
    </div>
-
   </div>
-
  </section>
 
 </main>
@@ -688,8 +546,11 @@ const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const selectedCategory = (params.get("category") || "").trim();
 
-$("categoryTitle").textContent = selectedCategory || "Our Packages";
-document.title = (selectedCategory || "Packages") + " | RUBALIA NETWORK";
+$("categoryTitle").textContent =
+ selectedCategory || "Our Packages";
+
+document.title =
+ (selectedCategory || "Packages") + " | RUBALIA NETWORK";
 
 /* BACK BUTTON */
 
@@ -740,7 +601,7 @@ function clearNotice(){
  $("notice").textContent = "";
 }
 
-/* LOADING STATE */
+/* STATE */
 
 function showState(container,icon,title,description,buttonText){
  container.replaceChildren();
@@ -771,78 +632,38 @@ function showState(container,icon,title,description,buttonText){
  container.appendChild(box);
 }
 
-/* API */
+/* PUBLIC API REQUEST */
 
-async function fetchJSON(path,token){
+async function fetchPackages(){
 
- const response = await fetch(API_BASE+path,{
+ const response = await fetch(API_BASE+"/packages",{
   method:"GET",
   headers:{
-   "Accept":"application/json",
-   "Authorization":"Bearer "+token
+   "Accept":"application/json"
   },
   cache:"no-store"
  });
 
- const data = await response.json().catch(()=>({}));
+ const data = await response.json().catch(()=>null);
 
- if(response.status===401 || response.status===403){
-  sessionStorage.removeItem("rubalia_token");
-  sessionStorage.removeItem("rubalia_user");
-  location.replace("login.html");
-  throw new Error("Your login session has expired.");
- }
-
- if(!response.ok || data.success===false){
+ if(!response.ok){
   throw new Error(
-   data.message || "Unable to load store information."
+   data?.message ||
+   "Unable to connect to the package server. HTTP "+response.status
   );
  }
 
- return data;
-}
-
-/* AUTHENTICATION */
-
-async function verifySession(){
-
- const token = sessionStorage.getItem("rubalia_token");
-
- if(!token){
-
-  const currentUrl = location.pathname + location.search;
-
-  location.replace(
-   "login.html?redirect="+encodeURIComponent(currentUrl)
+ if(!data || data.success!==true){
+  throw new Error(
+   data?.message || "Invalid package server response."
   );
-
-  throw new Error("Login required.");
  }
 
- const data = await fetchJSON("/auth/me",token);
-
- const user = data.user || data.profile;
-
- if(!user){
-  throw new Error("Unable to verify your account.");
+ if(!Array.isArray(data.packages)){
+  throw new Error("Package list was not returned by the server.");
  }
 
- if(String(user.role || "").toLowerCase()==="admin"){
-  location.replace("admin-dashboard.html");
-  throw new Error("Opening Admin Dashboard.");
- }
-
- if(
-  user.status &&
-  String(user.status).toLowerCase()!=="active"
- ){
-  sessionStorage.removeItem("rubalia_token");
-  sessionStorage.removeItem("rubalia_user");
-  location.replace("login.html");
-  throw new Error("Your account is not active.");
- }
-
- return token;
+ return data.packages;
 }
 
 /* BUY NOW */
@@ -856,10 +677,10 @@ function buyPackage(id){
   return;
  }
 
- const token = sessionStorage.getItem("rubalia_token");
-
  const checkoutURL =
   "checkout.html?type=package&id="+encodeURIComponent(packageId);
+
+ const token = sessionStorage.getItem("rubalia_token");
 
  if(!token){
   location.href =
@@ -870,7 +691,7 @@ function buyPackage(id){
  location.href = checkoutURL;
 }
 
-/* PACKAGE RENDER */
+/* RENDER PACKAGES */
 
 function renderPackages(packages){
 
@@ -886,7 +707,7 @@ function renderPackages(packages){
    grid,
    "📦",
    "No Packages Available",
-   "No matching packages were found. Try another search."
+   "No active packages were found. Try another search."
   );
 
   return;
@@ -904,8 +725,6 @@ function renderPackages(packages){
   const card = document.createElement("article");
   card.className = "item-card";
 
-  /* IMAGE */
-
   const imageBox = document.createElement("div");
   imageBox.className = "item-image";
 
@@ -914,13 +733,11 @@ function renderPackages(packages){
   if(imageURL){
 
    const image = document.createElement("img");
-
    image.src = imageURL;
    image.alt = name;
    image.loading = "lazy";
 
    image.addEventListener("error",()=>{
-
     imageBox.replaceChildren();
 
     const placeholder = document.createElement("div");
@@ -928,7 +745,6 @@ function renderPackages(packages){
     placeholder.textContent = "📦";
 
     imageBox.appendChild(placeholder);
-
    });
 
    imageBox.appendChild(image);
@@ -942,8 +758,6 @@ function renderPackages(packages){
    imageBox.appendChild(placeholder);
   }
 
-  /* PRODUCT INFORMATION */
-
   const info = document.createElement("div");
   info.className = "item-info";
 
@@ -955,15 +769,12 @@ function renderPackages(packages){
   price.className = "item-price";
   price.textContent = formatPrice(item.price);
 
-  /* STOCK */
-
   const stockKnown =
    item.stock!==null &&
    item.stock!==undefined &&
    item.stock!=="";
 
   const stock = Number(item.stock);
-
   const outOfStock = stockKnown && stock<=0;
 
   const stockRow = document.createElement("div");
@@ -973,7 +784,8 @@ function renderPackages(packages){
   stockLabel.textContent = "Availability";
 
   const stockValue = document.createElement("span");
-  stockValue.className = "stock-value" + (outOfStock?" out":"");
+  stockValue.className =
+   "stock-value" + (outOfStock?" out":"");
 
   stockValue.textContent = stockKnown
    ? (outOfStock?"Out of Stock":"Stock: "+stock)
@@ -981,15 +793,10 @@ function renderPackages(packages){
 
   stockRow.append(stockLabel,stockValue);
 
-  /* DIVIDER */
-
   const divider = document.createElement("div");
   divider.className = "product-divider";
 
-  /* BUY BUTTON */
-
   const buy = document.createElement("button");
-
   buy.className = "buy-btn";
   buy.type = "button";
 
@@ -1012,17 +819,17 @@ function renderPackages(packages){
   );
 
   card.append(imageBox,info);
-
   grid.appendChild(card);
 
  });
 }
 
-/* SEARCH + CATEGORY FILTER */
+/* FILTER */
 
 function filterPackages(){
 
- const query = $("searchInput").value.trim().toLowerCase();
+ const query =
+  $("searchInput").value.trim().toLowerCase();
 
  const filtered = allPackages.filter(item=>{
 
@@ -1046,7 +853,7 @@ function filterPackages(){
  renderPackages(filtered);
 }
 
-/* SEARCH EVENTS */
+/* SEARCH */
 
 $("searchInput").addEventListener("input",filterPackages);
 
@@ -1059,7 +866,7 @@ $("searchInput").addEventListener("keydown",event=>{
  }
 });
 
-/* LOAD PACKAGES */
+/* LOAD ALL ACTIVE PACKAGES */
 
 async function loadStore(){
 
@@ -1070,7 +877,6 @@ async function loadStore(){
  clearNotice();
 
  const refreshButton = $("refreshBtn");
-
  refreshButton.disabled = true;
  refreshButton.textContent = "…";
 
@@ -1085,55 +891,63 @@ async function loadStore(){
 
  try{
 
-  const token = await verifySession();
+  /*
+   * GET /api/packages is public.
+   * No login token or /auth/me request is needed.
+   */
 
-  const packageData = await fetchJSON("/packages",token);
+  allPackages = await fetchPackages();
 
-  allPackages = Array.isArray(packageData.packages)
-   ? packageData.packages
-   : [];
+  /*
+   * Backend already returns active packages.
+   * Keep an extra frontend status check.
+   */
+
+  allPackages = allPackages.filter(item=>
+   String(item.status || "").toLowerCase()==="active"
+  );
 
   filterPackages();
 
- }catch(error){
-
-  const ignoredErrors = [
-   "Login required.",
-   "Opening Admin Dashboard.",
-   "Your account is not active.",
-   "Your login session has expired."
-  ];
-
-  if(!ignoredErrors.includes(error.message)){
-
+  if(!allPackages.length){
    showNotice(
     "error",
-    error.message || "Unable to load packages. Please try again."
+    "No active packages are currently published."
    );
-
-   showState(
-    grid,
-    "⚠️",
-    "Packages Could Not Load",
-    "Please check your connection and try again.",
-    "Retry"
-   );
-
-   $("resultCount").textContent = "Unavailable";
   }
+
+ }catch(error){
+
+  console.error("Package loading error:",error);
+
+  showNotice(
+   "error",
+   error.message || "Unable to load packages."
+  );
+
+  showState(
+   grid,
+   "⚠️",
+   "Packages Could Not Load",
+   error.message || "Please check your internet connection.",
+   "Retry"
+  );
+
+  $("resultCount").textContent = "Unavailable";
 
  }finally{
 
   loading = false;
-
   refreshButton.disabled = false;
   refreshButton.textContent = "↻";
  }
 }
 
-/* START */
+/* EVENTS */
 
 $("refreshBtn").addEventListener("click",loadStore);
+
+/* START */
 
 loadStore();
 
