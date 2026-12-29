@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#071a35">
+<meta name="description" content="RUBALIA NETWORK Login">
 <title>Login | RUBALIA NETWORK</title>
 
 <style>
@@ -19,8 +20,9 @@
  --white:#fff;
 }
 *{box-sizing:border-box}
+html{min-height:100%;-webkit-text-size-adjust:100%}
 body{
- margin:0;min-height:100vh;padding:18px;
+ margin:0;min-height:100vh;min-height:100dvh;padding:20px 15px;
  display:flex;align-items:center;justify-content:center;
  background:var(--bg);color:var(--text);
  font-family:Arial,Helvetica,sans-serif
@@ -31,9 +33,9 @@ a{text-decoration:none}
 [hidden]{display:none!important}
 .page{width:100%;max-width:410px;margin:auto}
 .card{
- padding:30px 25px 25px;background:#fff;
+ width:100%;padding:30px 25px 25px;background:var(--white);
  border:1px solid var(--border);border-radius:18px;
- box-shadow:0 8px 28px #071a3514
+ box-shadow:0 8px 28px rgba(7,26,53,.08)
 }
 .brand{text-align:center;margin-bottom:27px}
 .logo{
@@ -47,19 +49,20 @@ a{text-decoration:none}
  margin-top:5px;color:#a47b31;font-size:10px;
  font-weight:900;letter-spacing:7px;padding-left:7px
 }
-.slogan{margin-top:12px;color:var(--muted);font-size:10px;font-weight:700}
+.slogan{margin-top:12px;color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.7px}
 .heading{text-align:center;margin-bottom:24px}
 .heading h1{margin:0 0 7px;color:var(--navy);font-size:25px}
-.heading p{margin:0;color:var(--muted);font-size:12px}
+.heading p{margin:0;color:var(--muted);font-size:12px;line-height:1.6}
 .group{margin-bottom:17px}
-label{display:block;margin-bottom:8px;font-size:12px;font-weight:800}
+.group label{display:block;margin-bottom:8px;color:#40363b;font-size:12px;font-weight:800}
 .input-wrap{position:relative}
-input[type=email],input[type=password],input[type=text]{
+.group input{
  width:100%;height:51px;padding:0 13px;
  border:1px solid #dedfe5;border-radius:10px;
  outline:none;background:#fff;color:var(--text);font-size:14px
 }
-input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #d6ad5526}
+.group input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(214,173,85,.15)}
+.group input::placeholder{color:#aaa2a7}
 .password input{padding-right:70px}
 .show{
  position:absolute;top:50%;right:9px;transform:translateY(-50%);
@@ -70,20 +73,25 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #d6ad5526}
  display:flex;justify-content:space-between;align-items:center;
  gap:10px;margin:2px 0 20px
 }
-.remember{display:flex;align-items:center;gap:7px;font-size:12px}
+.remember{
+ display:flex;align-items:center;gap:7px;
+ color:#51474d;font-size:12px;font-weight:700
+}
 .remember input{width:17px;height:17px;accent-color:var(--navy)}
 .forgot{color:var(--navy);font-size:11px;font-weight:800}
 .login-btn,.google-btn{
  width:100%;min-height:52px;border-radius:10px;
- font-size:13px;font-weight:900;cursor:pointer
+ font-size:13px;font-weight:900;letter-spacing:.3px;cursor:pointer
 }
 .login-btn{border:0;background:var(--navy);color:#fff}
+.login-btn:active{background:var(--navy2)}
 .google-btn{
- margin-top:12px;border:1px solid var(--border);
- background:#fff;color:var(--text)
+ margin-top:11px;border:1px solid var(--border);
+ background:#fff;color:var(--text);
+ display:flex;align-items:center;justify-content:center;gap:10px
 }
+.google-icon{font-size:19px;font-weight:900;color:#4285f4}
 .login-btn:disabled,.google-btn:disabled{opacity:.6;cursor:wait}
-.google-icon{color:#4285f4;font-size:18px;margin-right:9px}
 .divider{
  display:flex;align-items:center;gap:12px;margin:17px 0;
  color:#999;font-size:11px
@@ -93,18 +101,22 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #d6ad5526}
 }
 .message{
  display:none;margin-top:14px;padding:11px 12px;
- border-radius:8px;font-size:12px;line-height:1.6;
- overflow-wrap:anywhere
+ border-radius:8px;font-size:12px;line-height:1.6;overflow-wrap:anywhere
 }
 .message.error{display:block;color:#a00025;background:#fff0f2;border:1px solid #f0c8d0}
 .message.success{display:block;color:#18794e;background:#edf9f2;border:1px solid #c9ead6}
 .register{text-align:center;margin-top:22px;color:var(--muted);font-size:12px}
 .register a{color:var(--navy);font-weight:900}
-.footer{text-align:center;margin-top:17px;color:#999;font-size:10px}
+.footer{margin-top:17px;text-align:center;color:#999;font-size:10px}
 @media(max-width:360px){
+ body{padding:12px}
  .card{padding:25px 17px 21px}
  .brand-name{font-size:22px}
+ .heading h1{font-size:23px}
  .options{gap:6px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation:none!important;transition:none!important}
 }
 </style>
 </head>
@@ -164,9 +176,14 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #d6ad5526}
 
   <div class="divider">OR</div>
 
-  <button type="button" class="google-btn" id="googleBtn">
+  <button type="button" class="google-btn" id="googleSignInBtn">
    <span class="google-icon">G</span>
    SIGN IN WITH GOOGLE
+  </button>
+
+  <button type="button" class="google-btn" id="googleSignUpBtn">
+   <span class="google-icon">G</span>
+   SIGN UP WITH GOOGLE
   </button>
 
   <div class="message" id="message" role="status" aria-live="polite"></div>
@@ -180,29 +197,60 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #d6ad5526}
 <div class="footer">© <span id="year"></span> RUBALIA NETWORK</div>
 </main>
 
-<script>
+<script type="module">
 "use strict";
 
-/* Cloudflare Worker API - Render is not used */
+import { initializeApp }
+ from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+
+import {
+ getAuth,
+ GoogleAuthProvider,
+ signInWithPopup,
+ signOut
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+/* RUBALIA FIREBASE WEB CONFIGURATION */
+const firebaseConfig = {
+ apiKey: "AIzaSyAIzge_NxJFFDROEPby8xpeCZ15_E8Va0",
+ authDomain: "rubalianetwork.firebaseapp.com",
+ projectId: "rubalianetwork",
+ storageBucket: "rubalianetwork.firebasestorage.app",
+ messagingSenderId: "1051801348543",
+ appId: "1:1051801348543:web:828cfca9226de7ab65990a",
+ measurementId: "G-0Z9J3YF1FT"
+};
+
+/* CLOUDFLARE WORKER API */
 const API_BASE =
  "https://rubalia-network-api.rubalialml.workers.dev/api";
-
-const $ = id => document.getElementById(id);
-
-const form = $("loginForm");
-const emailInput = $("email");
-const passwordInput = $("password");
-const loginBtn = $("loginBtn");
-const googleBtn = $("googleBtn");
-const message = $("message");
 
 const TOKEN_KEY = "rubalia_token";
 const USER_KEY = "rubalia_user";
 const ACTIVITY_KEY = "rubalia_last_activity";
 const SAVED_EMAILS_KEY = "rubalia_saved_emails";
-
 const INACTIVITY_LIMIT = 24 * 60 * 60 * 1000;
-let busy = false;
+
+const $ = id => document.getElementById(id);
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const googleProvider = new GoogleAuthProvider();
+
+googleProvider.setCustomParameters({
+ prompt: "select_account"
+});
+
+const form = $("loginForm");
+const emailInput = $("email");
+const passwordInput = $("password");
+const loginBtn = $("loginBtn");
+const googleSignInBtn = $("googleSignInBtn");
+const googleSignUpBtn = $("googleSignUpBtn");
+const message = $("message");
+
+let emailBusy = false;
+let googleBusy = false;
 
 $("year").textContent = new Date().getFullYear();
 
@@ -276,7 +324,7 @@ async function requestAPI(path, options = {}) {
 
  } catch (error) {
   if (error.name === "AbortError") {
-   throw new Error("Server response timed out. Please try again.");
+   throw new Error("Cloudflare server timed out. Please try again.");
   }
 
   if (error instanceof TypeError) {
@@ -290,23 +338,6 @@ async function requestAPI(path, options = {}) {
  } finally {
   clearTimeout(timer);
  }
-}
-
-async function verifyToken(token) {
- const data = await requestAPI("/auth/me", {
-  method: "GET",
-  headers: {
-   Authorization: "Bearer " + token
-  }
- });
-
- const user = data.user || data.profile;
-
- if (!user || !user.role) {
-  throw new Error("Unable to verify your account.");
- }
-
- return user;
 }
 
 function saveEmail(email) {
@@ -330,18 +361,35 @@ function saveEmail(email) {
  } catch {}
 }
 
-/* Show / hide password */
+async function verifyToken(token) {
+ const data = await requestAPI("/auth/me", {
+  method: "GET",
+  headers: {
+   Authorization: "Bearer " + token
+  }
+ });
+
+ const user = data.user || data.profile;
+
+ if (!user || !user.role) {
+  throw new Error("Unable to verify your account.");
+ }
+
+ return user;
+}
+
+/* PASSWORD VISIBILITY */
 $("showPassword").addEventListener("click", () => {
  const visible = passwordInput.type === "password";
  passwordInput.type = visible ? "text" : "password";
  $("showPassword").textContent = visible ? "HIDE" : "SHOW";
 });
 
-/* Email and password login */
+/* EMAIL + PASSWORD LOGIN */
 form.addEventListener("submit", async event => {
  event.preventDefault();
 
- if (busy) return;
+ if (emailBusy || googleBusy) return;
 
  clearMessage();
 
@@ -359,35 +407,24 @@ form.addEventListener("submit", async event => {
   return;
  }
 
- busy = true;
- loginBtn.disabled = true;
- googleBtn.disabled = true;
+ emailBusy = true;
+ setButtonsDisabled(true);
  loginBtn.textContent = "SIGNING IN...";
 
  try {
-  /* Login directly through Cloudflare Worker */
   const data = await requestAPI("/auth/login", {
    method: "POST",
    headers: {
     "Content-Type": "application/json"
    },
-   body: JSON.stringify({
-    email: email,
-    password: password
-   })
+   body: JSON.stringify({ email, password })
   });
 
-  if (!data.token) {
-   throw new Error("Cloudflare did not return a login token.");
+  if (!data.token || !data.user) {
+   throw new Error("Cloudflare returned an incomplete login response.");
   }
 
-  const user = data.user || await verifyToken(data.token);
-
-  if (!user || !user.role) {
-   throw new Error("Account information is incomplete.");
-  }
-
-  saveSession(data.token, user);
+  saveSession(data.token, data.user);
 
   if ($("rememberMe").checked) {
    saveEmail(email);
@@ -396,29 +433,135 @@ form.addEventListener("submit", async event => {
   passwordInput.value = "";
 
   showMessage("success", "Login successful. Opening dashboard...");
-
-  redirect(user);
+  redirect(data.user);
 
  } catch (error) {
   showMessage("error", error.message || "Login failed.");
-
-  busy = false;
-  loginBtn.disabled = false;
-  googleBtn.disabled = false;
+ } finally {
+  emailBusy = false;
+  setButtonsDisabled(false);
   loginBtn.textContent = "SIGN IN";
  }
 });
 
-/* Google login is connected to the separate Cloudflare
-   Google authentication flow in the next integration step. */
-googleBtn.addEventListener("click", () => {
- showMessage(
-  "error",
-  "Google authentication is being connected to the Cloudflare login system. Please use Email and Password for now."
- );
+/* DISABLE BUTTONS DURING AUTHENTICATION */
+function setButtonsDisabled(disabled) {
+ loginBtn.disabled = disabled;
+ googleSignInBtn.disabled = disabled;
+ googleSignUpBtn.disabled = disabled;
+}
+
+/* GOOGLE SIGN IN / SIGN UP */
+async function googleAuthentication(intent) {
+ if (googleBusy || emailBusy) return;
+
+ clearMessage();
+
+ googleBusy = true;
+ setButtonsDisabled(true);
+
+ const button = intent === "signup"
+  ? googleSignUpBtn
+  : googleSignInBtn;
+
+ const originalText = button.innerHTML;
+
+ button.textContent = intent === "signup"
+  ? "CREATING ACCOUNT..."
+  : "CONNECTING TO GOOGLE...";
+
+ let firebaseUser = null;
+
+ try {
+  /*
+   * Google account selection.
+   * Firebase verifies the Google identity.
+   */
+  const result = await signInWithPopup(auth, googleProvider);
+  firebaseUser = result.user;
+
+  if (!firebaseUser.email) {
+   throw new Error("Google account email was not provided.");
+  }
+
+  const idToken = await firebaseUser.getIdToken(true);
+
+  /*
+   * Send Firebase ID Token to Cloudflare Worker.
+   * Worker verifies token and creates/looks up D1 user.
+   */
+  const endpoint = intent === "signup"
+   ? "/auth/google/signup"
+   : "/auth/google/signin";
+
+  const data = await requestAPI(endpoint, {
+   method: "POST",
+   headers: {
+    "Content-Type": "application/json"
+   },
+   body: JSON.stringify({
+    idToken: idToken
+   })
+  });
+
+  if (!data.token || !data.user) {
+   throw new Error("Cloudflare returned an incomplete Google login response.");
+  }
+
+  saveSession(data.token, data.user);
+
+  showMessage(
+   "success",
+   intent === "signup"
+    ? "Google account created successfully."
+    : "Google sign-in successful."
+  );
+
+  redirect(data.user);
+
+ } catch (error) {
+  let errorMessage = error.message || "Google authentication failed.";
+
+  if (error.code === "auth/popup-closed-by-user") {
+   errorMessage = "Google sign-in was cancelled.";
+  } else if (error.code === "auth/popup-blocked") {
+   errorMessage = "Popup blocked. Please allow popups and try again.";
+  } else if (error.code === "auth/unauthorized-domain") {
+   errorMessage = "This website domain is not authorized in Firebase Authentication.";
+  } else if (error.code === "auth/operation-not-allowed") {
+   errorMessage = "Google provider is not enabled in Firebase Authentication.";
+  } else if (error.code === "auth/network-request-failed") {
+   errorMessage = "Network error. Check your internet connection.";
+  }
+
+  showMessage("error", errorMessage);
+
+  /*
+   * Clear Firebase client login if Cloudflare rejected
+   * the account operation. This does not delete D1 users.
+   */
+  if (firebaseUser) {
+   try {
+    await signOut(auth);
+   } catch {}
+  }
+
+ } finally {
+  googleBusy = false;
+  setButtonsDisabled(false);
+  button.innerHTML = originalText;
+ }
+}
+
+googleSignInBtn.addEventListener("click", () => {
+ googleAuthentication("signin");
 });
 
-/* Restore existing Cloudflare session */
+googleSignUpBtn.addEventListener("click", () => {
+ googleAuthentication("signup");
+});
+
+/* RESTORE EXISTING CLOUDFLARE SESSION */
 (async function restoreSession() {
  const token = localStorage.getItem(TOKEN_KEY);
 
