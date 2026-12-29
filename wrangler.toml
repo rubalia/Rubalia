@@ -1,0 +1,9 @@
+name = "rubalia-network-api"
+main = "cloudflare/worker.js"
+compatibility_date = "2026-12-29"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "rubalia_network"
+database_id = "2b9854bc-52bc-4ede-beca-c2688dc8b4f9"
