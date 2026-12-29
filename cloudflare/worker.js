@@ -4,7 +4,6 @@
 /**
  * RUBALIA NETWORK
  * CLOUDFLARE WORKERS BACKEND
- *
  * Initial Authentication + Super Admin Bootstrap
  */
 
@@ -14,10 +13,6 @@ const JWT_ISSUER = "rubalia-network";
 const TOKEN_LIFETIME_SECONDS = 30 * 24 * 60 * 60;
 const SESSION_INACTIVITY_SECONDS = 24 * 60 * 60;
 const PASSWORD_ITERATIONS = 600000;
-
-// =====================================================
-// JSON RESPONSE
-// =====================================================
 
 function json(data, status = 200, headers = {}) {
   return new Response(JSON.stringify(data), {
@@ -31,16 +26,9 @@ function json(data, status = 200, headers = {}) {
   });
 }
 
-// =====================================================
-// CORS
-// =====================================================
-
 function getCorsHeaders(request, env) {
   const origin = request.headers.get("Origin");
-
-  const configured = String(
-    env.FRONTEND_URL || FRONTEND_ORIGIN
-  );
+  const configured = String(env.FRONTEND_URL || FRONTEND_ORIGIN);
 
   const allowed = new Set(
     configured.split(",").map(value => {
@@ -54,24 +42,16 @@ function getCorsHeaders(request, env) {
 
   allowed.add(FRONTEND_ORIGIN);
 
-  if (!origin || !allowed.has(origin)) {
-    return {};
-  }
+  if (!origin || !allowed.has(origin)) return {};
 
   return {
     "Access-Control-Allow-Origin": origin,
-    "Access-Control-Allow-Methods":
-      "GET, POST, PUT, PATCH, DELETE, OPTIONS",
-    "Access-Control-Allow-Headers":
-      "Authorization, Content-Type, X-Admin-Setup-Key",
+    "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
+    "Access-Control-Allow-Headers": "Authorization, Content-Type, X-Admin-Setup-Key",
     "Access-Control-Max-Age": "86400",
     "Vary": "Origin"
   };
 }
-
-// =====================================================
-// GENERAL HELPERS
-// =====================================================
 
 function makeMemberId(id) {
   return `RUB${String(id).padStart(6, "0")}`;
@@ -79,10 +59,7 @@ function makeMemberId(id) {
 
 function base64UrlEncode(bytes) {
   let binary = "";
-
-  for (const byte of bytes) {
-    binary += String.fromCharCode(byte);
-  }
+  for (const byte of bytes) binary += String.fromCharCode(byte);
 
   return btoa(binary)
     .replace(/\+/g, "-")
@@ -91,45 +68,15 @@ function base64UrlEncode(bytes) {
 }
 
 function base64UrlDecode(value) {
-  const normalized = value
-    .replace(/-/g, "+")
-    .replace(/_/g, "/");
-
-  const padded = normalized.padEnd(
-    Math.ceil(normalized.length / 4) * 4,
-    "="
-  );
-
+  const normalized = value.replace(/-/g, "+").replace(/_/g, "/");
+  const padded = normalized.padEnd(Math.ceil(normalized.length / 4) * 4, "=");
   const binary = atob(padded);
 
-  return Uint8Array.from(
-    binary,
-    char => char.charCodeAt(0)
-  );
+  return Uint8Array.from(binary, char => char.charCodeAt(0));
 }
 
 function stringToBytes(value) {
   return new TextEncoder().encode(value);
-}
-
-function bytesToHex(bytes) {
-  return Array.from(bytes)
-    .map(byte => byte.toString(16).padStart(2, "0"))
-    .join("");
-}
-
-function hexToBytes(value) {
-  if (!/^[a-f0-9]+$/i.test(value) || value.length % 2) {
-    throw new Error("Invalid hexadecimal value.");
-  }
-
-  const result = new Uint8Array(value.length / 2);
-
-  for (let i = 0; i < value.length; i += 2) {
-    result[i / 2] = parseInt(value.slice(i, i + 2), 16);
-  }
-
-  return result;
 }
 
 function isValidEmail(email) {
@@ -142,21 +89,16 @@ function isValidEmail(email) {
 
 function getBearerToken(request) {
   const authorization = request.headers.get("Authorization") || "";
-
   const match = authorization.match(/^Bearer\s+(.+)$/i);
-
   return match ? match[1].trim() : null;
 }
 
 // =====================================================
 // PASSWORD HASHING
-// PBKDF2 SHA-256
 // =====================================================
 
 async function hashPassword(password) {
-  const salt = crypto.getRandomValues(
-    new Uint8Array(16)
-  );
+  const salt = crypto.getRandomValues(new Uint8Array(16));
 
   const keyMaterial = await crypto.subtle.importKey(
     "raw",
@@ -177,13 +119,11 @@ async function hashPassword(password) {
     256
   );
 
-  const hash = new Uint8Array(derivedBits);
-
   return [
     "pbkdf2_sha256",
     PASSWORD_ITERATIONS,
     base64UrlEncode(salt),
-    base64UrlEncode(hash)
+    base64UrlEncode(new Uint8Array(derivedBits))
   ].join("$");
 }
 
@@ -191,10 +131,7 @@ async function verifyPassword(password, storedHash) {
   try {
     const parts = String(storedHash).split("$");
 
-    if (
-      parts.length !== 4 ||
-      parts[0] !== "pbkdf2_sha256"
-    ) {
+    if (parts.length !== 4 || parts[0] !== "pbkdf2_sha256") {
       return false;
     }
 
@@ -204,9 +141,7 @@ async function verifyPassword(password, storedHash) {
       !Number.isInteger(iterations) ||
       iterations < 100000 ||
       iterations > 1000000
-    ) {
-      return false;
-    }
+    ) return false;
 
     const salt = base64UrlDecode(parts[2]);
     const expectedHash = base64UrlDecode(parts[3]);
@@ -235,7 +170,6 @@ async function verifyPassword(password, storedHash) {
     );
 
     const actualHash = new Uint8Array(derivedBits);
-
     let difference = 0;
 
     for (let i = 0; i < expectedHash.length; i++) {
@@ -243,7 +177,6 @@ async function verifyPassword(password, storedHash) {
     }
 
     return difference === 0;
-
   } catch {
     return false;
   }
@@ -254,20 +187,14 @@ async function verifyPassword(password, storedHash) {
 // =====================================================
 
 async function importJwtKey(secret) {
-  if (
-    typeof secret !== "string" ||
-    secret.length < 32
-  ) {
+  if (typeof secret !== "string" || secret.length < 32) {
     throw new Error("JWT_SECRET is missing or too short.");
   }
 
   return crypto.subtle.importKey(
     "raw",
     stringToBytes(secret),
-    {
-      name: "HMAC",
-      hash: "SHA-256"
-    },
+    { name: "HMAC", hash: "SHA-256" },
     false,
     ["sign", "verify"]
   );
@@ -276,10 +203,7 @@ async function importJwtKey(secret) {
 async function createToken(user, env, sessionId) {
   const now = Math.floor(Date.now() / 1000);
 
-  const header = {
-    alg: "HS256",
-    typ: "JWT"
-  };
+  const header = { alg: "HS256", typ: "JWT" };
 
   const payload = {
     iss: JWT_ISSUER,
@@ -300,9 +224,7 @@ async function createToken(user, env, sessionId) {
     stringToBytes(JSON.stringify(payload))
   );
 
-  const unsignedToken =
-    `${encodedHeader}.${encodedPayload}`;
-
+  const unsignedToken = `${encodedHeader}.${encodedPayload}`;
   const key = await importJwtKey(env.JWT_SECRET);
 
   const signature = await crypto.subtle.sign(
@@ -311,41 +233,23 @@ async function createToken(user, env, sessionId) {
     stringToBytes(unsignedToken)
   );
 
-  return `${unsignedToken}.${base64UrlEncode(
-    new Uint8Array(signature)
-  )}`;
+  return `${unsignedToken}.${base64UrlEncode(new Uint8Array(signature))}`;
 }
 
 async function verifyToken(token, env) {
   try {
-    if (
-      typeof token !== "string" ||
-      token.length > 8192
-    ) {
-      return null;
-    }
+    if (typeof token !== "string" || token.length > 8192) return null;
 
     const parts = token.split(".");
-
-    if (parts.length !== 3) {
-      return null;
-    }
+    if (parts.length !== 3) return null;
 
     const header = JSON.parse(
-      new TextDecoder().decode(
-        base64UrlDecode(parts[0])
-      )
+      new TextDecoder().decode(base64UrlDecode(parts[0]))
     );
 
-    if (
-      header.alg !== "HS256" ||
-      header.typ !== "JWT"
-    ) {
-      return null;
-    }
+    if (header.alg !== "HS256" || header.typ !== "JWT") return null;
 
     const unsignedToken = `${parts[0]}.${parts[1]}`;
-
     const key = await importJwtKey(env.JWT_SECRET);
 
     const valid = await crypto.subtle.verify(
@@ -355,14 +259,10 @@ async function verifyToken(token, env) {
       stringToBytes(unsignedToken)
     );
 
-    if (!valid) {
-      return null;
-    }
+    if (!valid) return null;
 
     const payload = JSON.parse(
-      new TextDecoder().decode(
-        base64UrlDecode(parts[1])
-      )
+      new TextDecoder().decode(base64UrlDecode(parts[1]))
     );
 
     const now = Math.floor(Date.now() / 1000);
@@ -374,12 +274,9 @@ async function verifyToken(token, env) {
       !payload.sid ||
       !payload.exp ||
       payload.exp <= now
-    ) {
-      return null;
-    }
+    ) return null;
 
     return payload;
-
   } catch {
     return null;
   }
@@ -389,23 +286,13 @@ async function verifyToken(token, env) {
 // USER SESSION
 // =====================================================
 
-async function createUserSession(
-  user,
-  request,
-  env
-) {
+async function createUserSession(user, request, env) {
   const sessionId = crypto.randomUUID();
 
-  const token = await createToken(
-    user,
-    env,
-    sessionId
-  );
-
+  const token = await createToken(user, env, sessionId);
   const now = Date.now();
 
   const lastActivity = new Date(now).toISOString();
-
   const expiresAt = new Date(
     now + TOKEN_LIFETIME_SECONDS * 1000
   ).toISOString();
@@ -442,19 +329,13 @@ async function authenticateRequest(request, env) {
   const token = getBearerToken(request);
 
   if (!token) {
-    return {
-      error: "Authentication required.",
-      status: 401
-    };
+    return { error: "Authentication required.", status: 401 };
   }
 
   const payload = await verifyToken(token, env);
 
   if (!payload) {
-    return {
-      error: "Invalid or expired token.",
-      status: 401
-    };
+    return { error: "Invalid or expired token.", status: 401 };
   }
 
   const session = await env.DB.prepare(`
@@ -474,51 +355,34 @@ async function authenticateRequest(request, env) {
     WHERE s.session_id = ?
       AND s.user_id = ?
     LIMIT 1
-  `).bind(
-    payload.sid,
-    payload.id
-  ).first();
+  `).bind(payload.sid, payload.id).first();
 
   if (
     !session ||
     session.revoked_at ||
     session.status !== "active" ||
-    session.email.toLowerCase() !==
-      String(payload.email).toLowerCase() ||
+    session.email.toLowerCase() !== String(payload.email).toLowerCase() ||
     session.role !== payload.role
   ) {
-    return {
-      error: "Session is no longer valid.",
-      status: 401
-    };
+    return { error: "Session is no longer valid.", status: 401 };
   }
 
   const now = Date.now();
-
-  const lastActivity = Date.parse(
-    session.last_activity_at
-  );
-
-  const expiry = Date.parse(
-    session.expires_at
-  );
+  const lastActivity = Date.parse(session.last_activity_at);
+  const expiry = Date.parse(session.expires_at);
 
   if (
     !Number.isFinite(lastActivity) ||
     !Number.isFinite(expiry) ||
     expiry <= now ||
-    now - lastActivity >
-      SESSION_INACTIVITY_SECONDS * 1000
+    now - lastActivity > SESSION_INACTIVITY_SECONDS * 1000
   ) {
     await env.DB.prepare(`
       UPDATE user_sessions
       SET revoked_at = ?
       WHERE session_id = ?
         AND revoked_at IS NULL
-    `).bind(
-      new Date(now).toISOString(),
-      payload.sid
-    ).run();
+    `).bind(new Date(now).toISOString(), payload.sid).run();
 
     return {
       error: "Session expired. Please login again.",
@@ -531,10 +395,7 @@ async function authenticateRequest(request, env) {
     SET last_activity_at = ?
     WHERE session_id = ?
       AND revoked_at IS NULL
-  `).bind(
-    new Date(now).toISOString(),
-    payload.sid
-  ).run();
+  `).bind(new Date(now).toISOString(), payload.sid).run();
 
   return {
     user: {
@@ -562,8 +423,7 @@ async function setupSuperAdmin(request, env, headers) {
     }, 503, headers);
   }
 
-  const suppliedKey =
-    request.headers.get("X-Admin-Setup-Key") || "";
+  const suppliedKey = request.headers.get("X-Admin-Setup-Key") || "";
 
   if (
     suppliedKey.length !== env.ADMIN_SETUP_KEY.length ||
@@ -586,20 +446,11 @@ async function setupSuperAdmin(request, env, headers) {
     }, 400, headers);
   }
 
-  const fullName = String(
-    body.fullName || ""
-  ).trim();
-
-  const email = String(
-    body.email || ""
-  ).trim().toLowerCase();
-
+  const fullName = String(body.fullName || "").trim();
+  const email = String(body.email || "").trim().toLowerCase();
   const password = body.password;
 
-  if (
-    fullName.length < 2 ||
-    fullName.length > 120
-  ) {
+  if (fullName.length < 2 || fullName.length > 120) {
     return json({
       success: false,
       message: "Name must be between 2 and 120 characters."
@@ -624,6 +475,8 @@ async function setupSuperAdmin(request, env, headers) {
     }, 400, headers);
   }
 
+  let stage = "checking_existing_admin";
+
   try {
     const existingAdmin = await env.DB.prepare(`
       SELECT id
@@ -639,8 +492,10 @@ async function setupSuperAdmin(request, env, headers) {
       }, 409, headers);
     }
 
+    stage = "hashing_password";
     const passwordHash = await hashPassword(password);
 
+    stage = "inserting_admin";
     const result = await env.DB.prepare(`
       INSERT INTO users (
         full_name,
@@ -650,16 +505,13 @@ async function setupSuperAdmin(request, env, headers) {
         status
       )
       VALUES (?, ?, ?, 'admin', 'active')
-    `).bind(
-      fullName,
-      email,
-      passwordHash
-    ).run();
+    `).bind(fullName, email, passwordHash).run();
 
     if (!result.success) {
-      throw new Error("Super Admin creation failed.");
+      throw new Error("D1_INSERT_NOT_SUCCESSFUL");
     }
 
+    stage = "loading_created_admin";
     const user = await env.DB.prepare(`
       SELECT
         id,
@@ -674,14 +526,11 @@ async function setupSuperAdmin(request, env, headers) {
     `).bind(email).first();
 
     if (!user) {
-      throw new Error("Created admin account could not be loaded.");
+      throw new Error("CREATED_ADMIN_NOT_FOUND");
     }
 
-    const token = await createUserSession(
-      user,
-      request,
-      env
-    );
+    stage = "creating_login_session";
+    const token = await createUserSession(user, request, env);
 
     return json({
       success: true,
@@ -699,30 +548,40 @@ async function setupSuperAdmin(request, env, headers) {
     }, 201, headers);
 
   } catch (error) {
-    console.error(
-      "Super Admin setup failed:",
-      error.message
-    );
+    const errorName = String(error?.name || "Error");
+    const errorMessage = String(error?.message || "Unknown error");
 
-    if (
-      String(error.message).includes("UNIQUE constraint failed")
-    ) {
+    // Never log the request body, password, or setup key.
+    console.error("Super Admin setup diagnostic:", {
+      stage,
+      errorName,
+      errorMessage
+    });
+
+    if (errorMessage.includes("UNIQUE constraint failed")) {
       return json({
         success: false,
-        message: "An admin account or this email already exists."
+        message: "An admin account or this email already exists.",
+        stage
       }, 409, headers);
     }
 
+    // This endpoint requires the private ADMIN_SETUP_KEY.
+    // Diagnostic fields help identify the failing setup stage.
     return json({
       success: false,
-      message: "Super Admin setup failed."
+      message: "Super Admin setup failed.",
+      diagnostic: {
+        stage,
+        error: errorName,
+        detail: errorMessage.slice(0, 250)
+      }
     }, 500, headers);
   }
 }
 
 // =====================================================
 // LOGIN
-// POST /api/auth/login
 // =====================================================
 
 async function login(request, env, headers) {
@@ -737,10 +596,7 @@ async function login(request, env, headers) {
     }, 400, headers);
   }
 
-  const email = String(
-    body.email || ""
-  ).trim().toLowerCase();
-
+  const email = String(body.email || "").trim().toLowerCase();
   const password = body.password;
 
   if (
@@ -805,11 +661,7 @@ async function login(request, env, headers) {
       created_at: userRecord.created_at
     };
 
-    const token = await createUserSession(
-      user,
-      request,
-      env
-    );
+    const token = await createUserSession(user, request, env);
 
     return json({
       success: true,
@@ -822,10 +674,7 @@ async function login(request, env, headers) {
     }, 200, headers);
 
   } catch (error) {
-    console.error(
-      "Login failed:",
-      error.message
-    );
+    console.error("Login failed:", error.message);
 
     return json({
       success: false,
@@ -836,15 +685,11 @@ async function login(request, env, headers) {
 
 // =====================================================
 // CURRENT USER
-// GET /api/auth/me
 // =====================================================
 
 async function getCurrentUser(request, env, headers) {
   try {
-    const auth = await authenticateRequest(
-      request,
-      env
-    );
+    const auth = await authenticateRequest(request, env);
 
     if (auth.error) {
       return json({
@@ -859,10 +704,7 @@ async function getCurrentUser(request, env, headers) {
     }, 200, headers);
 
   } catch (error) {
-    console.error(
-      "Authentication check failed:",
-      error.message
-    );
+    console.error("Authentication check failed:", error.message);
 
     return json({
       success: false,
@@ -873,15 +715,11 @@ async function getCurrentUser(request, env, headers) {
 
 // =====================================================
 // LOGOUT
-// POST /api/auth/logout
 // =====================================================
 
 async function logout(request, env, headers) {
   try {
-    const auth = await authenticateRequest(
-      request,
-      env
-    );
+    const auth = await authenticateRequest(request, env);
 
     if (auth.error) {
       return json({
@@ -895,10 +733,7 @@ async function logout(request, env, headers) {
       SET revoked_at = ?
       WHERE session_id = ?
         AND revoked_at IS NULL
-    `).bind(
-      new Date().toISOString(),
-      auth.sessionId
-    ).run();
+    `).bind(new Date().toISOString(), auth.sessionId).run();
 
     return json({
       success: true,
@@ -906,10 +741,7 @@ async function logout(request, env, headers) {
     }, 200, headers);
 
   } catch (error) {
-    console.error(
-      "Logout failed:",
-      error.message
-    );
+    console.error("Logout failed:", error.message);
 
     return json({
       success: false,
@@ -920,7 +752,6 @@ async function logout(request, env, headers) {
 
 // =====================================================
 // HEALTH CHECK
-// GET /api/health
 // =====================================================
 
 async function healthCheck(env, headers) {
@@ -933,9 +764,7 @@ async function healthCheck(env, headers) {
       }, 503, headers);
     }
 
-    await env.DB.prepare(
-      "SELECT 1 AS ok"
-    ).first();
+    await env.DB.prepare("SELECT 1 AS ok").first();
 
     return json({
       success: true,
@@ -945,10 +774,7 @@ async function healthCheck(env, headers) {
     }, 200, headers);
 
   } catch (error) {
-    console.error(
-      "Database health check failed:",
-      error.message
-    );
+    console.error("Database health check failed:", error.message);
 
     return json({
       success: false,
@@ -964,11 +790,7 @@ async function healthCheck(env, headers) {
 
 export default {
   async fetch(request, env) {
-    const headers = getCorsHeaders(
-      request,
-      env
-    );
-
+    const headers = getCorsHeaders(request, env);
     const url = new URL(request.url);
     const path = url.pathname;
     const method = request.method.toUpperCase();
@@ -980,55 +802,24 @@ export default {
       });
     }
 
-    if (
-      path === "/api/health" &&
-      method === "GET"
-    ) {
+    if (path === "/api/health" && method === "GET") {
       return healthCheck(env, headers);
     }
 
-    if (
-      path === "/api/admin/setup" &&
-      method === "POST"
-    ) {
-      return setupSuperAdmin(
-        request,
-        env,
-        headers
-      );
+    if (path === "/api/admin/setup" && method === "POST") {
+      return setupSuperAdmin(request, env, headers);
     }
 
-    if (
-      path === "/api/auth/login" &&
-      method === "POST"
-    ) {
-      return login(
-        request,
-        env,
-        headers
-      );
+    if (path === "/api/auth/login" && method === "POST") {
+      return login(request, env, headers);
     }
 
-    if (
-      path === "/api/auth/me" &&
-      method === "GET"
-    ) {
-      return getCurrentUser(
-        request,
-        env,
-        headers
-      );
+    if (path === "/api/auth/me" && method === "GET") {
+      return getCurrentUser(request, env, headers);
     }
 
-    if (
-      path === "/api/auth/logout" &&
-      method === "POST"
-    ) {
-      return logout(
-        request,
-        env,
-        headers
-      );
+    if (path === "/api/auth/logout" && method === "POST") {
+      return logout(request, env, headers);
     }
 
     return json({
