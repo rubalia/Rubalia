@@ -3,27 +3,32 @@
 
 /**
  * RUBALIA NETWORK
- * Cloudflare Workers + D1 Authentication
- * Email/Password + Firebase Google Authentication
+ * NEW CLOUDFLARE WORKER BACKEND
+ * Google + Email/Password Authentication
+ * Cloudflare D1 + Firebase + Resend
  */
 
-const FRONTEND_ORIGIN = "https://rubalia.github.io";
-const FIREBASE_PROJECT_ID = "rubalianetwork";
+const CONFIG = {
+  PROJECT_ID: "rubalianetwork",
+  JWT_ISSUER: "rubalia-network",
+  FRONTEND_ORIGIN: "https://rubalia.github.io",
+  PASSWORD_ITERATIONS: 100000,
+  TOKEN_LIFETIME: 30 * 24 * 60 * 60,
+  SESSION_IDLE: 24 * 60 * 60,
+  RESET_LIFETIME: 30 * 60
+};
+
 const FIREBASE_ISSUER =
-  `https://securetoken.google.com/${FIREBASE_PROJECT_ID}`;
-const FIREBASE_JWKS_URL =
+  `https://securetoken.google.com/${CONFIG.PROJECT_ID}`;
+
+const FIREBASE_JWKS =
   "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
 
-const JWT_ISSUER = "rubalia-network";
-const TOKEN_LIFETIME_SECONDS = 30 * 24 * 60 * 60;
-const SESSION_INACTIVITY_SECONDS = 24 * 60 * 60;
-const PASSWORD_ITERATIONS = 100000;
-
-let firebaseKeysCache = null;
+let firebaseKeys = null;
 let firebaseKeysExpiry = 0;
 
 // =====================================================
-// RESPONSE / CORS
+// RESPONSE
 // =====================================================
 
 function json(data, status = 200, headers = {}) {
@@ -38,23 +43,32 @@ function json(data, status = 200, headers = {}) {
   });
 }
 
-function getCorsHeaders(request, env) {
+function cors(request, env) {
   const origin = request.headers.get("Origin");
-  const configured = String(env.FRONTEND_URL || FRONTEND_ORIGIN);
 
-  const allowed = new Set(
-    configured.split(",").map(value => {
+  const allowed = new Set([
+    CONFIG.FRONTEND_ORIGIN,
+    "https://rubalia.github.io",
+    "http://localhost",
+    "http://localhost:3000",
+    "capacitor://localhost",
+    "http://localhost:8100",
+    "https://localhost"
+  ]);
+
+  String(env.FRONTEND_URL || "")
+    .split(",")
+    .map(v => v.trim())
+    .filter(Boolean)
+    .forEach(v => {
       try {
-        return new URL(value.trim()).origin;
-      } catch {
-        return "";
-      }
-    }).filter(Boolean)
-  );
+        allowed.add(new URL(v).origin);
+      } catch {}
+    });
 
-  allowed.add(FRONTEND_ORIGIN);
+  if (!origin) return {};
 
-  if (!origin || !allowed.has(origin)) return {};
+  if (!allowed.has(origin)) return {};
 
   return {
     "Access-Control-Allow-Origin": origin,
@@ -66,16 +80,15 @@ function getCorsHeaders(request, env) {
 }
 
 // =====================================================
-// GENERAL HELPERS
+// HELPERS
 // =====================================================
-
-function makeMemberId(id) {
-  return `RUB${String(id).padStart(6, "0")}`;
-}
 
 function bytesToBase64Url(bytes) {
   let binary = "";
-  for (const byte of bytes) binary += String.fromCharCode(byte);
+
+  for (const byte of bytes) {
+    binary += String.fromCharCode(byte);
+  }
 
   return btoa(binary)
     .replace(/\+/g, "-")
@@ -90,21 +103,33 @@ function base64UrlToBytes(value) {
     "="
   );
 
-  const binary = atob(padded);
-  return Uint8Array.from(binary, c => c.charCodeAt(0));
+  return Uint8Array.from(
+    atob(padded),
+    c => c.charCodeAt(0)
+  );
 }
 
-function decodeBase64UrlJson(value) {
+function decodeJson(value) {
   return JSON.parse(
     new TextDecoder().decode(base64UrlToBytes(value))
   );
 }
 
-function stringToBytes(value) {
+function bytes(value) {
   return new TextEncoder().encode(value);
 }
 
-function isValidEmail(email) {
+function randomSecret() {
+  return bytesToBase64Url(
+    crypto.getRandomValues(new Uint8Array(32))
+  );
+}
+
+function memberId(id) {
+  return `RUB${String(id).padStart(6, "0")}`;
+}
+
+function validEmail(email) {
   return (
     typeof email === "string" &&
     email.length <= 255 &&
@@ -112,77 +137,106 @@ function isValidEmail(email) {
   );
 }
 
-function getBearerToken(request) {
+function bearer(request) {
   const value = request.headers.get("Authorization") || "";
   const match = value.match(/^Bearer\s+(.+)$/i);
   return match ? match[1].trim() : null;
 }
 
-function randomSecret() {
-  return bytesToBase64Url(crypto.getRandomValues(new Uint8Array(32)));
+function publicUser(user) {
+  return {
+    id: user.id,
+    memberId: memberId(user.id),
+    full_name: user.full_name,
+    email: user.email,
+    role: user.role,
+    status: user.status,
+    avatar_url: user.avatar_url || null,
+    created_at: user.created_at
+  };
+}
+
+async function readBody(request) {
+  try {
+    const length = Number(request.headers.get("Content-Length") || 0);
+
+    if (length > 20000) return null;
+
+    const body = await request.json();
+
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return null;
+    }
+
+    return body;
+  } catch {
+    return null;
+  }
 }
 
 // =====================================================
-// PASSWORD HASHING
+// PASSWORD HASH
 // =====================================================
 
 async function hashPassword(password) {
   const salt = crypto.getRandomValues(new Uint8Array(16));
 
-  const keyMaterial = await crypto.subtle.importKey(
+  const material = await crypto.subtle.importKey(
     "raw",
-    stringToBytes(password),
+    bytes(password),
     "PBKDF2",
     false,
     ["deriveBits"]
   );
 
-  const bits = await crypto.subtle.deriveBits({
+  const result = await crypto.subtle.deriveBits({
     name: "PBKDF2",
     salt,
-    iterations: PASSWORD_ITERATIONS,
+    iterations: CONFIG.PASSWORD_ITERATIONS,
     hash: "SHA-256"
-  }, keyMaterial, 256);
+  }, material, 256);
 
   return [
     "pbkdf2_sha256",
-    PASSWORD_ITERATIONS,
+    CONFIG.PASSWORD_ITERATIONS,
     bytesToBase64Url(salt),
-    bytesToBase64Url(new Uint8Array(bits))
+    bytesToBase64Url(new Uint8Array(result))
   ].join("$");
 }
 
-async function verifyPassword(password, storedHash) {
+async function verifyPassword(password, stored) {
   try {
-    const parts = String(storedHash).split("$");
+    const parts = String(stored).split("$");
 
     if (
       parts.length !== 4 ||
       parts[0] !== "pbkdf2_sha256" ||
-      Number(parts[1]) !== PASSWORD_ITERATIONS
+      Number(parts[1]) !== CONFIG.PASSWORD_ITERATIONS
     ) return false;
 
     const salt = base64UrlToBytes(parts[2]);
     const expected = base64UrlToBytes(parts[3]);
 
-    if (salt.length !== 16 || expected.length !== 32) return false;
+    if (salt.length !== 16 || expected.length !== 32) {
+      return false;
+    }
 
-    const keyMaterial = await crypto.subtle.importKey(
+    const material = await crypto.subtle.importKey(
       "raw",
-      stringToBytes(password),
+      bytes(password),
       "PBKDF2",
       false,
       ["deriveBits"]
     );
 
-    const bits = await crypto.subtle.deriveBits({
+    const result = await crypto.subtle.deriveBits({
       name: "PBKDF2",
       salt,
-      iterations: PASSWORD_ITERATIONS,
+      iterations: CONFIG.PASSWORD_ITERATIONS,
       hash: "SHA-256"
-    }, keyMaterial, 256);
+    }, material, 256);
 
-    const actual = new Uint8Array(bits);
+    const actual = new Uint8Array(result);
     let difference = 0;
 
     for (let i = 0; i < expected.length; i++) {
@@ -196,53 +250,55 @@ async function verifyPassword(password, storedHash) {
 }
 
 // =====================================================
-// RUBALIA SESSION JWT
+// INTERNAL JWT
 // =====================================================
 
-async function importJwtKey(secret) {
-  if (typeof secret !== "string" || secret.length < 32) {
-    throw new Error("JWT_SECRET is missing or too short.");
+async function jwtKey(env) {
+  if (
+    typeof env.JWT_SECRET !== "string" ||
+    env.JWT_SECRET.length < 32
+  ) {
+    throw new Error("JWT_SECRET configuration error.");
   }
 
   return crypto.subtle.importKey(
     "raw",
-    stringToBytes(secret),
+    bytes(env.JWT_SECRET),
     { name: "HMAC", hash: "SHA-256" },
     false,
     ["sign", "verify"]
   );
 }
 
-async function createToken(user, env, sessionId) {
+async function createToken(user, sessionId, env) {
   const now = Math.floor(Date.now() / 1000);
 
-  const header = { alg: "HS256", typ: "JWT" };
-
-  const payload = {
-    iss: JWT_ISSUER,
-    id: user.id,
-    email: user.email,
-    role: user.role,
-    sid: sessionId,
-    iat: now,
-    exp: now + TOKEN_LIFETIME_SECONDS
-  };
-
-  const encodedHeader = bytesToBase64Url(
-    stringToBytes(JSON.stringify(header))
+  const header = bytesToBase64Url(
+    bytes(JSON.stringify({
+      alg: "HS256",
+      typ: "JWT"
+    }))
   );
 
-  const encodedPayload = bytesToBase64Url(
-    stringToBytes(JSON.stringify(payload))
+  const payload = bytesToBase64Url(
+    bytes(JSON.stringify({
+      iss: CONFIG.JWT_ISSUER,
+      id: user.id,
+      email: user.email,
+      role: user.role,
+      sid: sessionId,
+      iat: now,
+      exp: now + CONFIG.TOKEN_LIFETIME
+    }))
   );
 
-  const unsigned = `${encodedHeader}.${encodedPayload}`;
-  const key = await importJwtKey(env.JWT_SECRET);
+  const unsigned = `${header}.${payload}`;
+  const key = await jwtKey(env);
 
   const signature = await crypto.subtle.sign(
     "HMAC",
     key,
-    stringToBytes(unsigned)
+    bytes(unsigned)
   );
 
   return `${unsigned}.${bytesToBase64Url(new Uint8Array(signature))}`;
@@ -250,36 +306,39 @@ async function createToken(user, env, sessionId) {
 
 async function verifyToken(token, env) {
   try {
-    if (typeof token !== "string" || token.length > 8192) return null;
+    if (typeof token !== "string" || token.length > 8192) {
+      return null;
+    }
 
     const parts = token.split(".");
     if (parts.length !== 3) return null;
 
-    const header = decodeBase64UrlJson(parts[0]);
+    const header = decodeJson(parts[0]);
 
     if (header.alg !== "HS256" || header.typ !== "JWT") {
       return null;
     }
 
-    const key = await importJwtKey(env.JWT_SECRET);
+    const key = await jwtKey(env);
+
     const valid = await crypto.subtle.verify(
       "HMAC",
       key,
       base64UrlToBytes(parts[2]),
-      stringToBytes(`${parts[0]}.${parts[1]}`)
+      bytes(`${parts[0]}.${parts[1]}`)
     );
 
     if (!valid) return null;
 
-    const payload = decodeBase64UrlJson(parts[1]);
+    const payload = decodeJson(parts[1]);
     const now = Math.floor(Date.now() / 1000);
 
     if (
-      payload.iss !== JWT_ISSUER ||
-      !payload.id ||
+      payload.iss !== CONFIG.JWT_ISSUER ||
+      !Number.isInteger(payload.id) ||
       !payload.email ||
       !payload.sid ||
-      !payload.exp ||
+      !Number.isInteger(payload.exp) ||
       payload.exp <= now
     ) return null;
 
@@ -290,62 +349,60 @@ async function verifyToken(token, env) {
 }
 
 // =====================================================
-// FIREBASE GOOGLE ID TOKEN VERIFICATION
+// FIREBASE TOKEN VERIFICATION
 // =====================================================
 
 async function getFirebaseKeys() {
-  if (firebaseKeysCache && Date.now() < firebaseKeysExpiry) {
-    return firebaseKeysCache;
+  if (firebaseKeys && Date.now() < firebaseKeysExpiry) {
+    return firebaseKeys;
   }
 
-  const response = await fetch(FIREBASE_JWKS_URL, {
-    headers: { "Accept": "application/json" }
+  const response = await fetch(FIREBASE_JWKS, {
+    headers: { Accept: "application/json" }
   });
 
   if (!response.ok) {
-    throw new Error("Could not retrieve Firebase signing keys.");
+    throw new Error("Firebase key service unavailable.");
   }
 
-  const data = await response.json();
+  const result = await response.json();
 
-  if (!Array.isArray(data.keys)) {
-    throw new Error("Invalid Firebase signing keys.");
+  if (!Array.isArray(result.keys)) {
+    throw new Error("Invalid Firebase key response.");
   }
 
-  firebaseKeysCache = data.keys;
+  firebaseKeys = result.keys;
   firebaseKeysExpiry = Date.now() + 60 * 60 * 1000;
 
-  return firebaseKeysCache;
+  return firebaseKeys;
 }
 
-async function verifyFirebaseIdToken(idToken) {
+async function verifyGoogleToken(idToken) {
   if (
     typeof idToken !== "string" ||
     idToken.length < 100 ||
     idToken.length > 10000
   ) {
-    throw new Error("Invalid Google authentication token.");
+    throw new Error("Invalid Google token.");
   }
 
   const parts = idToken.split(".");
-  if (parts.length !== 3) {
-    throw new Error("Invalid Google authentication token.");
-  }
+  if (parts.length !== 3) throw new Error("Invalid token format.");
 
-  const header = decodeBase64UrlJson(parts[0]);
-  const payload = decodeBase64UrlJson(parts[1]);
+  const header = decodeJson(parts[0]);
+  const payload = decodeJson(parts[1]);
 
   if (header.alg !== "RS256" || !header.kid) {
-    throw new Error("Unsupported Google token signature.");
+    throw new Error("Invalid token algorithm.");
   }
 
   const keys = await getFirebaseKeys();
-  const jwk = keys.find(key => key.kid === header.kid);
+  const jwk = keys.find(k => k.kid === header.kid);
 
   if (!jwk) {
-    firebaseKeysCache = null;
+    firebaseKeys = null;
     firebaseKeysExpiry = 0;
-    throw new Error("Google signing key not recognized.");
+    throw new Error("Unknown signing key.");
   }
 
   const publicKey = await crypto.subtle.importKey(
@@ -359,64 +416,96 @@ async function verifyFirebaseIdToken(idToken) {
     ["verify"]
   );
 
-  const validSignature = await crypto.subtle.verify(
+  const valid = await crypto.subtle.verify(
     "RSASSA-PKCS1-v1_5",
     publicKey,
     base64UrlToBytes(parts[2]),
-    stringToBytes(`${parts[0]}.${parts[1]}`)
+    bytes(`${parts[0]}.${parts[1]}`)
   );
-
-  if (!validSignature) {
-    throw new Error("Google token signature is invalid.");
-  }
 
   const now = Math.floor(Date.now() / 1000);
 
   if (
-    payload.aud !== FIREBASE_PROJECT_ID ||
+    !valid ||
+    payload.aud !== CONFIG.PROJECT_ID ||
     payload.iss !== FIREBASE_ISSUER ||
     !payload.sub ||
     payload.sub.length > 128 ||
-    !payload.exp ||
+    !Number.isInteger(payload.exp) ||
     payload.exp <= now ||
-    !payload.iat ||
+    !Number.isInteger(payload.iat) ||
     payload.iat > now + 300 ||
     payload.email_verified !== true ||
-    !isValidEmail(payload.email)
+    !validEmail(payload.email)
   ) {
-    throw new Error("Google account verification failed.");
+    throw new Error("Google identity verification failed.");
   }
 
   return {
-    email: String(payload.email).trim().toLowerCase(),
+    email: payload.email.trim().toLowerCase(),
     fullName: String(
-      payload.name ||
-      payload.email.split("@")[0]
+      payload.name || payload.email.split("@")[0]
     ).trim().slice(0, 120),
-    avatarUrl:
-      typeof payload.picture === "string" &&
+    avatar: typeof payload.picture === "string" &&
       payload.picture.startsWith("https://")
         ? payload.picture.slice(0, 1000)
-        : null,
-    googleUid: payload.sub
+        : null
   };
 }
 
 // =====================================================
-// CREATE SESSION
+// REFERRAL
 // =====================================================
 
-async function createUserSession(user, request, env) {
+async function findSponsor(env, referralCode) {
+  const code = String(referralCode || "").trim().toUpperCase();
+
+  if (!code) {
+    const admin = await env.DB.prepare(`
+      SELECT id FROM users
+      WHERE role = 'admin'
+      LIMIT 1
+    `).first();
+
+    return admin ? admin.id : null;
+  }
+
+  const match = code.match(/^RUB([0-9]{6})$/);
+
+  if (!match) {
+    throw new Error("INVALID_REFERRAL");
+  }
+
+  const sponsor = await env.DB.prepare(`
+    SELECT id, status
+    FROM users
+    WHERE id = ?
+    LIMIT 1
+  `).bind(Number(match[1])).first();
+
+  if (!sponsor || sponsor.status !== "active") {
+    throw new Error("INVALID_REFERRAL");
+  }
+
+  return sponsor.id;
+}
+
+// =====================================================
+// USER SESSION
+// =====================================================
+
+async function createSession(user, request, env) {
   const sessionId = crypto.randomUUID();
-  const token = await createToken(user, env, sessionId);
+  const token = await createToken(user, sessionId, env);
+
   const now = Date.now();
 
-  const lastActivity = new Date(now).toISOString();
-  const expiresAt = new Date(
-    now + TOKEN_LIFETIME_SECONDS * 1000
+  const activity = new Date(now).toISOString();
+  const expires = new Date(
+    now + CONFIG.TOKEN_LIFETIME * 1000
   ).toISOString();
 
-  const deviceInfo = String(
+  const device = String(
     request.headers.get("User-Agent") || ""
   ).slice(0, 500);
 
@@ -432,32 +521,16 @@ async function createUserSession(user, request, env) {
   `).bind(
     user.id,
     sessionId,
-    lastActivity,
-    expiresAt,
-    deviceInfo
+    activity,
+    expires,
+    device
   ).run();
 
   return token;
 }
 
-function publicUser(user) {
-  return {
-    id: user.id,
-    memberId: makeMemberId(user.id),
-    full_name: user.full_name,
-    email: user.email,
-    role: user.role,
-    status: user.status,
-    created_at: user.created_at
-  };
-}
-
-// =====================================================
-// AUTHENTICATE REQUEST
-// =====================================================
-
-async function authenticateRequest(request, env) {
-  const token = getBearerToken(request);
+async function authenticate(request, env) {
+  const token = bearer(request);
 
   if (!token) {
     return { error: "Authentication required.", status: 401 };
@@ -466,7 +539,7 @@ async function authenticateRequest(request, env) {
   const payload = await verifyToken(token, env);
 
   if (!payload) {
-    return { error: "Invalid or expired token.", status: 401 };
+    return { error: "Invalid or expired session.", status: 401 };
   }
 
   const session = await env.DB.prepare(`
@@ -479,7 +552,9 @@ async function authenticateRequest(request, env) {
       u.full_name,
       u.email,
       u.role,
-      u.status
+      u.status,
+      u.avatar_url,
+      u.created_at
     FROM user_sessions s
     JOIN users u ON u.id = s.user_id
     WHERE s.session_id = ?
@@ -491,7 +566,7 @@ async function authenticateRequest(request, env) {
     !session ||
     session.revoked_at ||
     session.status !== "active" ||
-    session.email.toLowerCase() !== String(payload.email).toLowerCase() ||
+    session.email.toLowerCase() !== payload.email.toLowerCase() ||
     session.role !== payload.role
   ) {
     return { error: "Session is no longer valid.", status: 401 };
@@ -505,349 +580,339 @@ async function authenticateRequest(request, env) {
     !Number.isFinite(lastActivity) ||
     !Number.isFinite(expiry) ||
     expiry <= now ||
-    now - lastActivity > SESSION_INACTIVITY_SECONDS * 1000
+    now - lastActivity > CONFIG.SESSION_IDLE * 1000
   ) {
     await env.DB.prepare(`
       UPDATE user_sessions
       SET revoked_at = ?
-      WHERE session_id = ? AND revoked_at IS NULL
+      WHERE session_id = ?
+        AND revoked_at IS NULL
     `).bind(new Date(now).toISOString(), payload.sid).run();
 
-    return {
-      error: "Session expired. Please login again.",
-      status: 401
-    };
+    return { error: "Session expired. Please sign in again.", status: 401 };
   }
 
   await env.DB.prepare(`
     UPDATE user_sessions
     SET last_activity_at = ?
-    WHERE session_id = ? AND revoked_at IS NULL
+    WHERE session_id = ?
+      AND revoked_at IS NULL
   `).bind(new Date(now).toISOString(), payload.sid).run();
 
   return {
     user: {
       id: session.user_id,
-      memberId: makeMemberId(session.user_id),
+      memberId: memberId(session.user_id),
       full_name: session.full_name,
       email: session.email,
       role: session.role,
-      status: session.status
+      status: session.status,
+      avatar_url: session.avatar_url,
+      created_at: session.created_at
     },
     sessionId: payload.sid
   };
 }
 
 // =====================================================
-// EMAIL + PASSWORD LOGIN
+// REGISTER WITH EMAIL AND PASSWORD
 // =====================================================
 
-async function login(request, env, headers) {
-  let body;
+async function registerEmail(request, env, headers) {
+  const body = await readBody(request);
+
+  if (!body) {
+    return json({ success: false, message: "Invalid request." }, 400, headers);
+  }
+
+  const fullName = String(body.fullName || "").trim();
+  const email = String(body.email || "").trim().toLowerCase();
+  const password = body.password;
+  const referralCode = body.referralCode || "";
+
+  if (fullName.length < 2 || fullName.length > 120) {
+    return json({ success: false, message: "Name must be 2 to 120 characters." }, 400, headers);
+  }
+
+  if (!validEmail(email)) {
+    return json({ success: false, message: "Valid email is required." }, 400, headers);
+  }
+
+  if (
+    typeof password !== "string" ||
+    password.length < 10 ||
+    password.length > 128
+  ) {
+    return json({ success: false, message: "Password must be 10 to 128 characters." }, 400, headers);
+  }
 
   try {
-    body = await request.json();
-  } catch {
-    return json({ success: false, message: "Invalid JSON request." }, 400, headers);
+    const existing = await env.DB.prepare(`
+      SELECT id FROM users WHERE email = ? LIMIT 1
+    `).bind(email).first();
+
+    if (existing) {
+      return json({ success: false, message: "Email already registered. Please sign in." }, 409, headers);
+    }
+
+    const sponsorId = await findSponsor(env, referralCode);
+    const passwordHash = await hashPassword(password);
+
+    const result = await env.DB.prepare(`
+      INSERT INTO users (
+        full_name,
+        email,
+        password_hash,
+        role,
+        status,
+        sponsor_id
+      )
+      VALUES (?, ?, ?, 'customer', 'active', ?)
+    `).bind(fullName, email, passwordHash, sponsorId).run();
+
+    if (!result.success || !result.meta?.last_row_id) {
+      throw new Error("USER_CREATION_FAILED");
+    }
+
+    const user = await env.DB.prepare(`
+      SELECT id, full_name, email, role, status, avatar_url, created_at
+      FROM users
+      WHERE id = ?
+      LIMIT 1
+    `).bind(result.meta.last_row_id).first();
+
+    const token = await createSession(user, request, env);
+
+    return json({
+      success: true,
+      message: "Registration successful.",
+      token,
+      user: publicUser(user)
+    }, 201, headers);
+
+  } catch (error) {
+    if (error.message === "INVALID_REFERRAL") {
+      return json({ success: false, message: "Invalid referral code." }, 400, headers);
+    }
+
+    console.error("Email registration failed:", error);
+
+    return json({
+      success: false,
+      message: "Registration failed. Please try again."
+    }, 500, headers);
+  }
+}
+
+// =====================================================
+// EMAIL LOGIN
+// =====================================================
+
+async function loginEmail(request, env, headers) {
+  const body = await readBody(request);
+
+  if (!body) {
+    return json({ success: false, message: "Invalid request." }, 400, headers);
   }
 
   const email = String(body.email || "").trim().toLowerCase();
   const password = body.password;
 
   if (
-    !isValidEmail(email) ||
+    !validEmail(email) ||
     typeof password !== "string" ||
-    password.length === 0 ||
+    !password.length ||
     password.length > 128
   ) {
-    return json({
-      success: false,
-      message: "Email and password are required."
-    }, 400, headers);
+    return json({ success: false, message: "Email and password are required." }, 400, headers);
   }
 
   try {
-    const record = await env.DB.prepare(`
-      SELECT id, full_name, email, password_hash, role, status, created_at
+    const user = await env.DB.prepare(`
+      SELECT id, full_name, email, password_hash, role, status, avatar_url, created_at
       FROM users
       WHERE email = ?
       LIMIT 1
     `).bind(email).first();
 
-    if (!record) {
-      return json({
-        success: false,
-        message: "Invalid email or password."
-      }, 401, headers);
+    if (!user || !await verifyPassword(password, user.password_hash)) {
+      return json({ success: false, message: "Invalid email or password." }, 401, headers);
     }
 
-    if (!await verifyPassword(password, record.password_hash)) {
-      return json({
-        success: false,
-        message: "Invalid email or password."
-      }, 401, headers);
+    if (user.status !== "active") {
+      return json({ success: false, message: "Account is not active." }, 403, headers);
     }
 
-    if (record.status !== "active") {
-      return json({
-        success: false,
-        message: "This account is not active."
-      }, 403, headers);
-    }
-
-    const token = await createUserSession(record, request, env);
+    const token = await createSession(user, request, env);
 
     return json({
       success: true,
       message: "Login successful.",
       token,
-      user: publicUser(record)
+      user: publicUser(user)
     }, 200, headers);
 
   } catch (error) {
-    console.error("Login failed:", error);
-    return json({ success: false, message: "Login failed." }, 500, headers);
+    console.error("Email login failed:", error);
+
+    return json({
+      success: false,
+      message: "Login failed."
+    }, 500, headers);
   }
 }
 
 // =====================================================
-// GOOGLE SIGN IN / SIGN UP
-//
-// POST /api/auth/google/signin
-// POST /api/auth/google/signup
-//
-// Body:
-// { "idToken": "Firebase ID token" }
-// Signup may also include:
-// { "idToken": "...", "referralCode": "RUB000001" }
+// GOOGLE SIGNUP / SIGNIN
 // =====================================================
 
 async function googleAuth(request, env, headers, intent) {
-  let body;
+  const body = await readBody(request);
 
-  try {
-    body = await request.json();
-  } catch {
-    return json({
-      success: false,
-      message: "Invalid JSON request."
-    }, 400, headers);
+  if (!body) {
+    return json({ success: false, message: "Invalid request." }, 400, headers);
   }
 
   if (!env.ADMIN_GOOGLE_EMAIL) {
-    return json({
-      success: false,
-      message: "Google Admin authentication is not configured."
-    }, 503, headers);
+    return json({ success: false, message: "Admin Google email is not configured." }, 503, headers);
   }
 
   let identity;
 
   try {
-    identity = await verifyFirebaseIdToken(body.idToken);
+    identity = await verifyGoogleToken(body.idToken);
   } catch (error) {
-    console.error("Google token verification failed:", error.message);
+    console.error("Google verification failed:", error.message);
 
     return json({
       success: false,
-      message: "Google authentication could not be verified."
+      message: "Google account could not be verified."
     }, 401, headers);
   }
 
   const adminEmail = String(env.ADMIN_GOOGLE_EMAIL).trim().toLowerCase();
 
-  if (!isValidEmail(adminEmail)) {
-    return json({
-      success: false,
-      message: "Admin Google email configuration is invalid."
-    }, 503, headers);
+  if (!validEmail(adminEmail)) {
+    return json({ success: false, message: "Admin email configuration error." }, 503, headers);
   }
 
   try {
     let user = await env.DB.prepare(`
-      SELECT id, full_name, email, role, status, created_at
+      SELECT id, full_name, email, role, status, avatar_url, created_at
       FROM users
       WHERE email = ?
       LIMIT 1
     `).bind(identity.email).first();
 
     if (intent === "signin" && !user) {
-      return json({
-        success: false,
-        message: "Account not found. Please sign up first."
-      }, 404, headers);
+      return json({ success: false, message: "Account not found. Please sign up first." }, 404, headers);
     }
 
     if (intent === "signup" && user) {
-      return json({
-        success: false,
-        message: "Account already exists. Please sign in."
-      }, 409, headers);
+      return json({ success: false, message: "Account already exists. Please sign in." }, 409, headers);
     }
 
     if (user && user.status !== "active") {
-      return json({
-        success: false,
-        message: "This account is not active."
-      }, 403, headers);
+      return json({ success: false, message: "Account is not active." }, 403, headers);
     }
 
     if (!user && intent === "signup") {
-      let sponsorId = null;
-      const referralCode = String(body.referralCode || "").trim().toUpperCase();
-
-      if (referralCode) {
-        const match = referralCode.match(/^RUB([0-9]{6})$/);
-
-        if (!match) {
-          return json({
-            success: false,
-            message: "Invalid referral code."
-          }, 400, headers);
-        }
-
-        const sponsor = await env.DB.prepare(`
-          SELECT id, status
-          FROM users
-          WHERE id = ?
-          LIMIT 1
-        `).bind(Number(match[1])).first();
-
-        if (!sponsor || sponsor.status !== "active") {
-          return json({
-            success: false,
-            message: "Referral account was not found or is inactive."
-          }, 400, headers);
-        }
-
-        sponsorId = sponsor.id;
-      } else {
-        const admin = await env.DB.prepare(`
-          SELECT id FROM users WHERE role = 'admin' LIMIT 1
-        `).first();
-
-        sponsorId = admin ? admin.id : null;
-      }
-
-      // Google-only accounts receive a random unknown password hash.
-      // The random password is never returned to the client.
+      const sponsorId = await findSponsor(env, body.referralCode || "");
       const passwordHash = await hashPassword(randomSecret());
 
-      const isConfiguredAdmin = identity.email === adminEmail;
+      const isAdminEmail = identity.email === adminEmail;
 
-      try {
-        const insert = await env.DB.prepare(`
-          INSERT INTO users (
-            full_name,
-            email,
-            password_hash,
-            role,
-            status,
-            sponsor_id,
-            avatar_url
-          )
-          VALUES (
-            ?, ?, ?,
-            CASE
-              WHEN ? = 1
-                AND NOT EXISTS (
-                  SELECT 1 FROM users WHERE role = 'admin'
-                )
-              THEN 'admin'
-              ELSE 'customer'
-            END,
-            'active',
-            ?,
-            ?
-          )
-        `).bind(
-          identity.fullName,
-          identity.email,
-          passwordHash,
-          isConfiguredAdmin ? 1 : 0,
-          sponsorId,
-          identity.avatarUrl
-        ).run();
+      const result = await env.DB.prepare(`
+        INSERT INTO users (
+          full_name,
+          email,
+          password_hash,
+          role,
+          status,
+          sponsor_id,
+          avatar_url
+        )
+        VALUES (
+          ?,
+          ?,
+          ?,
+          CASE
+            WHEN ? = 1
+             AND NOT EXISTS (
+               SELECT 1 FROM users WHERE role = 'admin'
+             )
+            THEN 'admin'
+            ELSE 'customer'
+          END,
+          'active',
+          ?,
+          ?
+        )
+      `).bind(
+        identity.fullName,
+        identity.email,
+        passwordHash,
+        isAdminEmail ? 1 : 0,
+        sponsorId,
+        identity.avatar
+      ).run();
 
-        if (!insert.success || !insert.meta?.changes) {
-          throw new Error("Google account insert failed.");
-        }
-
-      } catch (error) {
-        console.error("Google account creation failed:", error);
-
-        return json({
-          success: false,
-          message: "Account creation failed. Please try again."
-        }, 409, headers);
+      if (!result.success || !result.meta?.last_row_id) {
+        throw new Error("GOOGLE_USER_CREATION_FAILED");
       }
 
       user = await env.DB.prepare(`
-        SELECT id, full_name, email, role, status, created_at
+        SELECT id, full_name, email, role, status, avatar_url, created_at
         FROM users
-        WHERE email = ?
+        WHERE id = ?
         LIMIT 1
-      `).bind(identity.email).first();
-
-      if (!user) {
-        return json({
-          success: false,
-          message: "Account could not be loaded."
-        }, 500, headers);
-      }
+      `).bind(result.meta.last_row_id).first();
     }
 
-    // If the configured Admin email already exists as a customer,
-    // promote it only when no Admin currently exists.
-    if (user && identity.email === adminEmail && user.role !== "admin") {
-      try {
-        await env.DB.prepare(`
-          UPDATE users
-          SET role = 'admin',
-              updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')
-          WHERE id = ?
-            AND role = 'customer'
-            AND NOT EXISTS (
-              SELECT 1 FROM users WHERE role = 'admin'
-            )
-        `).bind(user.id).run();
-
-        user = await env.DB.prepare(`
-          SELECT id, full_name, email, role, status, created_at
-          FROM users
-          WHERE id = ?
-          LIMIT 1
-        `).bind(user.id).first();
-
-      } catch (error) {
-        console.error("Admin promotion failed:", error);
-
-        return json({
-          success: false,
-          message: "Super Admin account could not be activated."
-        }, 409, headers);
-      }
+    if (!user) {
+      return json({ success: false, message: "Account not found." }, 404, headers);
     }
 
-    if (!user || user.status !== "active") {
-      return json({
-        success: false,
-        message: "Account is not available."
-      }, 403, headers);
+    // Existing customer can become the first Admin only
+    // when the verified Google email matches the configured address.
+    if (identity.email === adminEmail && user.role !== "admin") {
+      await env.DB.prepare(`
+        UPDATE users
+        SET role = 'admin',
+            updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')
+        WHERE id = ?
+          AND role = 'customer'
+          AND NOT EXISTS (
+            SELECT 1 FROM users WHERE role = 'admin'
+          )
+      `).bind(user.id).run();
+
+      user = await env.DB.prepare(`
+        SELECT id, full_name, email, role, status, avatar_url, created_at
+        FROM users
+        WHERE id = ?
+        LIMIT 1
+      `).bind(user.id).first();
     }
 
-    const token = await createUserSession(user, request, env);
+    if (user.status !== "active") {
+      return json({ success: false, message: "Account is not active." }, 403, headers);
+    }
+
+    const token = await createSession(user, request, env);
 
     return json({
       success: true,
-      message: intent === "signup"
-        ? "Google account created successfully."
-        : "Google sign in successful.",
+      message: intent === "signup" ? "Google registration successful." : "Google login successful.",
       token,
       user: publicUser(user)
     }, intent === "signup" ? 201 : 200, headers);
 
   } catch (error) {
+    if (error.message === "INVALID_REFERRAL") {
+      return json({ success: false, message: "Invalid referral code." }, 400, headers);
+    }
+
     console.error("Google authentication failed:", error);
 
     return json({
@@ -858,12 +923,230 @@ async function googleAuth(request, env, headers, intent) {
 }
 
 // =====================================================
+// FORGOT PASSWORD
+// =====================================================
+
+async function sha256(value) {
+  const digest = await crypto.subtle.digest("SHA-256", bytes(value));
+  return bytesToBase64Url(new Uint8Array(digest));
+}
+
+async function sendResetEmail(env, email, resetUrl) {
+  if (!env.RESEND_API_KEY || !env.EMAIL_FROM) {
+    throw new Error("Email service is not configured.");
+  }
+
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      "Authorization": `Bearer ${env.RESEND_API_KEY}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      from: env.EMAIL_FROM,
+      to: [email],
+      subject: "Reset your RUBALIA NETWORK password",
+      html: `
+        <div style="font-family:Arial,sans-serif;max-width:560px;margin:auto">
+          <h2>RUBALIA NETWORK</h2>
+          <p>We received a request to reset your password.</p>
+          <p>
+            <a href="${resetUrl}"
+               style="display:inline-block;padding:12px 20px;background:#087acb;color:white;text-decoration:none;border-radius:6px">
+              Reset Password
+            </a>
+          </p>
+          <p>This link expires in 30 minutes.</p>
+          <p>If you did not request this, you can ignore this email.</p>
+        </div>
+      `
+    })
+  });
+
+  if (!response.ok) {
+    throw new Error("Email delivery failed.");
+  }
+}
+
+async function forgotPassword(request, env, headers) {
+  const body = await readBody(request);
+
+  if (!body) {
+    return json({ success: false, message: "Invalid request." }, 400, headers);
+  }
+
+  const email = String(body.email || "").trim().toLowerCase();
+
+  if (!validEmail(email)) {
+    return json({ success: false, message: "Enter a valid email address." }, 400, headers);
+  }
+
+  const generic = {
+    success: true,
+    message: "If an eligible account exists, a reset link will be sent."
+  };
+
+  try {
+    const user = await env.DB.prepare(`
+      SELECT id, email, status
+      FROM users
+      WHERE email = ?
+      LIMIT 1
+    `).bind(email).first();
+
+    if (!user || user.status !== "active") {
+      return json(generic, 200, headers);
+    }
+
+    const rawToken = randomSecret();
+    const tokenHash = await sha256(rawToken);
+
+    const expiry = new Date(
+      Date.now() + CONFIG.RESET_LIFETIME * 1000
+    ).toISOString();
+
+    await env.DB.prepare(`
+      UPDATE password_reset_tokens
+      SET used_at = ?
+      WHERE user_id = ?
+        AND used_at IS NULL
+    `).bind(new Date().toISOString(), user.id).run();
+
+    await env.DB.prepare(`
+      INSERT INTO password_reset_tokens (
+        user_id,
+        token_hash,
+        expires_at
+      )
+      VALUES (?, ?, ?)
+    `).bind(user.id, tokenHash, expiry).run();
+
+    const frontend = String(
+      env.FRONTEND_URL || CONFIG.FRONTEND_ORIGIN
+    ).split(",")[0].trim().replace(/\/+$/, "");
+
+    const resetUrl =
+      `${frontend}/reset-password.html?token=${encodeURIComponent(rawToken)}`;
+
+    await sendResetEmail(env, email, resetUrl);
+
+    return json(generic, 200, headers);
+
+  } catch (error) {
+    console.error("Password reset request failed:", error);
+
+    // Do not reveal whether the account exists.
+    return json(generic, 200, headers);
+  }
+}
+
+// =====================================================
+// RESET PASSWORD
+// =====================================================
+
+async function resetPassword(request, env, headers) {
+  const body = await readBody(request);
+
+  if (!body) {
+    return json({ success: false, message: "Invalid request." }, 400, headers);
+  }
+
+  const token = body.token;
+  const password = body.password;
+
+  if (
+    typeof token !== "string" ||
+    token.length < 30 ||
+    token.length > 200
+  ) {
+    return json({ success: false, message: "Invalid or expired reset link." }, 400, headers);
+  }
+
+  if (
+    typeof password !== "string" ||
+    password.length < 10 ||
+    password.length > 128
+  ) {
+    return json({ success: false, message: "Password must be 10 to 128 characters." }, 400, headers);
+  }
+
+  try {
+    const tokenHash = await sha256(token);
+
+    const record = await env.DB.prepare(`
+      SELECT
+        t.id,
+        t.user_id,
+        t.expires_at,
+        t.used_at,
+        u.status
+      FROM password_reset_tokens t
+      JOIN users u ON u.id = t.user_id
+      WHERE t.token_hash = ?
+      LIMIT 1
+    `).bind(tokenHash).first();
+
+    if (
+      !record ||
+      record.used_at ||
+      record.status !== "active" ||
+      Date.parse(record.expires_at) <= Date.now()
+    ) {
+      return json({ success: false, message: "Invalid or expired reset link." }, 400, headers);
+    }
+
+    const passwordHash = await hashPassword(password);
+    const now = new Date().toISOString();
+
+    const result = await env.DB.batch([
+      env.DB.prepare(`
+        UPDATE users
+        SET password_hash = ?,
+            updated_at = ?
+        WHERE id = ?
+      `).bind(passwordHash, now, record.user_id),
+
+      env.DB.prepare(`
+        UPDATE password_reset_tokens
+        SET used_at = ?
+        WHERE id = ?
+          AND used_at IS NULL
+      `).bind(now, record.id),
+
+      env.DB.prepare(`
+        UPDATE user_sessions
+        SET revoked_at = ?
+        WHERE user_id = ?
+          AND revoked_at IS NULL
+      `).bind(now, record.user_id)
+    ]);
+
+    if (!result || result.length !== 3) {
+      throw new Error("PASSWORD_RESET_FAILED");
+    }
+
+    return json({
+      success: true,
+      message: "Password changed successfully. Please sign in again."
+    }, 200, headers);
+
+  } catch (error) {
+    console.error("Password reset failed:", error);
+
+    return json({
+      success: false,
+      message: "Password reset failed."
+    }, 500, headers);
+  }
+}
+
+// =====================================================
 // CURRENT USER
 // =====================================================
 
-async function getCurrentUser(request, env, headers) {
+async function currentUser(request, env, headers) {
   try {
-    const auth = await authenticateRequest(request, env);
+    const auth = await authenticate(request, env);
 
     if (auth.error) {
       return json({
@@ -878,7 +1161,7 @@ async function getCurrentUser(request, env, headers) {
     }, 200, headers);
 
   } catch (error) {
-    console.error("Authentication check failed:", error);
+    console.error("Current user failed:", error);
 
     return json({
       success: false,
@@ -893,7 +1176,7 @@ async function getCurrentUser(request, env, headers) {
 
 async function logout(request, env, headers) {
   try {
-    const auth = await authenticateRequest(request, env);
+    const auth = await authenticate(request, env);
 
     if (auth.error) {
       return json({
@@ -928,19 +1211,11 @@ async function logout(request, env, headers) {
 }
 
 // =====================================================
-// HEALTH CHECK
+// HEALTH
 // =====================================================
 
-async function healthCheck(env, headers) {
+async function health(env, headers) {
   try {
-    if (!env.DB) {
-      return json({
-        success: false,
-        service: "rubalia-network-api",
-        database: "not_configured"
-      }, 503, headers);
-    }
-
     await env.DB.prepare("SELECT 1 AS ok").first();
 
     return json({
@@ -962,49 +1237,64 @@ async function healthCheck(env, headers) {
 }
 
 // =====================================================
-// MAIN WORKER
+// MAIN ROUTER
 // =====================================================
 
 export default {
   async fetch(request, env) {
-    const headers = getCorsHeaders(request, env);
+    const headers = cors(request, env);
     const url = new URL(request.url);
     const path = url.pathname;
     const method = request.method.toUpperCase();
 
     if (method === "OPTIONS") {
-      return new Response(null, { status: 204, headers });
+      return new Response(null, {
+        status: 204,
+        headers
+      });
     }
 
     if (method === "GET" && path === "/api/health") {
-      return healthCheck(env, headers);
+      return health(env, headers);
+    }
+
+    if (method === "POST" && path === "/api/auth/register") {
+      return registerEmail(request, env, headers);
     }
 
     if (method === "POST" && path === "/api/auth/login") {
-      return login(request, env, headers);
-    }
-
-    if (method === "POST" && path === "/api/auth/google/signin") {
-      return googleAuth(request, env, headers, "signin");
+      return loginEmail(request, env, headers);
     }
 
     if (method === "POST" && path === "/api/auth/google/signup") {
       return googleAuth(request, env, headers, "signup");
     }
 
+    if (method === "POST" && path === "/api/auth/google/signin") {
+      return googleAuth(request, env, headers, "signin");
+    }
+
+    if (method === "POST" && path === "/api/auth/forgot-password") {
+      return forgotPassword(request, env, headers);
+    }
+
+    if (method === "POST" && path === "/api/auth/reset-password") {
+      return resetPassword(request, env, headers);
+    }
+
     if (method === "GET" && path === "/api/auth/me") {
-      return getCurrentUser(request, env, headers);
+      return currentUser(request, env, headers);
     }
 
     if (method === "POST" && path === "/api/auth/logout") {
       return logout(request, env, headers);
     }
 
-    // Old manual Super Admin setup is intentionally disabled.
+    // Old manual Admin setup is permanently disabled.
     if (path === "/api/admin/setup") {
       return json({
         success: false,
-        message: "Manual Admin setup is disabled. Use verified Google authentication."
+        message: "Manual Admin setup is disabled."
       }, 410, headers);
     }
 
