@@ -7,8 +7,7 @@
     "url": "https://rubalia.github.io/Rubalia/",
     "cleartext": false,
     "allowNavigation": [
-      "rubalia.github.io",
-      "rubalia.onrender.com"
+      "rubalia.github.io"
     ]
   },
   "plugins": {
@@ -18,6 +17,12 @@
         "sound",
         "badge"
       ]
+    },
+    "FirebaseAuthentication": {
+      "providers": [
+        "google.com"
+      ],
+      "skipNativeAuth": false
     }
   }
 }
