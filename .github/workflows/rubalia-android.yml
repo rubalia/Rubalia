@@ -111,6 +111,22 @@ jobs:
           test -n "$KEY_ALIAS"
           test -n "$KEY_PASSWORD"
 
+      # Extract SHA-1 from the existing Release Keystore
+      - name: Extract Android Release SHA-1
+        env:
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          echo "Extracting Android Release Certificate SHA-1..."
+
+          keytool -list -v \
+            -keystore android/app/rubalia-release.jks \
+            -alias "$KEY_ALIAS" \
+            -storepass "$STORE_PASSWORD" \
+            -keypass "$KEY_PASSWORD" \
+            | grep -E 'SHA1:|SHA-1:'
+
       - name: Build Signed Release APK
         working-directory: android-app/android
         env:
