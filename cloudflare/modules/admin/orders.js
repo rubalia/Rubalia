@@ -32,10 +32,6 @@ function json(data, status = 200, headers = {}) {
   });
 }
 
-function validId(value) {
-  return /^[1-9]\d{0,14}$/.test(String(value));
-}
-
 async function readJson(request) {
   try {
     const length = Number(
@@ -138,11 +134,12 @@ async function handleGetAll(env, headers) {
 /**
  * PATCH /api/orders/:id/status
  *
- * Online:
- * Requires payment_status = paid.
+ * ONLINE:
+ * Payment must be paid before processing.
  *
- * Cash on Delivery:
- * Can be processed while payment_status = pending.
+ * CASH ON DELIVERY:
+ * Can be processed while payment is pending.
+ * Payment is confirmed separately after delivery.
  */
 async function handleUpdateStatus(
   request,
@@ -219,6 +216,8 @@ async function handleUpdateStatus(
 
   const isCOD = collection === "cash_on_delivery";
 
+  // Online orders must have verified payment.
+  // COD orders can proceed with pending payment.
   if (!isCOD && existing.payment_status !== "paid") {
     return json({
       success: false,
@@ -227,19 +226,11 @@ async function handleUpdateStatus(
     }, 409, headers);
   }
 
-  // Prevent a COD order from being marked delivered
-  // while payment is still pending.
-  if (
-    isCOD &&
-    newStatus === "delivered" &&
-    existing.payment_status !== "paid"
-  ) {
-    return json({
-      success: false,
-      message:
-        "Confirm COD payment collection before marking this order delivered."
-    }, 409, headers);
-  }
+  // IMPORTANT:
+  // COD orders are allowed to become delivered
+  // while payment_status is still pending.
+  // Cash confirmation happens through the separate
+  // payment-status endpoint after delivery.
 
   const updateResult = await env.DB.prepare(`
     UPDATE orders
@@ -416,6 +407,9 @@ async function handleUpdatePaymentStatus(
   }, 200, headers);
 }
 
+/**
+ * ADMIN ORDERS ROUTER
+ */
 export async function handleAdminOrders(
   request,
   env,
