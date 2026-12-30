@@ -2,6 +2,27 @@
 "use strict";
 
 import { handleAdminDashboard } from "./dashboard.js";
+import { handleAdminUsers } from "./users.js";
+
+/**
+ * RUBALIA NETWORK
+ * Admin API Router
+ * Cloudflare Workers + D1
+ *
+ * All admin routes require a valid authenticated session.
+ */
+
+function json(data, status = 200, headers = {}) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
+      ...headers
+    }
+  });
+}
 
 export async function handleAdminRoutes(
   request,
@@ -11,44 +32,47 @@ export async function handleAdminRoutes(
 ) {
   const url = new URL(request.url);
   const path = url.pathname;
+  const method = request.method.toUpperCase();
 
+  const isAdminRoute =
+    path === "/api/admin" ||
+    path.startsWith("/api/admin/");
+
+  if (!isAdminRoute) {
+    return null;
+  }
+
+  // Authenticate every admin API request.
+  let auth;
+
+  try {
+    auth = await authenticate(request, env);
+  } catch (error) {
+    console.error("Admin authentication error:", error);
+
+    return json({
+      success: false,
+      message: "Authentication check failed."
+    }, 500, headers);
+  }
+
+  if (!auth || auth.error || !auth.user) {
+    return json({
+      success: false,
+      message: auth?.error || "Authentication required."
+    }, auth?.status || 401, headers);
+  }
+
+  // Admin-only authorization.
+  if (String(auth.user.role || "").toLowerCase() !== "admin") {
+    return json({
+      success: false,
+      message: "Administrator permission required."
+    }, 403, headers);
+  }
+
+  // Dashboard
   if (path === "/api/admin/dashboard") {
-    if (request.method.toUpperCase() !== "GET") {
-      return new Response(
-        JSON.stringify({
-          success: false,
-          message: "Method not allowed."
-        }),
-        {
-          status: 405,
-          headers: {
-            "Content-Type": "application/json; charset=utf-8",
-            "Cache-Control": "no-store",
-            ...headers
-          }
-        }
-      );
-    }
-
-    const auth = await authenticate(request, env);
-
-    if (!auth || auth.error) {
-      return new Response(
-        JSON.stringify({
-          success: false,
-          message: auth?.error || "Authentication required."
-        }),
-        {
-          status: auth?.status || 401,
-          headers: {
-            "Content-Type": "application/json; charset=utf-8",
-            "Cache-Control": "no-store",
-            ...headers
-          }
-        }
-      );
-    }
-
     return handleAdminDashboard(
       request,
       env,
@@ -57,5 +81,23 @@ export async function handleAdminRoutes(
     );
   }
 
-  return null;
+  // User statistics, user list and user details.
+  if (
+    path === "/api/admin/users" ||
+    path === "/api/admin/users/stats" ||
+    /^\/api\/admin\/users\/\d+$/.test(path)
+  ) {
+    return handleAdminUsers(
+      request,
+      env,
+      headers,
+      auth.user
+    );
+  }
+
+  // Unknown admin route.
+  return json({
+    success: false,
+    message: "Admin API endpoint not found."
+  }, 404, headers);
 }
