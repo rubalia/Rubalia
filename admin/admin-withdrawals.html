@@ -10,504 +10,239 @@
 
 <style>
 :root{
- --navy:#071a35;
- --navy2:#102b50;
- --gold:#d6ad55;
- --light:#f4f6fa;
- --text:#26354a;
- --muted:#758195;
- --border:#e0e5ed;
- --white:#fff;
- --green:#168653;
- --red:#c83d4b;
- --orange:#c17a18;
- --blue:#2765b5;
+ --navy:#071a35;--navy2:#102b50;--gold:#d6ad55;
+ --light:#f4f6fa;--text:#26354a;--muted:#758195;
+ --border:#e0e5ed;--white:#fff;--green:#168653;
+ --red:#c83d4b;--orange:#c17a18;--blue:#2765b5;
 }
 *{box-sizing:border-box}
-body{
- margin:0;background:var(--light);color:var(--text);
- font-family:Arial,Helvetica,sans-serif;
-}
+body{margin:0;background:var(--light);color:var(--text);font-family:Arial,Helvetica,sans-serif}
 button,input,select,textarea{font:inherit}
 button{cursor:pointer}
-
 .topbar{
- min-height:65px;
- background:var(--navy);
- color:#fff;
- display:flex;
- align-items:center;
- justify-content:space-between;
- gap:12px;
- padding:8px 22px;
- position:sticky;
- top:0;
- z-index:20;
+ min-height:65px;background:var(--navy);color:#fff;
+ display:flex;align-items:center;justify-content:space-between;
+ gap:12px;padding:8px 22px;position:sticky;top:0;z-index:20;
  box-shadow:0 3px 12px #071a3525;
 }
-.brand{
- font-size:18px;
- font-weight:900;
- letter-spacing:1px;
- flex-shrink:0;
-}
-.brand small{
- display:block;
- color:var(--gold);
- font-size:9px;
- letter-spacing:4px;
- margin-top:3px;
-}
-.top-right{
- display:flex;
- align-items:center;
- gap:12px;
-}
+.brand{font-size:18px;font-weight:900;letter-spacing:1px;flex-shrink:0}
+.brand small{display:block;color:var(--gold);font-size:9px;letter-spacing:4px;margin-top:3px}
+.top-right{display:flex;align-items:center;gap:12px}
 .admin-label{font-size:11px;color:#e7edf6}
 .avatar{
- width:36px;height:36px;flex-shrink:0;
- border-radius:50%;
- background:var(--gold);
- color:var(--navy);
- display:grid;place-items:center;
- font-weight:900;
+ width:36px;height:36px;flex-shrink:0;border-radius:50%;
+ background:var(--gold);color:var(--navy);display:grid;
+ place-items:center;font-weight:900;
 }
 .dashboard-btn{
- display:inline-flex;
- align-items:center;
- justify-content:center;
- gap:6px;
- border:1px solid var(--gold);
- background:var(--gold);
- color:var(--navy);
- border-radius:8px;
- padding:9px 13px;
- font-size:11px;
- font-weight:800;
- white-space:nowrap;
- transition:.2s;
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;
+ border:1px solid var(--gold);background:var(--gold);color:var(--navy);
+ border-radius:8px;padding:9px 13px;font-size:11px;font-weight:800;
+ white-space:nowrap;transition:.2s;
 }
-.dashboard-btn:hover{
- background:#edca7c;
- border-color:#edca7c;
- transform:translateY(-1px);
-}
+.dashboard-btn:hover{background:#edca7c;border-color:#edca7c;transform:translateY(-1px)}
 .dashboard-btn:active{transform:scale(.97)}
-
 .layout{max-width:1450px;margin:auto;padding:22px}
 .page-head{
- display:flex;
- justify-content:space-between;
- align-items:center;
- gap:15px;
- margin-bottom:20px;
- flex-wrap:wrap;
+ display:flex;justify-content:space-between;align-items:center;
+ gap:15px;margin-bottom:20px;flex-wrap:wrap;
 }
-.page-head h1{
- font-size:24px;color:var(--navy);
- margin:0 0 7px
-}
+.page-head h1{font-size:24px;color:var(--navy);margin:0 0 7px}
 .page-head p{font-size:12px;color:var(--muted);margin:0}
-.btn{
- border:0;border-radius:8px;
- padding:11px 15px;
- font-size:12px;font-weight:800;
-}
+.btn{border:0;border-radius:8px;padding:11px 15px;font-size:12px;font-weight:800}
 .btn-primary{background:var(--navy);color:white}
 .btn-gold{background:var(--gold);color:var(--navy)}
 .btn-light{background:#edf1f6;color:var(--navy)}
 .btn-danger{background:#fff0f1;color:var(--red)}
 .btn-success{background:#e8f7ef;color:var(--green)}
 .btn:disabled{opacity:.5;cursor:not-allowed}
-
-.stats{
- display:grid;
- grid-template-columns:repeat(5,minmax(0,1fr));
- gap:13px;margin-bottom:20px;
-}
-.stat{
- background:#fff;
- border:1px solid var(--border);
- border-radius:12px;
- padding:17px;
- box-shadow:0 3px 12px #071a3505;
-}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:13px;margin-bottom:20px}
+.stat{background:#fff;border:1px solid var(--border);border-radius:12px;padding:17px;box-shadow:0 3px 12px #071a3505}
 .stat-label{font-size:11px;color:var(--muted);font-weight:700}
-.stat-value{
- font-size:23px;font-weight:900;
- color:var(--navy);margin-top:9px
-}
+.stat-value{font-size:23px;font-weight:900;color:var(--navy);margin-top:9px}
 .stat-value.gold{color:#b28a36}
-
 .toolbar{
- background:white;
- border:1px solid var(--border);
- border-radius:12px;
- padding:15px;
- display:flex;
- gap:10px;
- align-items:center;
- flex-wrap:wrap;
- margin-bottom:15px;
+ background:white;border:1px solid var(--border);border-radius:12px;
+ padding:15px;display:flex;gap:10px;align-items:center;
+ flex-wrap:wrap;margin-bottom:15px;
 }
 .search{flex:1;min-width:190px}
 .search input,.toolbar select{
- width:100%;height:42px;
- border:1px solid var(--border);
- border-radius:8px;
- padding:0 12px;
- outline:none;color:var(--text);
+ width:100%;height:42px;border:1px solid var(--border);
+ border-radius:8px;padding:0 12px;outline:none;color:var(--text);
  background:#fff;font-size:12px;
 }
 .search input:focus,.toolbar select:focus{border-color:var(--gold)}
 .count{font-size:11px;color:var(--muted);font-weight:700}
-
-.table-wrap{
- background:#fff;
- border:1px solid var(--border);
- border-radius:12px;
- overflow:hidden;
-}
+.table-wrap{background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden}
 .table-scroll{overflow-x:auto}
-table{
- width:100%;
- border-collapse:collapse;
- min-width:850px;
-}
+table{width:100%;border-collapse:collapse;min-width:850px}
 th{
- background:#f6f8fb;
- color:#637187;
- font-size:10px;
- text-align:left;
- padding:14px 12px;
- white-space:nowrap;
- border-bottom:1px solid var(--border);
+ background:#f6f8fb;color:#637187;font-size:10px;text-align:left;
+ padding:14px 12px;white-space:nowrap;border-bottom:1px solid var(--border);
 }
-td{
- padding:14px 12px;
- border-bottom:1px solid #edf0f4;
- font-size:11px;
- vertical-align:middle;
-}
+td{padding:14px 12px;border-bottom:1px solid #edf0f4;font-size:11px;vertical-align:middle}
 tr:last-child td{border-bottom:0}
 .user-name{font-weight:800;color:var(--navy);margin-bottom:5px}
 .sub{font-size:10px;color:var(--muted)}
 .amount{font-weight:900;color:var(--navy);white-space:nowrap}
-.method{
- display:inline-block;
- background:#f0f3f8;
- padding:6px 9px;
- border-radius:6px;
- font-size:10px;
- font-weight:800;
- text-transform:uppercase;
-}
-.status{
- display:inline-block;
- padding:6px 9px;
- border-radius:20px;
- font-size:9px;
- font-weight:900;
- text-transform:uppercase;
- white-space:nowrap;
-}
+.method{display:inline-block;background:#f0f3f8;padding:6px 9px;border-radius:6px;font-size:10px;font-weight:800;text-transform:uppercase}
+.status{display:inline-block;padding:6px 9px;border-radius:20px;font-size:9px;font-weight:900;text-transform:uppercase;white-space:nowrap}
 .status.pending{background:#fff4df;color:#a36a0d}
 .status.approved{background:#eaf2ff;color:#2765b5}
 .status.processing{background:#f1eaff;color:#7650b5}
 .status.paid{background:#e5f7ed;color:#168653}
 .status.rejected{background:#ffeded;color:#c83d4b}
 .actions{display:flex;gap:5px;flex-wrap:wrap}
-.action{
- border:0;border-radius:6px;
- padding:7px 9px;
- font-size:9px;font-weight:900;
- white-space:nowrap;
-}
+.action{border:0;border-radius:6px;padding:7px 9px;font-size:9px;font-weight:900;white-space:nowrap}
 .action.view{background:#edf2fa;color:#183c68}
 .action.payment{background:#e5f7ed;color:#168653}
 .action.approve{background:#e7f6ed;color:#168653}
 .action.process{background:#f1eaff;color:#7650b5}
 .action.paid{background:#fff4df;color:#9a6814}
 .action.reject{background:#fff0f1;color:#c83d4b}
-
-.empty{
- text-align:center;padding:45px 15px;
- color:var(--muted);font-size:12px;
-}
-.notice{
- display:none;padding:12px 14px;
- border-radius:9px;margin-bottom:15px;
- font-size:12px;line-height:1.6;
-}
+.empty{text-align:center;padding:45px 15px;color:var(--muted);font-size:12px}
+.notice{display:none;padding:12px 14px;border-radius:9px;margin-bottom:15px;font-size:12px;line-height:1.6}
 .notice.show{display:block}
 .notice.error{background:#fff0f1;color:#a12b36;border:1px solid #f4cbd0}
 .notice.success{background:#effaf3;color:#17633b;border:1px solid #c6ead2}
 .notice.info{background:#edf4ff;color:#24558c;border:1px solid #d2e2fa}
 .loading{text-align:center;padding:30px;color:var(--muted);font-size:12px}
 .footer{text-align:center;padding:22px;color:var(--muted);font-size:10px}
-
-/* MODAL */
 .modal-backdrop{
- position:fixed;inset:0;
- background:#071a3590;z-index:50;
- display:none;align-items:center;
- justify-content:center;padding:15px;
+ position:fixed;inset:0;background:#071a3590;z-index:50;
+ display:none;align-items:center;justify-content:center;padding:15px;
 }
 .modal-backdrop.open{display:flex}
-.modal{
- width:100%;max-width:470px;
- background:#fff;border-radius:14px;
- overflow:hidden;box-shadow:0 20px 60px #0003;
- max-height:90vh;overflow-y:auto;
-}
-.modal-head{
- background:var(--navy);color:#fff;
- padding:17px 19px;
- display:flex;justify-content:space-between;
- align-items:center;
-}
+.modal{width:100%;max-width:470px;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 20px 60px #0003;max-height:90vh;overflow-y:auto}
+.modal-head{background:var(--navy);color:#fff;padding:17px 19px;display:flex;justify-content:space-between;align-items:center}
 .modal-head h2{font-size:15px;margin:0}
-.close{
- background:transparent;border:0;
- color:white;font-size:25px;line-height:1;
-}
+.close{background:transparent;border:0;color:white;font-size:25px;line-height:1}
 .modal-body{padding:19px}
-.detail-row{
- display:flex;justify-content:space-between;
- gap:15px;padding:11px 0;
- border-bottom:1px solid #edf0f4;
- font-size:11px;
-}
+.detail-row{display:flex;justify-content:space-between;gap:15px;padding:11px 0;border-bottom:1px solid #edf0f4;font-size:11px}
 .detail-row span:first-child{color:var(--muted)}
 .detail-row strong{text-align:right;overflow-wrap:anywhere}
 .field{margin-bottom:14px}
-.field label{
- display:block;font-size:11px;
- font-weight:800;color:var(--navy);
- margin-bottom:7px;
-}
-.field input,.field textarea{
- width:100%;border:1px solid var(--border);
- border-radius:8px;padding:11px;font-size:12px;
- outline:none;
-}
+.field label{display:block;font-size:11px;font-weight:800;color:var(--navy);margin-bottom:7px}
+.field input,.field textarea{width:100%;border:1px solid var(--border);border-radius:8px;padding:11px;font-size:12px;outline:none}
 .field textarea{min-height:90px;resize:vertical}
 .modal-actions{display:flex;gap:9px;margin-top:17px}
 .modal-actions button{flex:1}
-.account-box{
- background:#f5f7fa;border:1px solid var(--border);
- border-radius:9px;padding:13px;margin-top:13px;
-}
-.account-number{
- font-size:18px;font-weight:900;
- letter-spacing:1px;color:var(--navy);
- overflow-wrap:anywhere;margin:8px 0;
-}
-.security-note{
- background:#fff8e9;border:1px solid #f0dfb9;
- color:#805c19;border-radius:8px;
- padding:10px;margin-top:12px;
- font-size:10px;line-height:1.6;
-}
-
-@media(max-width:900px){
- .stats{grid-template-columns:repeat(3,1fr)}
-}
+.account-box{background:#f5f7fa;border:1px solid var(--border);border-radius:9px;padding:13px;margin-top:13px}
+.account-number{font-size:18px;font-weight:900;letter-spacing:1px;color:var(--navy);overflow-wrap:anywhere;margin:8px 0}
+.security-note{background:#fff8e9;border:1px solid #f0dfb9;color:#805c19;border-radius:8px;padding:10px;margin-top:12px;font-size:10px;line-height:1.6}
+@media(max-width:900px){.stats{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:600px){
  .topbar{min-height:59px;padding:7px 10px;gap:7px}
- .brand{font-size:14px}
- .brand small{font-size:8px;letter-spacing:3px}
- .top-right{gap:6px}
- .admin-label{font-size:9px}
+ .brand{font-size:14px}.brand small{font-size:8px;letter-spacing:3px}
+ .top-right{gap:6px}.admin-label{font-size:9px}
  .dashboard-btn{padding:8px 9px;font-size:9px}
  .avatar{width:31px;height:31px;font-size:12px}
- .layout{padding:14px 10px}
- .page-head h1{font-size:20px}
+ .layout{padding:14px 10px}.page-head h1{font-size:20px}
  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
- .stat{padding:13px}
- .stat-value{font-size:20px}
- .toolbar{padding:11px}
- .toolbar select{flex:1;min-width:120px}
+ .stat{padding:13px}.stat-value{font-size:20px}
+ .toolbar{padding:11px}.toolbar select{flex:1;min-width:120px}
  .search{min-width:100%;flex-basis:100%}
- .table-wrap{border-radius:9px}
- .modal{max-height:88vh}
+ .table-wrap{border-radius:9px}.modal{max-height:88vh}
 }
 @media(max-width:370px){
- .admin-label{display:none}
- .brand{font-size:12px}
- .dashboard-btn{font-size:8px;padding:7px}
- .top-right{gap:5px}
+ .admin-label{display:none}.brand{font-size:12px}
+ .dashboard-btn{font-size:8px;padding:7px}.top-right{gap:5px}
 }
 </style>
 </head>
 
 <body>
-
 <header class="topbar">
- <div class="brand">
-  RUBALIA
-  <small>NETWORK</small>
- </div>
-
+ <div class="brand">RUBALIA<small>NETWORK</small></div>
  <div class="top-right">
   <span class="admin-label">ADMIN PANEL</span>
-
-  <button class="dashboard-btn" id="dashboardBtn"
-   type="button" title="Back to Admin Dashboard">
-   ⌂ Back to Admin Dashboard
-  </button>
-
+  <button class="dashboard-btn" id="dashboardBtn" type="button" title="Back to Admin Dashboard">⌂ Back to Admin Dashboard</button>
   <div class="avatar" id="adminAvatar">A</div>
  </div>
 </header>
 
 <main class="layout">
-
  <section class="page-head">
   <div>
    <h1>Withdrawal Management</h1>
    <p>Review, approve and manage member withdrawal requests.</p>
   </div>
-
-  <button class="btn btn-primary" id="refreshBtn" type="button">
-   ↻ Refresh Requests
-  </button>
+  <button class="btn btn-primary" id="refreshBtn" type="button">↻ Refresh Requests</button>
  </section>
 
  <div class="notice" id="notice" role="status"></div>
 
  <section class="stats">
-  <div class="stat">
-   <div class="stat-label">TOTAL REQUESTS</div>
-   <div class="stat-value" id="totalCount">0</div>
-  </div>
-  <div class="stat">
-   <div class="stat-label">PENDING</div>
-   <div class="stat-value gold" id="pendingCount">0</div>
-  </div>
-  <div class="stat">
-   <div class="stat-label">APPROVED</div>
-   <div class="stat-value" id="approvedCount">0</div>
-  </div>
-  <div class="stat">
-   <div class="stat-label">PROCESSING</div>
-   <div class="stat-value" id="processingCount">0</div>
-  </div>
-  <div class="stat">
-   <div class="stat-label">PAID</div>
-   <div class="stat-value" id="paidCount">0</div>
-  </div>
+  <div class="stat"><div class="stat-label">TOTAL REQUESTS</div><div class="stat-value" id="totalCount">0</div></div>
+  <div class="stat"><div class="stat-label">PENDING</div><div class="stat-value gold" id="pendingCount">0</div></div>
+  <div class="stat"><div class="stat-label">APPROVED</div><div class="stat-value" id="approvedCount">0</div></div>
+  <div class="stat"><div class="stat-label">PROCESSING</div><div class="stat-value" id="processingCount">0</div></div>
+  <div class="stat"><div class="stat-label">PAID</div><div class="stat-value" id="paidCount">0</div></div>
  </section>
 
  <section class="toolbar">
-  <div class="search">
-   <input id="searchInput" type="search"
-    placeholder="Search name, email or account...">
-  </div>
-
+  <div class="search"><input id="searchInput" type="search" placeholder="Search name, email or account..."></div>
   <select id="statusFilter" aria-label="Filter by status">
-   <option value="">All Status</option>
-   <option value="pending">Pending</option>
-   <option value="approved">Approved</option>
-   <option value="processing">Processing</option>
-   <option value="paid">Paid</option>
-   <option value="rejected">Rejected</option>
+   <option value="">All Status</option><option value="pending">Pending</option>
+   <option value="approved">Approved</option><option value="processing">Processing</option>
+   <option value="paid">Paid</option><option value="rejected">Rejected</option>
   </select>
-
   <select id="methodFilter" aria-label="Filter by payment method">
-   <option value="">All Methods</option>
-   <option value="bkash">bKash</option>
-   <option value="nagad">Nagad</option>
-   <option value="rocket">Rocket</option>
+   <option value="">All Methods</option><option value="bkash">bKash</option>
+   <option value="nagad">Nagad</option><option value="rocket">Rocket</option>
    <option value="bank">Bank</option>
   </select>
-
   <span class="count" id="resultCount">0 requests</span>
  </section>
 
  <section class="table-wrap">
   <div class="table-scroll">
    <table>
-    <thead>
-     <tr>
-      <th>MEMBER</th>
-      <th>STATUS</th>
-      <th>AMOUNT</th>
-      <th>FEE</th>
-      <th>PAYMENT METHOD</th>
-      <th>REQUESTED</th>
-      <th>ACTIONS</th>
-     </tr>
-    </thead>
-
+    <thead><tr>
+     <th>MEMBER</th><th>STATUS</th><th>AMOUNT</th><th>FEE</th>
+     <th>PAYMENT METHOD</th><th>REQUESTED</th><th>ACTIONS</th>
+    </tr></thead>
     <tbody id="withdrawalTable">
-     <tr>
-      <td colspan="7" class="loading">
-       Loading withdrawal requests...
-      </td>
-     </tr>
+     <tr><td colspan="7" class="loading">Loading withdrawal requests...</td></tr>
     </tbody>
    </table>
   </div>
  </section>
 
- <div class="footer">
-  © RUBALIA NETWORK — Secure Admin Withdrawal Management
- </div>
+ <div class="footer">© RUBALIA NETWORK — Secure Admin Withdrawal Management</div>
 </main>
 
-<!-- DETAILS MODAL -->
 <div class="modal-backdrop" id="detailsModal">
  <section class="modal">
-  <div class="modal-head">
-   <h2>Withdrawal Request Details</h2>
-   <button class="close" data-close="detailsModal" type="button">&times;</button>
-  </div>
+  <div class="modal-head"><h2>Withdrawal Request Details</h2><button class="close" data-close="detailsModal" type="button">&times;</button></div>
   <div class="modal-body" id="detailsContent"></div>
  </section>
 </div>
 
-<!-- PAYMENT DETAILS MODAL -->
 <div class="modal-backdrop" id="paymentModal">
  <section class="modal">
-  <div class="modal-head">
-   <h2>Secure Payment Details</h2>
-   <button class="close" data-close="paymentModal" type="button">&times;</button>
-  </div>
+  <div class="modal-head"><h2>Secure Payment Details</h2><button class="close" data-close="paymentModal" type="button">&times;</button></div>
   <div class="modal-body" id="paymentContent"></div>
  </section>
 </div>
 
-<!-- ACTION MODAL -->
 <div class="modal-backdrop" id="actionModal">
  <section class="modal">
-  <div class="modal-head">
-   <h2 id="actionTitle">Confirm Action</h2>
-   <button class="close" data-close="actionModal" type="button">&times;</button>
-  </div>
-
+  <div class="modal-head"><h2 id="actionTitle">Confirm Action</h2><button class="close" data-close="actionModal" type="button">&times;</button></div>
   <div class="modal-body">
    <p id="actionDescription" class="sub"></p>
-
    <div class="field" id="referenceField" hidden>
     <label>Payment Reference *</label>
-    <input id="paymentReference" maxlength="150"
-     placeholder="Enter transaction/payment reference">
+    <input id="paymentReference" maxlength="150" placeholder="Enter transaction/payment reference">
    </div>
-
    <div class="field" id="noteField" hidden>
-    <label>Admin Note / Rejection Reason</label>
-    <textarea id="adminNote" maxlength="1000"
-     placeholder="Write a note..."></textarea>
+    <label>Rejection Reason *</label>
+    <textarea id="adminNote" maxlength="2000" minlength="3" placeholder="Write the rejection reason..."></textarea>
    </div>
-
    <div class="modal-actions">
-    <button class="btn btn-light" data-close="actionModal" type="button">
-     Cancel
-    </button>
-    <button class="btn btn-primary" id="confirmAction" type="button">
-     Confirm
-    </button>
+    <button class="btn btn-light" data-close="actionModal" type="button">Cancel</button>
+    <button class="btn btn-primary" id="confirmAction" type="button">Confirm</button>
    </div>
   </div>
  </section>
@@ -516,7 +251,7 @@ tr:last-child td{border-bottom:0}
 <script>
 "use strict";
 
-const API_BASE="https://rubalia.onrender.com/api";
+const API_BASE="https://rubalia-network-api.rubalialml.workers.dev/api";
 const TOKEN_KEY="rubalia_token";
 const USER_KEY="rubalia_user";
 
@@ -527,49 +262,34 @@ let actionBusy=false;
 
 const $=id=>document.getElementById(id);
 
-/* AUTH */
 function getToken(){
  return localStorage.getItem(TOKEN_KEY)||
         sessionStorage.getItem(TOKEN_KEY)||"";
 }
 
-/* DASHBOARD NAVIGATION */
 function goDashboard(){
  location.href="../admin-dashboard.html";
 }
 
-/* UTILITIES */
 function escapeHTML(value){
  return String(value??"").replace(/[&<>"']/g,char=>({
-  "&":"&amp;",
-  "<":"&lt;",
-  ">":"&gt;",
-  '"':"&quot;",
-  "'":"&#39;"
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
  })[char]);
 }
 
 function money(value){
  const n=Number(value);
  if(!Number.isFinite(n))return "৳0.00";
-
- return "৳"+n.toLocaleString("en-BD",{
-  minimumFractionDigits:2,
-  maximumFractionDigits:2
- });
+ return "৳"+n.toLocaleString("en-BD",{minimumFractionDigits:2,maximumFractionDigits:2});
 }
 
 function dateTime(value){
  if(!value)return "—";
  const d=new Date(value);
  if(Number.isNaN(d.getTime()))return "—";
-
  return d.toLocaleString("en-BD",{
-  day:"2-digit",
-  month:"short",
-  year:"numeric",
-  hour:"2-digit",
-  minute:"2-digit"
+  day:"2-digit",month:"short",year:"numeric",
+  hour:"2-digit",minute:"2-digit"
  });
 }
 
@@ -584,38 +304,25 @@ function clearNotice(){
  $("notice").textContent="";
 }
 
-function openModal(id){
- $(id).classList.add("open");
-}
+function openModal(id){$(id).classList.add("open")}
+function closeModal(id){$(id).classList.remove("open")}
 
-function closeModal(id){
- $(id).classList.remove("open");
-}
-
-/* MODAL CLOSE */
 document.querySelectorAll("[data-close]").forEach(button=>{
- button.addEventListener("click",()=>{
-  closeModal(button.dataset.close);
- });
+ button.addEventListener("click",()=>closeModal(button.dataset.close));
 });
 
 document.querySelectorAll(".modal-backdrop").forEach(backdrop=>{
  backdrop.addEventListener("click",event=>{
-  if(event.target===backdrop){
-   backdrop.classList.remove("open");
-  }
+  if(event.target===backdrop)backdrop.classList.remove("open");
  });
 });
 
 document.addEventListener("keydown",event=>{
  if(event.key==="Escape"){
-  document.querySelectorAll(".modal-backdrop.open").forEach(modal=>{
-   modal.classList.remove("open");
-  });
+  document.querySelectorAll(".modal-backdrop.open").forEach(modal=>modal.classList.remove("open"));
  }
 });
 
-/* API */
 async function apiRequest(path,options={}){
  if(!token)throw new Error("Login required.");
 
@@ -627,13 +334,8 @@ async function apiRequest(path,options={}){
  };
 
  let response;
-
  try{
-  response=await fetch(API_BASE+path,{
-   ...options,
-   headers,
-   cache:"no-store"
-  });
+  response=await fetch(API_BASE+path,{...options,headers,cache:"no-store"});
  }catch(error){
   throw new Error("Cannot connect to server. Check your internet connection.");
  }
@@ -649,18 +351,11 @@ async function apiRequest(path,options={}){
   throw new Error("Your session has expired.");
  }
 
- if(response.status===403){
-  throw new Error(data.message||"Admin permission required.");
- }
-
- if(!response.ok||data.success===false){
-  throw new Error(data.message||"Request failed.");
- }
-
+ if(response.status===403)throw new Error(data.message||"Admin permission required.");
+ if(!response.ok||data.success===false)throw new Error(data.message||"Request failed.");
  return data;
 }
 
-/* VERIFY ADMIN */
 async function verifyAdmin(){
  token=getToken();
 
@@ -672,32 +367,27 @@ async function verifyAdmin(){
  const data=await apiRequest("/auth/me");
  const user=data.user||data.profile||data;
 
- if(!user){
-  throw new Error("Unable to verify your account.");
- }
+ if(!user||typeof user!=="object")throw new Error("Unable to verify your account.");
 
  if(String(user.role||"").toLowerCase()!=="admin"){
   location.replace("../dashboard.html");
   throw new Error("Admin access required.");
  }
 
- const name=String(
-  user.full_name||user.fullName||user.name||"Admin"
- );
-
- $("adminAvatar").textContent=name.split(/\s+/)
-  .slice(0,2)
-  .map(x=>x[0]||"")
-  .join("")
-  .toUpperCase()||"A";
+ const name=String(user.full_name||user.fullName||user.name||"Admin");
+ $("adminAvatar").textContent=name.split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase()||"A";
 }
 
-/* STATISTICS */
-function updateStats(){
- const count=status=>withdrawals.filter(
-  item=>String(item.status||"").toLowerCase()===status
- ).length;
+function memberName(item){
+ return item.customer_name||item.full_name||item.fullName||item.name||"Member";
+}
 
+function memberEmail(item){
+ return item.customer_email||item.email||"";
+}
+
+function updateStats(){
+ const count=status=>withdrawals.filter(item=>String(item.status||"").toLowerCase()===status).length;
  $("totalCount").textContent=withdrawals.length;
  $("pendingCount").textContent=count("pending");
  $("approvedCount").textContent=count("approved");
@@ -705,71 +395,50 @@ function updateStats(){
  $("paidCount").textContent=count("paid");
 }
 
-/* STATUS */
 function statusBadge(status){
  const s=String(status||"pending").toLowerCase();
-
- return `
-  <span class="status ${escapeHTML(s)}">
-   ${escapeHTML(s)}
-  </span>
- `;
+ const allowed=["pending","approved","processing","paid","rejected"];
+ const css=allowed.includes(s)?s:"pending";
+ return `<span class="status ${css}">${escapeHTML(s)}</span>`;
 }
 
 function canViewPaymentDetails(status){
- return ["pending","approved","processing"].includes(
-  String(status||"").toLowerCase()
- );
+ return ["pending","approved","processing"].includes(String(status||"").toLowerCase());
 }
 
-/* ACTION BUTTONS */
 function getActions(item){
  const id=encodeURIComponent(item.id);
  const status=String(item.status||"").toLowerCase();
 
  let buttons=`
-  <button class="action view" data-action="view"
-   data-id="${id}" type="button">Details</button>
+  <button class="action view" data-action="view" data-id="${id}" type="button">Details</button>
  `;
 
  if(canViewPaymentDetails(status)){
-  buttons+=`
-   <button class="action payment" data-action="payment"
-    data-id="${id}" type="button">Payment Info</button>
-  `;
+  buttons+=`<button class="action payment" data-action="payment" data-id="${id}" type="button">Payment Info</button>`;
  }
 
  if(status==="pending"){
   buttons+=`
-   <button class="action approve" data-action="approve"
-    data-id="${id}" type="button">Approve</button>
-   <button class="action reject" data-action="reject"
-    data-id="${id}" type="button">Reject</button>
+   <button class="action approve" data-action="approve" data-id="${id}" type="button">Approve</button>
+   <button class="action reject" data-action="reject" data-id="${id}" type="button">Reject</button>
   `;
  }
 
  if(status==="approved"){
   buttons+=`
-   <button class="action process" data-action="processing"
-    data-id="${id}" type="button">Processing</button>
-   <button class="action paid" data-action="paid"
-    data-id="${id}" type="button">Mark Paid</button>
-   <button class="action reject" data-action="reject"
-    data-id="${id}" type="button">Reject</button>
+   <button class="action process" data-action="processing" data-id="${id}" type="button">Processing</button>
+   <button class="action paid" data-action="paid" data-id="${id}" type="button">Mark Paid</button>
   `;
  }
 
  if(status==="processing"){
-  buttons+=`
-   <button class="action paid" data-action="paid"
-    data-id="${id}" type="button">Mark Paid</button>
-  `;
+  buttons+=`<button class="action paid" data-action="paid" data-id="${id}" type="button">Mark Paid</button>`;
  }
 
  return `<div class="actions">${buttons}</div>`;
 }
 
-/* RENDER TABLE */
 function renderTable(){
  const query=$("searchInput").value.trim().toLowerCase();
  const status=$("statusFilter").value;
@@ -777,11 +446,8 @@ function renderTable(){
 
  const filtered=withdrawals.filter(item=>{
   const searchable=[
-   item.full_name,
-   item.email,
-   item.payment_method,
-   item.account_name,
-   item.account_number_masked
+   memberName(item),memberEmail(item),item.payment_method,
+   item.account_name,item.account_number_masked,item.user_id
   ].join(" ").toLowerCase();
 
   return (!query||searchable.includes(query))&&
@@ -792,65 +458,40 @@ function renderTable(){
  $("resultCount").textContent=filtered.length+" requests";
 
  if(!filtered.length){
-  $("withdrawalTable").innerHTML=`
-   <tr><td colspan="7" class="empty">
-    No withdrawal requests found.
-   </td></tr>
-  `;
+  $("withdrawalTable").innerHTML=`<tr><td colspan="7" class="empty">No withdrawal requests found.</td></tr>`;
   return;
  }
 
  $("withdrawalTable").innerHTML=filtered.map(item=>`
   <tr>
    <td>
-    <div class="user-name">
-     ${escapeHTML(item.full_name||"Member")}
-    </div>
-    <div class="sub">${escapeHTML(item.email||"")}</div>
+    <div class="user-name">${escapeHTML(memberName(item))}</div>
+    <div class="sub">${escapeHTML(memberEmail(item))}</div>
     <div class="sub">ID: ${escapeHTML(item.user_id??"—")}</div>
    </td>
-
    <td>${statusBadge(item.status)}</td>
-
    <td><span class="amount">${money(item.amount)}</span></td>
-
    <td>${money(item.fee)}</td>
-
    <td>
-    <span class="method">
-     ${escapeHTML(item.payment_method||"—")}
-    </span>
-    <div class="sub" style="margin-top:5px">
-     ${escapeHTML(item.account_number_masked||"")}
-    </div>
+    <span class="method">${escapeHTML(item.payment_method||"—")}</span>
+    <div class="sub" style="margin-top:5px">${escapeHTML(item.account_number_masked||"")}</div>
    </td>
-
    <td>${dateTime(item.requested_at)}</td>
-
    <td>${getActions(item)}</td>
   </tr>
  `).join("");
 }
 
-/* LOAD WITHDRAWALS */
 async function loadWithdrawals(){
  clearNotice();
-
  $("refreshBtn").disabled=true;
  $("refreshBtn").textContent="Loading...";
-
- $("withdrawalTable").innerHTML=`
-  <tr><td colspan="7" class="loading">
-   Loading withdrawal requests...
-  </td></tr>
- `;
+ $("withdrawalTable").innerHTML=`<tr><td colspan="7" class="loading">Loading withdrawal requests...</td></tr>`;
 
  try{
   const data=await apiRequest("/wallet/admin/withdrawals");
 
-  if(!Array.isArray(data.withdrawals)){
-   throw new Error("Invalid withdrawal list received from server.");
-  }
+  if(!Array.isArray(data.withdrawals))throw new Error("Invalid withdrawal list received from server.");
 
   withdrawals=data.withdrawals;
   updateStats();
@@ -858,112 +499,40 @@ async function loadWithdrawals(){
 
  }catch(error){
   console.error("Withdrawal loading error:",error);
-
-  $("withdrawalTable").innerHTML=`
-   <tr><td colspan="7" class="empty">
-    ${escapeHTML(error.message)}
-   </td></tr>
-  `;
-
+  $("withdrawalTable").innerHTML=`<tr><td colspan="7" class="empty">${escapeHTML(error.message)}</td></tr>`;
   showNotice("error",error.message);
-
  }finally{
   $("refreshBtn").disabled=false;
   $("refreshBtn").textContent="↻ Refresh Requests";
  }
 }
 
-/* FIND REQUEST */
 function findRequest(id){
  return withdrawals.find(item=>String(item.id)===String(id));
 }
 
-/* REQUEST DETAILS */
 function showDetails(item){
  const status=String(item.status||"").toLowerCase();
-
  const paymentButton=canViewPaymentDetails(status)
- ?`
-  <button class="btn btn-primary" id="detailsPaymentBtn" type="button">
-   View Full Account Number
-  </button>
- `
+ ?`<button class="btn btn-primary" id="detailsPaymentBtn" type="button">View Full Account Number</button>`
  :"";
 
  $("detailsContent").innerHTML=`
-  <div class="detail-row">
-   <span>Member Name</span>
-   <strong>${escapeHTML(item.full_name||"—")}</strong>
-  </div>
-
-  <div class="detail-row">
-   <span>Email</span>
-   <strong>${escapeHTML(item.email||"—")}</strong>
-  </div>
-
-  <div class="detail-row">
-   <span>Payment Method</span>
-   <strong>${escapeHTML(item.payment_method||"—")}</strong>
-  </div>
-
-  <div class="detail-row">
-   <span>Account Name</span>
-   <strong>${escapeHTML(item.account_name||"—")}</strong>
-  </div>
-
-  <div class="detail-row">
-   <span>Masked Account</span>
-   <strong>${escapeHTML(item.account_number_masked||"—")}</strong>
-  </div>
-
-  <div class="detail-row">
-   <span>Withdrawal Amount</span>
-   <strong>${money(item.amount)}</strong>
-  </div>
-
-  <div class="detail-row">
-   <span>Fee</span>
-   <strong>${money(item.fee)}</strong>
-  </div>
-
-  <div class="detail-row">
-   <span>Status</span>
-   <strong>${statusBadge(item.status)}</strong>
-  </div>
-
-  <div class="detail-row">
-   <span>Requested</span>
-   <strong>${dateTime(item.requested_at)}</strong>
-  </div>
-
-  <div class="detail-row">
-   <span>Approved</span>
-   <strong>${dateTime(item.approved_at)}</strong>
-  </div>
-
-  <div class="detail-row">
-   <span>Processing</span>
-   <strong>${dateTime(item.processing_at)}</strong>
-  </div>
-
-  <div class="detail-row">
-   <span>Paid</span>
-   <strong>${dateTime(item.paid_at)}</strong>
-  </div>
-
-  <div class="detail-row">
-   <span>Rejected</span>
-   <strong>${dateTime(item.rejected_at)}</strong>
-  </div>
-
-  <div class="detail-row">
-   <span>Admin Note</span>
-   <strong>${escapeHTML(item.admin_note||"—")}</strong>
-  </div>
-
-  ${paymentButton?`
-   <div style="margin-top:16px">${paymentButton}</div>
-  `:""}
+  <div class="detail-row"><span>Member Name</span><strong>${escapeHTML(memberName(item))}</strong></div>
+  <div class="detail-row"><span>Email</span><strong>${escapeHTML(memberEmail(item)||"—")}</strong></div>
+  <div class="detail-row"><span>Payment Method</span><strong>${escapeHTML(item.payment_method||"—")}</strong></div>
+  <div class="detail-row"><span>Account Name</span><strong>${escapeHTML(item.account_name||"—")}</strong></div>
+  <div class="detail-row"><span>Masked Account</span><strong>${escapeHTML(item.account_number_masked||"—")}</strong></div>
+  <div class="detail-row"><span>Withdrawal Amount</span><strong>${money(item.amount)}</strong></div>
+  <div class="detail-row"><span>Fee</span><strong>${money(item.fee)}</strong></div>
+  <div class="detail-row"><span>Status</span><strong>${statusBadge(item.status)}</strong></div>
+  <div class="detail-row"><span>Requested</span><strong>${dateTime(item.requested_at)}</strong></div>
+  <div class="detail-row"><span>Approved</span><strong>${dateTime(item.approved_at)}</strong></div>
+  <div class="detail-row"><span>Processing</span><strong>${dateTime(item.processing_at)}</strong></div>
+  <div class="detail-row"><span>Paid</span><strong>${dateTime(item.paid_at)}</strong></div>
+  <div class="detail-row"><span>Rejected</span><strong>${dateTime(item.rejected_at)}</strong></div>
+  <div class="detail-row"><span>Admin Note</span><strong>${escapeHTML(item.admin_note||"—")}</strong></div>
+  ${paymentButton?`<div style="margin-top:16px">${paymentButton}</div>`:""}
  `;
 
  if(paymentButton){
@@ -972,55 +541,33 @@ function showDetails(item){
    showPaymentDetails(item);
   });
  }
-
  openModal("detailsModal");
 }
 
-/* SECURE PAYMENT DETAILS */
 async function showPaymentDetails(item){
- $("paymentContent").innerHTML=`
-  <div class="loading">Loading secure payment details...</div>
- `;
-
+ $("paymentContent").innerHTML=`<div class="loading">Loading secure payment details...</div>`;
  openModal("paymentModal");
 
  try{
   const data=await apiRequest(
-   "/wallet/admin/withdrawals/"+
-   encodeURIComponent(item.id)+
-   "/payment-details"
+   "/wallet/admin/withdrawals/"+encodeURIComponent(item.id)+"/payment-details"
   );
 
   const p=data.payment_details;
-
   if(!p)throw new Error("Payment details not received.");
   if(!p.account_number)throw new Error("Full account number is empty.");
 
   $("paymentContent").innerHTML=`
-   <div class="detail-row">
-    <span>Payment Method</span>
-    <strong>${escapeHTML(p.payment_method||"—")}</strong>
-   </div>
-
-   <div class="detail-row">
-    <span>Account Name</span>
-    <strong>${escapeHTML(p.account_name||"—")}</strong>
-   </div>
-
+   <div class="detail-row"><span>Payment Method</span><strong>${escapeHTML(p.payment_method||"—")}</strong></div>
+   <div class="detail-row"><span>Account Name</span><strong>${escapeHTML(p.account_name||"—")}</strong></div>
    <div class="account-box">
     <div class="sub">FULL PAYMENT ACCOUNT NUMBER</div>
-    <div class="account-number" id="fullAccountNumber">
-     ${escapeHTML(p.account_number)}
-    </div>
-
-    <button class="btn btn-primary" id="copyAccountBtn" type="button">
-     Copy Account Number
-    </button>
+    <div class="account-number">${escapeHTML(p.account_number)}</div>
+    <button class="btn btn-primary" id="copyAccountBtn" type="button">Copy Account Number</button>
    </div>
-
    <div class="security-note">
-    This full account number is confidential. Use it only to process
-    this member's withdrawal payment. Verify the account before sending money.
+    This full account number is confidential. Use it only to process this member's withdrawal payment.
+    Verify the account before sending money.
    </div>
   `;
 
@@ -1035,19 +582,13 @@ async function showPaymentDetails(item){
      input.style.opacity="0";
      document.body.appendChild(input);
      input.select();
-
      const copied=document.execCommand("copy");
      input.remove();
-
      if(!copied)throw new Error("Copy failed");
     }
-
     $("copyAccountBtn").textContent="Copied Successfully";
-
    }catch(error){
-    showNotice("error",
-     "Unable to copy. Please select and copy the number manually."
-    );
+    showNotice("error","Unable to copy. Please select and copy the number manually.");
    }
   });
 
@@ -1055,20 +596,16 @@ async function showPaymentDetails(item){
   $("paymentContent").innerHTML=`
    <div class="notice show error">${escapeHTML(error.message)}</div>
    <p class="sub" style="line-height:1.7">
-    If this request is Pending, check that the backend payment-details
-    route allows pending requests and that the encryption key is configured.
+    Check that the backend payment-details route and encryption key are configured.
    </p>
   `;
  }
 }
 
-/* START ACTION */
 function startAction(action,item){
  currentAction={action,id:item.id};
-
  $("referenceField").hidden=action!=="paid";
  $("noteField").hidden=action!=="reject";
-
  $("paymentReference").value="";
  $("adminNote").value="";
 
@@ -1082,23 +619,17 @@ function startAction(action,item){
  const descriptions={
   approve:"Approve this withdrawal request? The reserved wallet amount will remain deducted.",
   processing:"Mark this approved withdrawal as processing?",
-  paid:"Confirm that you have manually sent the payment to the member. This action only records the payment; it does not transfer money automatically.",
-  reject:"Reject this withdrawal? The backend will return the reserved withdrawal amount to the member's wallet."
+  paid:"Confirm that you have manually sent the payment to the member. This action records the payment; it does not transfer money automatically.",
+  reject:"Reject this pending withdrawal? The backend will return the reserved withdrawal amount to the member's wallet."
  };
 
  $("actionTitle").textContent=titles[action];
  $("actionDescription").textContent=descriptions[action];
-
- $("confirmAction").textContent=
-  action==="reject"?"Reject Request":"Confirm";
-
- $("confirmAction").className=
-  "btn "+(action==="reject"?"btn-danger":"btn-primary");
-
+ $("confirmAction").textContent=action==="reject"?"Reject Request":"Confirm";
+ $("confirmAction").className="btn "+(action==="reject"?"btn-danger":"btn-primary");
  openModal("actionModal");
 }
 
-/* EXECUTE ACTION */
 async function executeAction(){
  if(!currentAction||actionBusy)return;
 
@@ -1108,19 +639,20 @@ async function executeAction(){
 
  if(action==="paid"){
   const reference=$("paymentReference").value.trim();
-
   if(reference.length<3||reference.length>150){
-   showNotice("error",
-    "Enter a valid payment reference (3–150 characters)."
-   );
+   showNotice("error","Enter a valid payment reference (3–150 characters).");
    return;
   }
-
   body.payment_reference=reference;
  }
 
  if(action==="reject"){
-  body.admin_note=$("adminNote").value.trim().slice(0,1000);
+  const note=$("adminNote").value.trim();
+  if(note.length<3||note.length>2000){
+   showNotice("error","Rejection reason must be between 3 and 2000 characters.");
+   return;
+  }
+  body.admin_note=note;
  }
 
  const paths={
@@ -1136,26 +668,17 @@ async function executeAction(){
 
  try{
   const data=await apiRequest(
-   "/wallet/admin/withdrawals/"+
-   encodeURIComponent(id)+paths[action],
-   {
-    method:"POST",
-    body:JSON.stringify(body)
-   }
+   "/wallet/admin/withdrawals/"+encodeURIComponent(id)+paths[action],
+   {method:"POST",body:JSON.stringify(body)}
   );
 
   closeModal("actionModal");
   currentAction=null;
-
-  showNotice("success",
-   data.message||"Withdrawal updated successfully."
-  );
-
+  showNotice("success",data.message||"Withdrawal updated successfully.");
   await loadWithdrawals();
 
  }catch(error){
   showNotice("error",error.message);
-
  }finally{
   actionBusy=false;
   button.disabled=false;
@@ -1163,7 +686,6 @@ async function executeAction(){
  }
 }
 
-/* TABLE ACTION EVENTS */
 $("withdrawalTable").addEventListener("click",event=>{
  const button=event.target.closest("[data-action]");
  if(!button)return;
@@ -1172,17 +694,11 @@ $("withdrawalTable").addEventListener("click",event=>{
  if(!item)return;
 
  const action=button.dataset.action;
-
- if(action==="view"){
-  showDetails(item);
- }else if(action==="payment"){
-  showPaymentDetails(item);
- }else{
-  startAction(action,item);
- }
+ if(action==="view")showDetails(item);
+ else if(action==="payment")showPaymentDetails(item);
+ else startAction(action,item);
 });
 
-/* EVENT LISTENERS */
 $("confirmAction").addEventListener("click",executeAction);
 $("refreshBtn").addEventListener("click",loadWithdrawals);
 $("searchInput").addEventListener("input",renderTable);
@@ -1190,21 +706,17 @@ $("statusFilter").addEventListener("change",renderTable);
 $("methodFilter").addEventListener("change",renderTable);
 $("dashboardBtn").addEventListener("click",goDashboard);
 
-/* INITIALIZE */
 async function initialize(){
  try{
   await verifyAdmin();
   await loadWithdrawals();
  }catch(error){
-  console.error(error);
-  showNotice("error",
-   error.message||"Unable to initialize admin page."
-  );
+  console.error("Admin withdrawal initialization:",error);
+  showNotice("error",error.message||"Unable to initialize admin page.");
  }
 }
 
 initialize();
 </script>
-
 </body>
 </html>
