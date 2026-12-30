@@ -6,20 +6,9 @@
  * Admin Payments, Wallet Deposits & Gateway Settings
  * Cloudflare Workers + D1
  *
- * Routes:
- * GET   /api/payment/admin/requests
- * GET   /api/payment/admin/requests/:id
- * PATCH /api/payment/admin/requests/:id/approve
- * PATCH /api/payment/admin/requests/:id/reject
- *
- * GET   /api/wallet/admin/deposits
- * POST  /api/wallet/admin/deposits/:id/approve
- * POST  /api/wallet/admin/deposits/:id/reject
- *
- * GET   /api/payment/admin/settings
- * PUT   /api/payment/admin/settings/:gateway
- *
- * All routes are Admin-only.
+ * Atomic approval protection:
+ * admin_transaction_guards has CHECK (ok = 1).
+ * Any failed guard causes the complete D1 batch to roll back.
  */
 
 const GATEWAYS = [
@@ -45,18 +34,12 @@ function json(data, status = 200, headers = {}) {
   });
 }
 
-function validId(value) {
-  return /^[1-9]\d{0,14}$/.test(String(value));
-}
-
 function validMoney(value) {
   if (
     value === null ||
     value === undefined ||
     String(value).trim() === ""
-  ) {
-    return null;
-  }
+  ) return null;
 
   const text = String(value).trim();
 
@@ -87,9 +70,7 @@ async function readJson(request) {
       !body ||
       typeof body !== "object" ||
       Array.isArray(body)
-    ) {
-      return null;
-    }
+    ) return null;
 
     return body;
   } catch {
@@ -134,9 +115,7 @@ function parseCheckoutData(value) {
       !parsed ||
       typeof parsed !== "object" ||
       Array.isArray(parsed)
-    ) {
-      return null;
-    }
+    ) return null;
 
     return parsed;
   } catch {
@@ -224,18 +203,17 @@ function normalizeCheckout(checkout) {
       return { error: "Invalid checkout item type." };
     }
 
-    const rawId =
-      itemType === "package"
-        ? (
-            source.packageId ??
-            source.package_id ??
-            source.id
-          )
-        : (
-            source.productId ??
-            source.product_id ??
-            source.id
-          );
+    const rawId = itemType === "package"
+      ? (
+          source.packageId ??
+          source.package_id ??
+          source.id
+        )
+      : (
+          source.productId ??
+          source.product_id ??
+          source.id
+        );
 
     const itemId = Number(rawId);
 
@@ -244,8 +222,7 @@ function normalizeCheckout(checkout) {
       itemId <= 0
     ) {
       return {
-        error:
-          "A product or package ID is missing from checkout data."
+        error: "A product or package ID is missing from checkout data."
       };
     }
 
@@ -290,9 +267,7 @@ function normalizeCheckout(checkout) {
     }
 
     if (
-      Math.abs(
-        subtotal - (unitPrice * quantity)
-      ) > 0.02
+      Math.abs(subtotal - unitPrice * quantity) > 0.02
     ) {
       return {
         error: "Item subtotal does not match its unit price and quantity."
@@ -414,6 +389,8 @@ async function rejectPayment(
     }, 400, headers);
   }
 
+  const timestamp = nowISO();
+
   const result = await env.DB.prepare(`
     UPDATE payment_requests
     SET
@@ -427,8 +404,8 @@ async function rejectPayment(
   `).bind(
     note,
     adminUser.id,
-    nowISO(),
-    nowISO(),
+    timestamp,
+    timestamp,
     id
   ).run();
 
@@ -449,10 +426,10 @@ async function rejectPayment(
   }, 200, headers);
 }
 
-/*
- * Validate current product/package records and available stock.
- * No stock is changed during this validation step.
- */
+/* =====================================================
+   VALIDATE ORDER ITEMS
+===================================================== */
+
 async function validateOrderItems(env, items) {
   const validated = [];
 
@@ -494,8 +471,7 @@ async function validateOrderItems(env, items) {
 
     if (!record || record.status !== "active") {
       return {
-        error:
-          `${item.productName} is unavailable or inactive.`
+        error: `${item.productName} is unavailable or inactive.`
       };
     }
 
@@ -531,6 +507,10 @@ async function validateOrderItems(env, items) {
 
     validated.push({
       ...item,
+
+      // Original stock is retained for the atomic guard.
+      stockBefore: Number(record.stock),
+
       currentName: record.name,
       costSnapshot
     });
@@ -539,12 +519,10 @@ async function validateOrderItems(env, items) {
   return { items: validated };
 }
 
-/*
- * Create an order only after independently verified payment.
- *
- * The checkout snapshot must contain IDs. This module never
- * guesses a product/package by name.
- */
+/* =====================================================
+   ATOMIC PAYMENT APPROVAL
+===================================================== */
+
 async function approvePayment(
   request,
   env,
@@ -619,16 +597,13 @@ async function approvePayment(
   if (normalized.error) {
     return json({
       success: false,
-      message:
-        "Order was not created: " + normalized.error
+      message: "Order was not created: " + normalized.error
     }, 422, headers);
   }
 
-  const normalizedItems = normalized.checkout.items;
-
   const checked = await validateOrderItems(
     env,
-    normalizedItems
+    normalized.checkout.items
   );
 
   if (checked.error) {
@@ -663,58 +638,40 @@ async function approvePayment(
   const orderNumber = makeReference("RUB");
   const timestamp = nowISO();
 
-  /*
-   * Conditional stock updates prevent a negative stock value.
-   * Each item update is included in a D1 batch.
-   */
   const statements = [];
 
+  /*
+   * 1. Decrease stock conditionally.
+   * Repeated items are updated sequentially in the same batch.
+   */
+
   for (const item of items) {
-    if (item.itemType === "product") {
-      statements.push(
-        env.DB.prepare(`
-          UPDATE products
-          SET
-            stock = stock - ?,
-            updated_at = ?
-          WHERE id = ?
-            AND status = 'active'
-            AND stock >= ?
-            AND ABS(price - ?) <= 0.02
-        `).bind(
-          item.quantity,
-          timestamp,
-          item.itemId,
-          item.quantity,
-          item.unitPrice
-        )
-      );
-    } else {
-      statements.push(
-        env.DB.prepare(`
-          UPDATE packages
-          SET
-            stock = stock - ?,
-            updated_at = ?
-          WHERE id = ?
-            AND status = 'active'
-            AND stock >= ?
-            AND ABS(price - ?) <= 0.02
-        `).bind(
-          item.quantity,
-          timestamp,
-          item.itemId,
-          item.quantity,
-          item.unitPrice
-        )
-      );
-    }
+    const table = item.itemType === "product"
+      ? "products"
+      : "packages";
+
+    statements.push(
+      env.DB.prepare(
+        `UPDATE ${table}
+         SET stock = stock - ?, updated_at = ?
+         WHERE id = ?
+           AND status = 'active'
+           AND stock >= ?
+           AND ABS(price - ?) <= 0.02`
+      ).bind(
+        item.quantity,
+        timestamp,
+        item.itemId,
+        item.quantity,
+        item.unitPrice
+      )
+    );
   }
 
   /*
-   * The payment is conditionally marked approved only while pending.
-   * Order creation and stock changes are submitted together.
+   * 2. Create order only if payment is still pending.
    */
+
   statements.push(
     env.DB.prepare(`
       INSERT INTO orders (
@@ -767,8 +724,9 @@ async function approvePayment(
   );
 
   /*
-   * Add order items using the unique order number.
+   * 3. Insert all order items.
    */
+
   for (const item of items) {
     statements.push(
       env.DB.prepare(`
@@ -813,9 +771,9 @@ async function approvePayment(
   }
 
   /*
-   * Conditional payment update is last in the batch.
-   * The order number is unique, and payment status is guarded.
+   * 4. Mark payment approved.
    */
+
   statements.push(
     env.DB.prepare(`
       UPDATE payment_requests
@@ -849,89 +807,148 @@ async function approvePayment(
     )
   );
 
-  let batchResult;
+  /*
+   * 5. Build stock expectations.
+   * If the same item appears more than once, aggregate quantity.
+   */
 
-  try {
-    batchResult = await env.DB.batch(statements);
-  } catch (error) {
-    console.error("Payment approval batch failed:", error);
+  const expectedStock = new Map();
 
-    return json({
-      success: false,
-      message:
-        "Payment approval could not be completed. No success was reported; reload the request before retrying."
-    }, 500, headers);
+  for (const item of items) {
+    const key = `${item.itemType}:${item.itemId}`;
+    const existing = expectedStock.get(key);
+
+    if (existing) {
+      existing.quantity += item.quantity;
+    } else {
+      expectedStock.set(key, {
+        itemType: item.itemType,
+        itemId: item.itemId,
+        stockBefore: item.stockBefore,
+        quantity: item.quantity
+      });
+    }
   }
 
   /*
-   * D1 batch is transactional for SQL errors, but a conditional
-   * UPDATE that changes zero rows is not itself an SQL error.
-   * Verify each stock update and the order/payment result.
+   * 6. Add guard rows.
+   *
+   * If any expected stock, order item, or payment state is missing,
+   * ok becomes 0 and CHECK(ok = 1) aborts the entire D1 batch.
    */
-  const expectedStatements = items.length + 1 + items.length + 1;
 
-  if (
-    !Array.isArray(batchResult) ||
-    batchResult.length !== expectedStatements
-  ) {
-    return json({
-      success: false,
-      message:
-        "Payment processing result could not be confirmed. Check the request and order records before retrying."
-    }, 500, headers);
+  const guardIds = [];
+
+  for (const expected of expectedStock.values()) {
+    const guardId = crypto.randomUUID();
+    guardIds.push(guardId);
+
+    const table = expected.itemType === "product"
+      ? "products"
+      : "packages";
+
+    const expectedAfter =
+      expected.stockBefore - expected.quantity;
+
+    statements.push(
+      env.DB.prepare(
+        `INSERT INTO admin_transaction_guards (id, ok)
+         SELECT ?, CASE WHEN EXISTS (
+           SELECT 1
+           FROM ${table}
+           WHERE id = ?
+             AND status = 'active'
+             AND stock = ?
+         ) THEN 1 ELSE 0 END`
+      ).bind(
+        guardId,
+        expected.itemId,
+        expectedAfter
+      )
+    );
   }
 
-  const stockResults = batchResult.slice(0, items.length);
+  /*
+   * Final guard: order, items and payment must all exist.
+   */
 
-  const stockSucceeded = stockResults.every(
-    result => Number(result.meta?.changes || 0) === 1
-  );
+  const orderGuardId = crypto.randomUUID();
+  guardIds.push(orderGuardId);
 
-  const orderResult = batchResult[items.length];
+  statements.push(
+    env.DB.prepare(`
+      INSERT INTO admin_transaction_guards (id, ok)
+      SELECT ?, CASE WHEN
 
-  const itemResults = batchResult.slice(
-    items.length + 1,
-    items.length + 1 + items.length
-  );
+        EXISTS (
+          SELECT 1
+          FROM orders
+          WHERE order_number = ?
+            AND user_id = ?
+            AND payment_status = 'paid'
+        )
 
-  const paymentResult = batchResult[batchResult.length - 1];
+        AND (
+          SELECT COUNT(*)
+          FROM order_items oi
+          JOIN orders o ON o.id = oi.order_id
+          WHERE o.order_number = ?
+        ) = ?
 
-  const orderSucceeded =
-    Number(orderResult.meta?.changes || 0) === 1;
+        AND EXISTS (
+          SELECT 1
+          FROM payment_requests
+          WHERE id = ?
+            AND status = 'approved'
+            AND order_id = (
+              SELECT id
+              FROM orders
+              WHERE order_number = ?
+              LIMIT 1
+            )
+        )
 
-  const itemsSucceeded = itemResults.every(
-    result => Number(result.meta?.changes || 0) === 1
-  );
-
-  const paymentSucceeded =
-    Number(paymentResult.meta?.changes || 0) === 1;
-
-  if (
-    !stockSucceeded ||
-    !orderSucceeded ||
-    !itemsSucceeded ||
-    !paymentSucceeded
-  ) {
-    /*
-     * Do not report approval. This situation requires reconciliation
-     * because D1 does not automatically roll back a batch merely
-     * because a conditional statement changed zero rows.
-     */
-    console.error("Payment approval reconciliation required", {
-      paymentId: id,
-      stockSucceeded,
-      orderSucceeded,
-      itemsSucceeded,
-      paymentSucceeded,
+      THEN 1 ELSE 0 END
+    `).bind(
+      orderGuardId,
+      orderNumber,
+      payment.user_id,
+      orderNumber,
+      items.length,
+      id,
       orderNumber
-    });
+    )
+  );
+
+  /*
+   * 7. Remove successful guard rows.
+   * If a guard insert fails, D1 rolls back before reaching here.
+   */
+
+  for (const guardId of guardIds) {
+    statements.push(
+      env.DB.prepare(
+        "DELETE FROM admin_transaction_guards WHERE id = ?"
+      ).bind(guardId)
+    );
+  }
+
+  /*
+   * 8. Execute the complete transaction.
+   */
+
+  try {
+    await env.DB.batch(statements);
+  } catch (error) {
+    console.error(
+      "Atomic payment approval rolled back:",
+      error
+    );
 
     return json({
       success: false,
-      reconciliation_required: true,
       message:
-        "Payment processing needs Admin review. Do not approve this request again until the order, stock and payment records have been checked.",
-      order_number: orderNumber
+        "Payment approval failed. All order, stock and payment changes were rolled back. Refresh the request before retrying."
     }, 409, headers);
   }
 
@@ -941,6 +958,19 @@ async function approvePayment(
     WHERE order_number = ?
     LIMIT 1
   `).bind(orderNumber).first();
+
+  if (!order) {
+    console.error(
+      "Payment approval completed but order lookup failed:",
+      orderNumber
+    );
+
+    return json({
+      success: false,
+      message:
+        "Order confirmation could not be retrieved. Do not retry this payment. Contact the administrator."
+    }, 500, headers);
+  }
 
   return json({
     success: true,
@@ -972,6 +1002,10 @@ async function listWalletDeposits(env, headers) {
     deposits: result.results || []
   }, 200, headers);
 }
+
+/* =====================================================
+   ATOMIC WALLET DEPOSIT APPROVAL
+===================================================== */
 
 async function approveWalletDeposit(
   env,
@@ -1057,14 +1091,20 @@ async function approveWalletDeposit(
     }, 409, headers);
   }
 
-  const after = Math.round((before + amount) * 100) / 100;
-  const timestamp = nowISO();
+  const after = Math.round(
+    (before + amount) * 100
+  ) / 100;
 
-  /*
-   * Conditional balance update and pending-request guard.
-   * The ledger records the exact before/after balance snapshot.
-   */
-  const result = await env.DB.batch([
+  const timestamp = nowISO();
+  const guardId = crypto.randomUUID();
+
+  const statements = [
+
+    /*
+     * 1. Update wallet only if the balance has not changed
+     * and the deposit is still pending.
+     */
+
     env.DB.prepare(`
       UPDATE wallets
       SET
@@ -1090,6 +1130,10 @@ async function approveWalletDeposit(
       before,
       id
     ),
+
+    /*
+     * 2. Insert wallet ledger record.
+     */
 
     env.DB.prepare(`
       INSERT INTO wallet_transactions (
@@ -1149,6 +1193,10 @@ async function approveWalletDeposit(
       id
     ),
 
+    /*
+     * 3. Mark deposit approved only if wallet and ledger exist.
+     */
+
     env.DB.prepare(`
       UPDATE deposit_requests
       SET
@@ -1170,6 +1218,11 @@ async function approveWalletDeposit(
           WHERE reference_type = 'deposit_request'
             AND reference_id = ?
             AND user_id = ?
+            AND transaction_type = 'deposit'
+            AND direction = 'credit'
+            AND amount = ?
+            AND balance_before = ?
+            AND balance_after = ?
         )
     `).bind(
       adminUser.id,
@@ -1179,26 +1232,89 @@ async function approveWalletDeposit(
       wallet.id,
       after,
       id,
-      deposit.user_id
-    )
-  ]);
+      deposit.user_id,
+      amount,
+      before,
+      after
+    ),
 
-  const succeeded =
-    Array.isArray(result) &&
-    result.length === 3 &&
-    result.every(item => Number(item.meta?.changes || 0) === 1);
+    /*
+     * 4. Final guard.
+     * Any missing update or ledger entry aborts the entire batch.
+     */
 
-  if (!succeeded) {
-    console.error("Wallet deposit approval needs reconciliation", {
-      depositId: id,
-      results: result
-    });
+    env.DB.prepare(`
+      INSERT INTO admin_transaction_guards (id, ok)
+      SELECT ?, CASE WHEN
+
+        EXISTS (
+          SELECT 1
+          FROM wallets
+          WHERE id = ?
+            AND user_id = ?
+            AND status = 'active'
+            AND balance = ?
+        )
+
+        AND EXISTS (
+          SELECT 1
+          FROM deposit_requests
+          WHERE id = ?
+            AND status = 'approved'
+            AND processed_by = ?
+        )
+
+        AND EXISTS (
+          SELECT 1
+          FROM wallet_transactions
+          WHERE reference_type = 'deposit_request'
+            AND reference_id = ?
+            AND wallet_id = ?
+            AND user_id = ?
+            AND transaction_type = 'deposit'
+            AND direction = 'credit'
+            AND amount = ?
+            AND balance_before = ?
+            AND balance_after = ?
+        )
+
+      THEN 1 ELSE 0 END
+    `).bind(
+      guardId,
+      wallet.id,
+      deposit.user_id,
+      after,
+      id,
+      adminUser.id,
+      id,
+      wallet.id,
+      deposit.user_id,
+      amount,
+      before,
+      after
+    ),
+
+    /*
+     * 5. Delete guard after successful verification.
+     */
+
+    env.DB.prepare(
+      "DELETE FROM admin_transaction_guards WHERE id = ?"
+    ).bind(guardId)
+  ];
+
+  try {
+    await env.DB.batch(statements);
+  } catch (error) {
+    console.error(
+      "Atomic wallet deposit approval rolled back:",
+      error
+    );
 
     return json({
       success: false,
-      reconciliation_required: true,
       message:
-        "Deposit approval could not be confirmed. Check the wallet and transaction ledger before retrying."
+        "Deposit approval failed. Wallet balance, ledger and deposit status were rolled back. Refresh the request before retrying."
     }, 409, headers);
   }
 
@@ -1242,6 +1358,8 @@ async function rejectWalletDeposit(
     }, 400, headers);
   }
 
+  const timestamp = nowISO();
+
   const result = await env.DB.prepare(`
     UPDATE deposit_requests
     SET
@@ -1255,8 +1373,8 @@ async function rejectWalletDeposit(
   `).bind(
     note,
     adminUser.id,
-    nowISO(),
-    nowISO(),
+    timestamp,
+    timestamp,
     id
   ).run();
 
@@ -1362,7 +1480,8 @@ async function updateGatewaySettings(
 
     network = "BEP20";
 
-    usdtRate = body.usdtRate === null ||
+    usdtRate =
+      body.usdtRate === null ||
       body.usdtRate === undefined ||
       body.usdtRate === ""
         ? null
@@ -1474,7 +1593,7 @@ async function updateGatewaySettings(
 }
 
 /* =====================================================
-   ROUTER
+   ADMIN PAYMENT ROUTER
 ===================================================== */
 
 export async function handleAdminPayments(
