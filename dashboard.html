@@ -292,7 +292,6 @@ footer{
 }
 footer strong{color:#f4d58c}
 
-
 /* REFERRAL SHARE POPUP */
 .referral-modal{
  position:fixed;inset:0;z-index:11000;display:none;align-items:center;
@@ -337,7 +336,6 @@ body.referral-open{overflow:hidden}
  .referral-actions{gap:7px}
  .referral-action{font-size:11px}
 }
-
 
 /* AUTOMATIC REFERRAL CAMPAIGN OVERLAY */
 .referral-campaign-overlay{
@@ -389,10 +387,8 @@ body.referral-open{overflow:hidden}
  .menu-toggle{width:39px;height:39px}
  .announcement-ticker{height:27px;padding:2px 7px}
  .announcement-window{height:23px}
-
  main{width:100%;max-width:100%;padding:0 0 11px}
  .slider-frame{margin:7px 7px;border-radius:8px;width:calc(100% - 14px)}
-
  .product-category-frame{margin-bottom:8px;border-radius:12px}
  .section-heading{padding:0 5px}
  .section-heading h2{font-size:16px}
@@ -421,7 +417,6 @@ body.referral-open{overflow:hidden}
  .item-price{font-size:10px}
  .buy-btn{padding:7px 5px;font-size:7px}
 }
-
 
 /* FLOATING SUPPORT AND CALL SHORTCUTS */
 .quick-contact{
@@ -468,7 +463,6 @@ body.call-confirm-open{overflow:hidden}
  .quick-contact-button{width:44px;height:44px;border-radius:14px}
 }
 @media(max-width:360px){.quick-contact{right:6px;bottom:20px}.quick-contact-button{width:41px;height:41px}}
-
 </style>
 </head>
 
@@ -479,8 +473,7 @@ body.call-confirm-open{overflow:hidden}
 <aside class="sidebar" id="sidebar">
  <div class="drawer-top">
   <div class="drawer-brand">RUBALIA<small>NETWORK</small></div>
-  <button class="drawer-close" id="drawerClose"
-          type="button" aria-label="Close menu">×</button>
+  <button class="drawer-close" id="drawerClose" type="button" aria-label="Close menu">×</button>
  </div>
 
  <div class="menu-title">MAIN MENU</div>
@@ -505,63 +498,44 @@ body.call-confirm-open{overflow:hidden}
 </aside>
 
 <main>
-
  <header class="app-header">
- <div class="top-menu-bar">
-  <button class="menu-toggle" id="menuToggle" type="button"
-          aria-label="Open navigation menu" aria-expanded="false">
-   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-  </button>
- </div>
- <div class="app-brand">
-  <svg class="brand-crown" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M3 24 1 9l8 6 7-11 7 11 8-6-2 15H3Zm2 3h22v3H5z"/><circle cx="2" cy="8" r="2" fill="currentColor"/><circle cx="16" cy="3" r="2" fill="currentColor"/><circle cx="30" cy="8" r="2" fill="currentColor"/></svg>
-  <div><h1 class="app-brand-name">RUBALIA <span>NETWORK</span></h1><small class="app-brand-tagline">Business&nbsp; | &nbsp;E-Commerce&nbsp; | &nbsp;Network</small></div>
- </div>
- <div class="header-account">
-<div class="header-balance" id="headerBalance"
-       role="status" aria-label="Available wallet balance">
-   <small>৳</small><span id="headerBalanceValue">--</span>
+  <div class="top-menu-bar">
+   <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation menu" aria-expanded="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+   </button>
   </div>
- </div>
-</header>
-
+  <div class="app-brand">
+   <svg class="brand-crown" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M3 24 1 9l8 6 7-11 7 11 8-6-2 15H3Zm2 3h22v3H5z"/><circle cx="2" cy="8" r="2" fill="currentColor"/><circle cx="16" cy="3" r="2" fill="currentColor"/><circle cx="30" cy="8" r="2" fill="currentColor"/></svg>
+   <div><h1 class="app-brand-name">RUBALIA <span>NETWORK</span></h1><small class="app-brand-tagline">Business&nbsp; | &nbsp;E-Commerce&nbsp; | &nbsp;Network</small></div>
+  </div>
+  <div class="header-account">
+   <div class="header-balance" id="headerBalance" role="status" aria-label="Available wallet balance">
+    <small>৳</small><span id="headerBalanceValue">--</span>
+   </div>
+  </div>
+ </header>
 
  <section class="slider-frame" aria-label="Rubalia promotional slider">
-  <iframe src="slide/slider.html" title="RUBALIA promotional slider"
-          loading="lazy" allow="autoplay"
-          referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  <iframe src="slide/slider.html" title="RUBALIA promotional slider" loading="lazy" allow="autoplay" referrerpolicy="strict-origin-when-cross-origin"></iframe>
  </section>
 
-
-
-
-
-<section class="announcement-ticker" aria-label="Latest announcement">
- <span class="announcement-bell" aria-hidden="true">🔔</span>
- <div class="announcement-window" aria-live="polite">
-  <div class="announcement-track" id="announcementTrack">
-   <span class="announcement-message" id="announcementMessage">
-    Loading latest announcement...
-   </span>
+ <section class="announcement-ticker" aria-label="Latest announcement">
+  <span class="announcement-bell" aria-hidden="true">🔔</span>
+  <div class="announcement-window" aria-live="polite">
+   <div class="announcement-track" id="announcementTrack">
+    <span class="announcement-message" id="announcementMessage">Loading latest announcement...</span>
+   </div>
   </div>
- </div>
-</section>
+ </section>
 
  <div class="notice" id="notice" role="status"></div>
 
- <section class="product-category-frame" id="categoryView"
-          aria-label="Product categories">
-  <iframe id="categoryFrame" src="product-category.html"
-          title="RUBALIA NETWORK Product Categories"
-          loading="eager"
-          referrerpolicy="strict-origin-when-cross-origin"></iframe>
+ <section class="product-category-frame" id="categoryView" aria-label="Product categories">
+  <iframe id="categoryFrame" src="product-category.html" title="RUBALIA NETWORK Product Categories" loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe>
  </section>
 
  <section class="packages-view" id="packagesView">
-  <button class="back-button" id="backToCategories" type="button">
-   ← All Categories
-  </button>
-
+  <button class="back-button" id="backToCategories" type="button">← All Categories</button>
   <div class="section-heading">
    <div>
     <h2 id="selectedCategoryTitle">Category Packages</h2>
@@ -569,17 +543,13 @@ body.call-confirm-open{overflow:hidden}
    </div>
    <span class="section-count" id="packageCount">Not loaded</span>
   </div>
-
   <section class="search-section">
    <div class="search-box">
     <span class="search-icon">⌕</span>
-    <input type="search" id="searchInput"
-           placeholder="Search packages in this category..."
-           autocomplete="off">
+    <input type="search" id="searchInput" placeholder="Search packages in this category..." autocomplete="off">
    </div>
    <button class="refresh-btn" id="refreshBtn" type="button">↻ Refresh</button>
   </section>
-
   <div class="package-grid" id="packageGrid">
    <div class="state-box">
     <div class="state-icon">📦</div>
@@ -590,33 +560,23 @@ body.call-confirm-open{overflow:hidden}
  </section>
 </main>
 
-
-
-
 <!-- AUTOMATIC REFERRAL CAMPAIGN POPUP -->
-<div class="referral-campaign-overlay" id="referralCampaignOverlay"
-     aria-hidden="true">
+<div class="referral-campaign-overlay" id="referralCampaignOverlay" aria-hidden="true">
  <div class="referral-campaign-art">
   <img src="assets/images/referral-popup.webp" alt="RUBALIA NETWORK Referral Commission Campaign">
-  <button class="referral-campaign-close" id="referralCampaignClose"
-          type="button" aria-label="পপআপ বন্ধ করুন">×</button>
-  <button class="referral-campaign-cta" id="referralCampaignCta"
-          type="button" aria-label="এখনই রেফার করুন">এখনই রেফার করুন</button>
+  <button class="referral-campaign-close" id="referralCampaignClose" type="button" aria-label="পপআপ বন্ধ করুন">×</button>
+  <button class="referral-campaign-cta" id="referralCampaignCta" type="button" aria-label="এখনই রেফার করুন">এখনই রেফার করুন</button>
  </div>
 </div>
 
 <!-- REFERRAL SHARE POPUP -->
 <div class="referral-modal" id="referralModal" aria-hidden="true">
- <section class="referral-panel" role="dialog" aria-modal="true"
-          aria-labelledby="referralModalTitle">
+ <section class="referral-panel" role="dialog" aria-modal="true" aria-labelledby="referralModalTitle">
   <div class="referral-head">
    <h2 id="referralModalTitle">🔗 রেফার করুন</h2>
-   <button class="referral-close" id="referralClose" type="button"
-           aria-label="Close referral popup">×</button>
+   <button class="referral-close" id="referralClose" type="button" aria-label="Close referral popup">×</button>
   </div>
-  <p class="referral-subtitle">
-   আপনার রেফার লিংকটি বন্ধুদের সঙ্গে শেয়ার করে RUBALIA NETWORK-এ আমন্ত্রণ জানান।
-  </p>
+  <p class="referral-subtitle">আপনার রেফার লিংকটি বন্ধুদের সঙ্গে শেয়ার করে RUBALIA NETWORK-এ আমন্ত্রণ জানান।</p>
   <span class="referral-label">আপনার Referral Code</span>
   <div class="referral-value" id="referralCodeValue">লোড হচ্ছে...</div>
   <span class="referral-label">আপনার Referral Link</span>
@@ -628,9 +588,7 @@ body.call-confirm-open{overflow:hidden}
    <button class="referral-action copy" id="referralCopy" type="button">লিংক কপি করুন</button>
   </div>
   <p class="referral-status" id="referralStatus" role="status"></p>
-  <div class="referral-loading" id="referralHint">
-   Messenger/IMO বাটনে চাপলে ফোনের Share অপশন খুলবে। সেখান থেকে অ্যাপ নির্বাচন করুন।
-  </div>
+  <div class="referral-loading" id="referralHint">Messenger/IMO বাটনে চাপলে ফোনের Share অপশন খুলবে। সেখান থেকে অ্যাপ নির্বাচন করুন।</div>
  </section>
 </div>
 
@@ -646,7 +604,7 @@ body.call-confirm-open{overflow:hidden}
  <span class="quick-contact-label">CALL</span>
 </div>
 
-<!-- CALL CONFIRMATION: the phone dialer opens only after explicit confirmation -->
+<!-- CALL CONFIRMATION -->
 <div class="call-confirm-overlay" id="callConfirmOverlay" aria-hidden="true">
  <section class="call-confirm-panel" role="dialog" aria-modal="true" aria-labelledby="callConfirmTitle">
   <div class="call-confirm-icon" aria-hidden="true">☎</div>
@@ -665,7 +623,8 @@ body.call-confirm-open{overflow:hidden}
 <script>
 "use strict";
 
-const API_BASE="https://rubalia.onrender.com/api";
+/* CLOUDFLARE WORKER API */
+const API_BASE="https://rubalia-network-api.rubalialml.workers.dev/api";
 const TOKEN_KEY="rubalia_token";
 const USER_KEY="rubalia_user";
 const LAST_ACTIVITY_KEY="rubalia_last_activity";
@@ -687,36 +646,16 @@ let logoutRunning=false;
 
 const $=id=>document.getElementById(id);
 
-function isNativeAndroid(){
- try{
-  return !!(window.Capacitor&&
-   typeof window.Capacitor.isNativePlatform==="function"&&
-   window.Capacitor.isNativePlatform()&&
-   typeof window.Capacitor.getPlatform==="function"&&
-   window.Capacitor.getPlatform()==="android");
- }catch(error){
-  return false;
- }
-}
-
-function getSecureBiometricPlugin(){
- if(!isNativeAndroid())return null;
- return window.Capacitor?.Plugins?.SecureBiometric||null;
-}
-
+/* SESSION STORAGE */
 function getToken(){
- // Native Android keeps the active token in memory for this app session only.
- // The persistent copy is encrypted by SecureBiometricPlugin/Android Keystore.
- if(isNativeAndroid())return sessionStorage.getItem(TOKEN_KEY)||"";
  return localStorage.getItem(TOKEN_KEY)||
         sessionStorage.getItem(TOKEN_KEY)||"";
 }
 
 function getStoredUser(){
  try{
-  const raw=isNativeAndroid()
-   ?sessionStorage.getItem(USER_KEY)
-   :(localStorage.getItem(USER_KEY)||sessionStorage.getItem(USER_KEY));
+  const raw=localStorage.getItem(USER_KEY)||
+            sessionStorage.getItem(USER_KEY);
   return JSON.parse(raw||"null");
  }catch(error){
   return null;
@@ -724,7 +663,6 @@ function getStoredUser(){
 }
 
 function clearSession(){
- // Remove any legacy plaintext token too, including data from older app builds.
  localStorage.removeItem(TOKEN_KEY);
  localStorage.removeItem(USER_KEY);
  localStorage.removeItem(LAST_ACTIVITY_KEY);
@@ -733,26 +671,8 @@ function clearSession(){
  sessionStorage.removeItem(LAST_ACTIVITY_KEY);
 }
 
-async function clearNativeBiometricToken(){
- const plugin=getSecureBiometricPlugin();
- if(!plugin||typeof plugin.clearToken!=="function")return;
- try{
-  await plugin.clearToken();
- }catch(error){
-  console.warn("Native biometric token could not be cleared:",error?.message||error);
- }
-}
-
 function saveSession(token,user){
  const serialized=JSON.stringify(user);
- if(isNativeAndroid()){
-  // Never persist the native access token or user record in localStorage.
-  localStorage.removeItem(TOKEN_KEY);
-  localStorage.removeItem(USER_KEY);
-  sessionStorage.setItem(TOKEN_KEY,token);
-  sessionStorage.setItem(USER_KEY,serialized);
-  return;
- }
  localStorage.setItem(TOKEN_KEY,token);
  localStorage.setItem(USER_KEY,serialized);
  sessionStorage.setItem(TOKEN_KEY,token);
@@ -760,18 +680,19 @@ function saveSession(token,user){
 }
 
 function getLastActivity(){
- const value=isNativeAndroid()
-  ?sessionStorage.getItem(LAST_ACTIVITY_KEY)
-  :localStorage.getItem(LAST_ACTIVITY_KEY);
- return Number(value||0);
+ return Number(
+  localStorage.getItem(LAST_ACTIVITY_KEY)||
+  sessionStorage.getItem(LAST_ACTIVITY_KEY)||0
+ );
 }
 
 function updateLocalActivity(){
  const value=String(Date.now());
- if(isNativeAndroid())sessionStorage.setItem(LAST_ACTIVITY_KEY,value);
- else localStorage.setItem(LAST_ACTIVITY_KEY,value);
+ localStorage.setItem(LAST_ACTIVITY_KEY,value);
+ sessionStorage.setItem(LAST_ACTIVITY_KEY,value);
 }
 
+/* LOGOUT */
 async function performLogout(askConfirmation=true){
  if(logoutRunning)return;
  if(askConfirmation&&!confirm("Are you sure you want to log out?"))return;
@@ -779,23 +700,6 @@ async function performLogout(askConfirmation=true){
  logoutRunning=true;
  closeMenu();
  const token=getToken();
-
- if(isNativeAndroid()){
-  /*
-   * Android biometric sign-in reuses the encrypted token held by
-   * SecureBiometricPlugin. Do not revoke that token on an ordinary
-   * device logout, otherwise the next biometric verification will fail.
-   * Remove only the active WebView session. Keep the timestamp so the
-   * 24-hour limit can still be checked on the Login page.
-   */
-  localStorage.removeItem(TOKEN_KEY);
-  localStorage.removeItem(USER_KEY);
-  sessionStorage.removeItem(TOKEN_KEY);
-  sessionStorage.removeItem(USER_KEY);
-  sessionStorage.removeItem(LAST_ACTIVITY_KEY);
-  location.replace("login.html");
-  return;
- }
 
  try{
   if(token){
@@ -828,11 +732,8 @@ function isSessionLocallyExpired(){
 }
 
 function handleSessionExpired(){
- // An expired/rejected server session must not remain available for biometric unlock.
  clearSession();
- clearNativeBiometricToken().finally(()=>{
-  location.replace("login.html");
- });
+ location.replace("login.html");
 }
 
 function recordUserActivity(){
@@ -951,7 +852,6 @@ document.addEventListener("keydown",event=>{
 sidebar.querySelectorAll("a").forEach(link=>{
  if(link.id!=="logoutLink")link.addEventListener("click",closeMenu);
 });
-
 
 /* HELPERS */
 function safeImageURL(value){
@@ -1093,16 +993,15 @@ async function verifySession(){
   throw new Error("Your account is not active.");
  }
 
- // Show the campaign immediately after account verification,
- // without waiting for profile or wallet requests.
  showReferralCampaignOncePerAppSession();
-  const savedUser={
-   id:user.id,
-   full_name:user.full_name||user.fullName||"",
-   email:user.email||"",
-   role:user.role||"",
-   status:user.status||""
-  };
+
+ const savedUser={
+  id:user.id,
+  full_name:user.full_name||user.fullName||"",
+  email:user.email||"",
+  role:user.role||"",
+  status:user.status||""
+ };
  saveSession(token,savedUser);
 
  if(!getLastActivity())updateLocalActivity();
@@ -1111,8 +1010,6 @@ async function verifySession(){
  startActivityTracking();
  return token;
 }
-
-
 
 /* AUTOMATIC REFERRAL CAMPAIGN POPUP */
 const referralCampaignOverlay=$("referralCampaignOverlay");
@@ -1234,7 +1131,7 @@ function closeReferralPopup(){
 }
 
 function referralShareText(){
- return "আমি RUBALIA NETWORK-এ যুক্ত হয়েছি। আপনিও আমার রেফার লিংকের মাধ্যমে রেজিস্ট্রেশন করুন:\\n"+currentReferralLink;
+ return "আমি RUBALIA NETWORK-এ যুক্ত হয়েছি। আপনিও আমার রেফার লিংকের মাধ্যমে রেজিস্ট্রেশন করুন:\n"+currentReferralLink;
 }
 
 async function copyReferralLink(){
@@ -1313,7 +1210,6 @@ document.addEventListener("keydown",event=>{
   closeReferralPopup();
  }
 });
-
 
 /* ANNOUNCEMENT */
 async function loadAdminAnnouncement(){
@@ -1714,8 +1610,6 @@ async function loadPackages(force=false){
 
 $("refreshBtn").addEventListener("click",()=>loadPackages(true));
 
-
-
 /* FLOATING SUPPORT CALL CONFIRMATION */
 const RUBALIA_SUPPORT_PHONE = "+8809658371493";
 const callConfirmOverlay = $("callConfirmOverlay");
@@ -1745,7 +1639,6 @@ callConfirmOverlay.addEventListener("click",event=>{
  if(event.target===callConfirmOverlay)closeCallConfirmation();
 });
 confirmCallButton.addEventListener("click",()=>{
- // User has explicitly confirmed. Only now hand off to the device dialer.
  closeCallConfirmation();
  window.location.href="tel:"+RUBALIA_SUPPORT_PHONE;
 });
@@ -1754,7 +1647,6 @@ document.addEventListener("keydown",event=>{
   closeCallConfirmation();
  }
 });
-
 
 /* APPLICATION START */
 async function initializeDashboard(){
