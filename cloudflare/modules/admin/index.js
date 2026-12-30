@@ -5,6 +5,7 @@ import { handleAdminDashboard } from "./dashboard.js";
 import { handleAdminUsers } from "./users.js";
 import { handleAdminProducts } from "./products.js";
 import { handleAdminPackages } from "./packages.js";
+import { handleAdminOrders } from "./orders.js";
 
 /**
  * RUBALIA NETWORK
@@ -47,17 +48,22 @@ export async function handleAdminRoutes(
     path === "/api/packages" ||
     path.startsWith("/api/packages/");
 
+  const isOrderRoute =
+    path === "/api/orders" ||
+    path.startsWith("/api/orders/");
+
   if (
     !isAdminRoute &&
     !isProductRoute &&
-    !isPackageRoute
+    !isPackageRoute &&
+    !isOrderRoute
   ) {
     return null;
   }
 
-  // =====================================================
+  // ==========================================
   // AUTHENTICATION
-  // =====================================================
+  // ==========================================
 
   let auth;
 
@@ -79,9 +85,9 @@ export async function handleAdminRoutes(
     }, auth?.status || 401, headers);
   }
 
-  // =====================================================
+  // ==========================================
   // ADMIN AUTHORIZATION
-  // =====================================================
+  // ==========================================
 
   if (
     String(auth.user.role || "").toLowerCase() !== "admin"
@@ -92,9 +98,9 @@ export async function handleAdminRoutes(
     }, 403, headers);
   }
 
-  // =====================================================
+  // ==========================================
   // ADMIN DASHBOARD
-  // =====================================================
+  // ==========================================
 
   if (path === "/api/admin/dashboard") {
     return handleAdminDashboard(
@@ -105,9 +111,9 @@ export async function handleAdminRoutes(
     );
   }
 
-  // =====================================================
+  // ==========================================
   // ADMIN USERS
-  // =====================================================
+  // ==========================================
 
   if (
     path === "/api/admin/users" ||
@@ -122,13 +128,11 @@ export async function handleAdminRoutes(
     );
   }
 
-  // =====================================================
+  // ==========================================
   // ADMIN PRODUCTS
-  // =====================================================
+  // ==========================================
 
-  if (
-    isProductRoute
-  ) {
+  if (isProductRoute) {
     return handleAdminProducts(
       request,
       env,
@@ -137,13 +141,11 @@ export async function handleAdminRoutes(
     );
   }
 
-  // =====================================================
+  // ==========================================
   // ADMIN PACKAGES
-  // =====================================================
+  // ==========================================
 
-  if (
-    isPackageRoute
-  ) {
+  if (isPackageRoute) {
     return handleAdminPackages(
       request,
       env,
@@ -152,9 +154,22 @@ export async function handleAdminRoutes(
     );
   }
 
-  // =====================================================
+  // ==========================================
+  // ADMIN ORDERS
+  // ==========================================
+
+  if (isOrderRoute) {
+    return handleAdminOrders(
+      request,
+      env,
+      headers,
+      auth.user
+    );
+  }
+
+  // ==========================================
   // UNKNOWN ADMIN ROUTE
-  // =====================================================
+  // ==========================================
 
   return json({
     success: false,
