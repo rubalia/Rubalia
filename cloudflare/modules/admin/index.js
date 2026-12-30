@@ -7,6 +7,7 @@ import { handleAdminProducts } from "./products.js";
 import { handleAdminPackages } from "./packages.js";
 import { handleAdminOrders } from "./orders.js";
 import { handleAdminPayments } from "./payments.js";
+import { handleAdminWithdrawals } from "./withdrawals.js";
 
 /**
  * RUBALIA NETWORK
@@ -60,6 +61,10 @@ export async function handleAdminRoutes(
   const isWalletRoute =
     path === "/api/wallet" ||
     path.startsWith("/api/wallet/");
+
+  const isWithdrawalRoute =
+    path === "/api/wallet/admin/withdrawals" ||
+    path.startsWith("/api/wallet/admin/withdrawals/");
 
   if (
     !isAdminRoute &&
@@ -186,7 +191,20 @@ export async function handleAdminRoutes(
   }
 
   // ==========================================
-  // ADMIN PAYMENTS & WALLET
+  // ADMIN WITHDRAWALS
+  // ==========================================
+
+  if (isWithdrawalRoute) {
+    return handleAdminWithdrawals(
+      request,
+      env,
+      headers,
+      auth.user
+    );
+  }
+
+  // ==========================================
+  // ADMIN PAYMENTS & OTHER WALLET ROUTES
   // ==========================================
 
   if (isPaymentRoute || isWalletRoute) {
