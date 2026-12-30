@@ -89,6 +89,34 @@ input:focus{border-color:#d60025;box-shadow:0 0 0 3px #d6002514}
 .message.success{display:block;background:#edf9f2;color:#17633b;border:1px solid #c6ead2}
 .login{text-align:center;margin-top:20px;font-size:12px;color:#777}
 .footer{text-align:center;color:#999;font-size:10px;margin-top:16px}
+
+/* GOOGLE ACCOUNT DIALOG */
+.google-modal{
+ position:fixed;inset:0;z-index:9999;
+ display:flex;align-items:center;justify-content:center;
+ padding:18px;background:rgba(4,15,32,.65)
+}
+.google-panel{
+ width:100%;max-width:370px;background:#fff;
+ border-radius:16px;padding:25px 20px;
+ box-shadow:0 15px 50px rgba(0,0,0,.2);
+ text-align:center
+}
+.google-panel h2{
+ margin:0 0 8px;color:#710018;font-size:20px
+}
+.google-panel p{
+ margin:0 0 20px;color:#777;
+ font-size:12px;line-height:1.6
+}
+.google-render-area{
+ display:flex;justify-content:center;
+ min-height:45px;margin:0 auto 15px
+}
+.cancel-google{
+ border:0;background:transparent;color:#777;
+ font-size:12px;font-weight:700;padding:10px 20px;cursor:pointer
+}
 @media(max-width:360px){.card{padding:22px 17px}}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{animation:none!important;transition:none!important}
@@ -115,20 +143,23 @@ input:focus{border-color:#d60025;box-shadow:0 0 0 3px #d6002514}
 
   <div class="group">
    <label for="fullName">Full Name</label>
-   <input id="fullName" type="text" placeholder="Enter your full name"
+   <input id="fullName" type="text"
+    placeholder="Enter your full name"
     autocomplete="name" minlength="2" maxlength="120" required>
   </div>
 
   <div class="group">
    <label for="email">Email Address</label>
-   <input id="email" type="email" placeholder="Enter your email address"
-    autocomplete="email" autocapitalize="none" spellcheck="false"
-    maxlength="255" required>
+   <input id="email" type="email"
+    placeholder="Enter your email address"
+    autocomplete="email" autocapitalize="none"
+    spellcheck="false" maxlength="255" required>
   </div>
 
   <div class="group">
    <label for="referralCode">Referral Code (Optional)</label>
-   <input id="referralCode" type="text" placeholder="Example: RUB000001"
+   <input id="referralCode" type="text"
+    placeholder="Example: RUB000001"
     maxlength="9" autocomplete="off" autocapitalize="characters">
   </div>
 
@@ -161,7 +192,9 @@ input:focus{border-color:#d60025;box-shadow:0 0 0 3px #d6002514}
    </span>
   </label>
 
-  <button class="submit" id="submitBtn" type="submit">CREATE ACCOUNT</button>
+  <button class="submit" id="submitBtn" type="submit">
+   CREATE ACCOUNT
+  </button>
 
   <div class="divider">OR</div>
 
@@ -182,6 +215,22 @@ input:focus{border-color:#d60025;box-shadow:0 0 0 3px #d6002514}
 <div class="footer">© <span id="year"></span> RUBALIA NETWORK</div>
 </main>
 
+<!-- GOOGLE ACCOUNT SELECTION -->
+<div class="google-modal" id="googleModal" hidden>
+ <div class="google-panel" role="dialog" aria-modal="true"
+  aria-labelledby="googleTitle">
+
+  <h2 id="googleTitle">Sign Up with Google</h2>
+  <p>Select your Google account to create your RUBALIA account.</p>
+
+  <div class="google-render-area" id="googleButtonArea"></div>
+
+  <button type="button" class="cancel-google" id="cancelGoogle">
+   CANCEL
+  </button>
+ </div>
+</div>
+
 <script>
 "use strict";
 
@@ -200,10 +249,13 @@ const form = $("registerForm");
 const submitBtn = $("submitBtn");
 const googleSignUpBtn = $("googleSignUpBtn");
 const message = $("message");
+const googleModal = $("googleModal");
+const googleButtonArea = $("googleButtonArea");
 
 let emailBusy = false;
 let googleBusy = false;
-let googlePromptTimer = null;
+let googleInitialized = false;
+let googleIntent = false;
 
 $("year").textContent = new Date().getFullYear();
 
@@ -284,8 +336,6 @@ async function requestAPI(path, options = {}) {
  } finally {
   clearTimeout(timer);
  }
-
-/* end requestAPI */
 }
 
 /* PASSWORD VISIBILITY */
@@ -385,16 +435,12 @@ form.addEventListener("submit", async event => {
 });
 
 /* GOOGLE SIGN UP */
-googleSignUpBtn.addEventListener("click", () => {
+function openGoogleSignUp() {
  if (emailBusy || googleBusy) return;
 
  clearMessage();
 
- if (
-  !window.google ||
-  !window.google.accounts ||
-  !window.google.accounts.id
- ) {
+ if (!window.google?.accounts?.id) {
   showMessage(
    "error",
    "Google service is still loading. Please wait and try again."
@@ -410,106 +456,124 @@ googleSignUpBtn.addEventListener("click", () => {
   return;
  }
 
+ if (!$("terms").checked) {
+  showMessage("error", "Please accept the Terms & Conditions.");
+  $("terms").focus();
+  return;
+ }
+
  googleBusy = true;
- setButtonsDisabled(true);
- googleSignUpBtn.textContent = "OPENING GOOGLE...";
+ googleIntent = true;
+
+ googleModal.hidden = false;
+ googleButtonArea.innerHTML = "";
+ googleSignUpBtn.disabled = true;
 
  try {
-  window.google.accounts.id.initialize({
-   client_id: GOOGLE_CLIENT_ID,
+  if (!googleInitialized) {
+   window.google.accounts.id.initialize({
+    client_id: GOOGLE_CLIENT_ID,
+    callback: handleGoogleCredential,
+    auto_select: false,
+    cancel_on_tap_outside: true
+   });
 
-   callback: async response => {
-    try {
-     if (!response || !response.credential) {
-      throw new Error("Google did not return an ID token.");
-     }
+   googleInitialized = true;
+  }
 
-     const body = {
-      idToken: response.credential
-     };
-
-     if (referralCode) {
-      body.referralCode = referralCode;
-     }
-
-     const data = await requestAPI("/auth/google/signup", {
-      method: "POST",
-      headers: {
-       "Content-Type": "application/json"
-      },
-      body: JSON.stringify(body)
-     });
-
-     if (!data.token || !data.user) {
-      throw new Error("Cloudflare returned an incomplete response.");
-     }
-
-     saveSession(data.token, data.user);
-
-     showMessage("success", "Google account created. Redirecting...");
-
-     location.replace(
-      SITE_BASE + dashboardUrl(data.user)
-     );
-
-    } catch (error) {
-     showMessage(
-      "error",
-      error.message || "Google registration failed."
-     );
-    } finally {
-     googleBusy = false;
-     setButtonsDisabled(false);
-     googleSignUpBtn.innerHTML =
-      '<span class="google-icon">G</span> SIGN UP WITH GOOGLE';
-    }
-   },
-
-   auto_select: false,
-   cancel_on_tap_outside: true,
-   context: "signup"
-  });
-
-  window.google.accounts.id.prompt(notification => {
-   if (
-    notification.isNotDisplayed() ||
-    notification.isSkippedMoment()
-   ) {
-    if (googleBusy) {
-     googleBusy = false;
-     setButtonsDisabled(false);
-     googleSignUpBtn.innerHTML =
-      '<span class="google-icon">G</span> SIGN UP WITH GOOGLE';
-
-     showMessage(
-      "error",
-      "Google sign-up prompt could not be displayed. Check browser settings and try again."
-     );
-    }
+  window.google.accounts.id.renderButton(
+   googleButtonArea,
+   {
+    type: "standard",
+    theme: "outline",
+    size: "large",
+    text: "signup_with",
+    shape: "rectangular",
+    width: 280,
+    logo_alignment: "left"
    }
-  });
-
-  clearTimeout(googlePromptTimer);
-
-  googlePromptTimer = setTimeout(() => {
-   if (googleBusy) {
-    googleBusy = false;
-    setButtonsDisabled(false);
-    googleSignUpBtn.innerHTML =
-     '<span class="google-icon">G</span> SIGN UP WITH GOOGLE';
-   }
-  }, 60000);
+  );
 
  } catch (error) {
-  googleBusy = false;
-  setButtonsDisabled(false);
-  googleSignUpBtn.innerHTML =
-   '<span class="google-icon">G</span> SIGN UP WITH GOOGLE';
-
+  closeGoogleModal();
   showMessage(
    "error",
    error.message || "Unable to start Google sign-up."
   );
+ }
+}
+
+function closeGoogleModal() {
+ googleModal.hidden = true;
+ googleIntent = false;
+ googleBusy = false;
+ googleButtonArea.innerHTML = "";
+ googleSignUpBtn.disabled = false;
+}
+
+async function handleGoogleCredential(response) {
+ if (!googleIntent || !response?.credential) {
+  closeGoogleModal();
+  showMessage("error", "Google did not return an ID token.");
+  return;
+ }
+
+ const referralCode = $("referralCode").value.trim().toUpperCase();
+
+ try {
+  const body = {
+   idToken: response.credential
+  };
+
+  if (referralCode) {
+   body.referralCode = referralCode;
+  }
+
+  const data = await requestAPI("/auth/google/signup", {
+   method: "POST",
+   headers: {
+    "Content-Type": "application/json"
+   },
+   body: JSON.stringify(body)
+  });
+
+  if (!data.token || !data.user) {
+   throw new Error("Cloudflare returned an incomplete response.");
+  }
+
+  saveSession(data.token, data.user);
+
+  closeGoogleModal();
+
+  showMessage("success", "Google account created. Redirecting...");
+
+  location.replace(
+   SITE_BASE + dashboardUrl(data.user)
+  );
+
+ } catch (error) {
+  closeGoogleModal();
+
+  showMessage(
+   "error",
+   error.message || "Google registration failed."
+  );
+ }
+}
+
+googleSignUpBtn.addEventListener("click", openGoogleSignUp);
+
+$("cancelGoogle").addEventListener("click", closeGoogleModal);
+
+googleModal.addEventListener("click", event => {
+ if (event.target === googleModal) {
+  closeGoogleModal();
+ }
+});
+
+document.addEventListener("keydown", event => {
+ if (event.key === "Escape" && !googleModal.hidden) {
+  closeGoogleModal();
  }
 });
 </script>
