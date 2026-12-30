@@ -109,6 +109,34 @@ a{text-decoration:none}
 .register{text-align:center;margin-top:22px;color:var(--muted);font-size:12px}
 .register a{color:var(--navy);font-weight:900}
 .footer{margin-top:17px;text-align:center;color:#999;font-size:10px}
+
+/* GOOGLE ACCOUNT DIALOG */
+.google-modal{
+ position:fixed;inset:0;z-index:9999;
+ display:flex;align-items:center;justify-content:center;
+ padding:18px;background:rgba(4,15,32,.65)
+}
+.google-panel{
+ width:100%;max-width:370px;background:#fff;
+ border-radius:16px;padding:25px 20px;
+ box-shadow:0 15px 50px rgba(0,0,0,.2);
+ text-align:center
+}
+.google-panel h2{
+ margin:0 0 8px;color:var(--navy);font-size:20px
+}
+.google-panel p{
+ margin:0 0 20px;color:var(--muted);
+ font-size:12px;line-height:1.6
+}
+.google-render-area{
+ display:flex;justify-content:center;
+ min-height:45px;margin:0 auto 15px
+}
+.cancel-google{
+ border:0;background:transparent;color:var(--muted);
+ font-size:12px;font-weight:700;padding:10px 20px;cursor:pointer
+}
 @media(max-width:360px){
  body{padding:12px}
  .card{padding:25px 17px 21px}
@@ -200,14 +228,30 @@ a{text-decoration:none}
 <div class="footer">© <span id="year"></span> RUBALIA NETWORK</div>
 </main>
 
+<!-- GOOGLE ACCOUNT SELECTION -->
+<div class="google-modal" id="googleModal" hidden>
+ <div class="google-panel" role="dialog" aria-modal="true"
+  aria-labelledby="googleTitle">
+
+  <h2 id="googleTitle">Continue with Google</h2>
+  <p id="googleDescription">
+   Select your Google account to continue.
+  </p>
+
+  <div class="google-render-area" id="googleButtonArea"></div>
+
+  <button type="button" class="cancel-google" id="cancelGoogle">
+   CANCEL
+  </button>
+ </div>
+</div>
+
 <script>
 "use strict";
 
-/* GOOGLE WEB OAUTH CLIENT */
 const GOOGLE_CLIENT_ID =
  "1051801348543-retvtoqdq1vhofg6n6t0fej60eusg3rd.apps.googleusercontent.com";
 
-/* CLOUDFLARE WORKER API */
 const API_BASE =
  "https://rubalia-network-api.rubalialml.workers.dev/api";
 
@@ -226,11 +270,13 @@ const loginBtn = $("loginBtn");
 const googleSignInBtn = $("googleSignInBtn");
 const googleSignUpBtn = $("googleSignUpBtn");
 const message = $("message");
+const googleModal = $("googleModal");
+const googleButtonArea = $("googleButtonArea");
 
 let emailBusy = false;
 let googleBusy = false;
 let googleIntent = null;
-let googlePromptTimer = null;
+let googleInitialized = false;
 
 $("year").textContent = new Date().getFullYear();
 
@@ -430,175 +476,148 @@ form.addEventListener("submit", async event => {
  }
 });
 
-/* GOOGLE ID TOKEN -> CLOUDFLARE WORKER */
-async function handleGoogleCredential(response, intent) {
- if (!response || !response.credential) {
-  throw new Error("Google did not return an ID token. Please try again.");
- }
-
- const endpoint = intent === "signup"
-  ? "/auth/google/signup"
-  : "/auth/google/signin";
-
- const data = await requestAPI(endpoint, {
-  method: "POST",
-  headers: {
-   "Content-Type": "application/json"
-  },
-  body: JSON.stringify({
-   idToken: response.credential
-  })
- });
-
- if (!data.token || !data.user) {
-  throw new Error("Cloudflare returned an incomplete Google login response.");
- }
-
- saveSession(data.token, data.user);
-
- showMessage(
-  "success",
-  intent === "signup"
-   ? "Google account created successfully."
-   : "Google sign-in successful."
- );
-
- redirect(data.user);
+/* GOOGLE AUTHENTICATION */
+function closeGoogleModal() {
+ googleModal.hidden = true;
+ googleIntent = null;
+ googleBusy = false;
+ googleButtonArea.innerHTML = "";
 }
 
-/* GOOGLE SIGN IN / SIGN UP */
-function googleAuthentication(intent) {
+function openGoogleModal(intent) {
  if (googleBusy || emailBusy) return;
 
  clearMessage();
 
- if (
-  !window.google ||
-  !window.google.accounts ||
-  !window.google.accounts.id
- ) {
+ googleIntent = intent;
+ googleBusy = true;
+
+ $("googleTitle").textContent =
+  intent === "signup" ? "Sign Up with Google" : "Sign In with Google";
+
+ $("googleDescription").textContent =
+  intent === "signup"
+   ? "Select your Google account to create your RUBALIA account."
+   : "Select your Google account to sign in to RUBALIA.";
+
+ googleModal.hidden = false;
+ googleButtonArea.innerHTML = "";
+
+ if (!window.google?.accounts?.id) {
+  closeGoogleModal();
   showMessage(
    "error",
-   "Google service is still loading. Please wait a moment and try again."
+   "Google service is still loading. Please wait and try again."
   );
   return;
  }
 
- googleBusy = true;
- googleIntent = intent;
- setButtonsDisabled(true);
-
- const button = intent === "signup"
-  ? googleSignUpBtn
-  : googleSignInBtn;
-
- button.textContent = intent === "signup"
-  ? "OPENING GOOGLE SIGN UP..."
-  : "OPENING GOOGLE SIGN IN...";
-
  try {
-  window.google.accounts.id.initialize({
-   client_id: GOOGLE_CLIENT_ID,
+  if (!googleInitialized) {
+   window.google.accounts.id.initialize({
+    client_id: GOOGLE_CLIENT_ID,
+    callback: handleGoogleCredential,
+    auto_select: false,
+    cancel_on_tap_outside: true
+   });
 
-   callback: async credentialResponse => {
-    try {
-     await handleGoogleCredential(
-      credentialResponse,
-      googleIntent
-     );
-    } catch (error) {
-     showMessage(
-      "error",
-      error.message || "Google authentication failed."
-     );
-    } finally {
-     googleBusy = false;
-     googleIntent = null;
-     setButtonsDisabled(false);
-     googleSignInBtn.innerHTML =
-      '<span class="google-icon">G</span> SIGN IN WITH GOOGLE';
-     googleSignUpBtn.innerHTML =
-      '<span class="google-icon">G</span> SIGN UP WITH GOOGLE';
-    }
-   },
+   googleInitialized = true;
+  }
 
-   auto_select: false,
-   cancel_on_tap_outside: true,
-   context: intent === "signup" ? "signup" : "signin"
-  });
-
-  /*
-   * Google Identity Services One Tap prompt.
-   * The user must select and authorize their Google account.
-   */
-  window.google.accounts.id.prompt(notification => {
-   if (
-    notification.isNotDisplayed() ||
-    notification.isSkippedMoment()
-   ) {
-    if (googleBusy) {
-     googleBusy = false;
-     googleIntent = null;
-     setButtonsDisabled(false);
-
-     googleSignInBtn.innerHTML =
-      '<span class="google-icon">G</span> SIGN IN WITH GOOGLE';
-
-     googleSignUpBtn.innerHTML =
-      '<span class="google-icon">G</span> SIGN UP WITH GOOGLE';
-
-     showMessage(
-      "error",
-      "Google sign-in prompt could not be displayed. Check your browser settings and try again."
-     );
-    }
+  window.google.accounts.id.renderButton(
+   googleButtonArea,
+   {
+    type: "standard",
+    theme: "outline",
+    size: "large",
+    text: intent === "signup" ? "signup_with" : "signin_with",
+    shape: "rectangular",
+    width: 280,
+    logo_alignment: "left"
    }
-  });
-
-  /*
-   * Prevent a permanently disabled button if Google
-   * does not return a credential.
-   */
-  clearTimeout(googlePromptTimer);
-
-  googlePromptTimer = setTimeout(() => {
-   if (googleBusy) {
-    googleBusy = false;
-    googleIntent = null;
-    setButtonsDisabled(false);
-
-    googleSignInBtn.innerHTML =
-     '<span class="google-icon">G</span> SIGN IN WITH GOOGLE';
-
-    googleSignUpBtn.innerHTML =
-     '<span class="google-icon">G</span> SIGN UP WITH GOOGLE';
-   }
-  }, 60000);
+  );
 
  } catch (error) {
-  googleBusy = false;
-  googleIntent = null;
-  setButtonsDisabled(false);
+  closeGoogleModal();
+  showMessage(
+   "error",
+   "Unable to open Google sign-in. Please try again."
+  );
+ }
+}
 
-  googleSignInBtn.innerHTML =
-   '<span class="google-icon">G</span> SIGN IN WITH GOOGLE';
+async function handleGoogleCredential(response) {
+ const intent = googleIntent;
 
-  googleSignUpBtn.innerHTML =
-   '<span class="google-icon">G</span> SIGN UP WITH GOOGLE';
+ if (!intent || !response?.credential) {
+  closeGoogleModal();
+  showMessage("error", "Google did not return an ID token.");
+  return;
+ }
+
+ try {
+  const endpoint = intent === "signup"
+   ? "/auth/google/signup"
+   : "/auth/google/signin";
+
+  const data = await requestAPI(endpoint, {
+   method: "POST",
+   headers: {
+    "Content-Type": "application/json"
+   },
+   body: JSON.stringify({
+    idToken: response.credential
+   })
+  });
+
+  if (!data.token || !data.user) {
+   throw new Error(
+    "Cloudflare returned an incomplete Google authentication response."
+   );
+  }
+
+  saveSession(data.token, data.user);
+
+  showMessage(
+   "success",
+   intent === "signup"
+    ? "Google account created successfully."
+    : "Google sign-in successful."
+  );
+
+  closeGoogleModal();
+  redirect(data.user);
+
+ } catch (error) {
+  closeGoogleModal();
 
   showMessage(
    "error",
-   error.message || "Unable to start Google sign-in."
+   error.message || "Google authentication failed."
   );
  }
 }
 
 googleSignInBtn.addEventListener("click", () => {
- googleAuthentication("signin");
+ openGoogleModal("signin");
 });
 
 googleSignUpBtn.addEventListener("click", () => {
- googleAuthentication("signup");
+ openGoogleModal("signup");
+});
+
+$("cancelGoogle").addEventListener("click", closeGoogleModal);
+
+googleModal.addEventListener("click", event => {
+ if (event.target === googleModal) {
+  closeGoogleModal();
+ }
+});
+
+document.addEventListener("keydown", event => {
+ if (event.key === "Escape" && !googleModal.hidden) {
+  closeGoogleModal();
+ }
 });
 
 /* RESTORE EXISTING CLOUDFLARE SESSION */
