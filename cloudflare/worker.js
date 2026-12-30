@@ -3,6 +3,7 @@
 import { handleAdminRoutes } from "./modules/admin/index.js";
 import { handleMemberWalletRoutes } from "./modules/withdrawals.js";
 import { handleMemberProfileRoutes } from "./modules/profile.js";
+import { handleTeamRoutes } from "./modules/team.js";
 
 /**
  * RUBALIA NETWORK
@@ -10,6 +11,7 @@ import { handleMemberProfileRoutes } from "./modules/profile.js";
  * Google Identity Services + Email/Password
  * Member Wallet + Withdrawal
  * Member Profile + Referral
+ * Team Management
  */
 
 const CONFIG = {
@@ -74,13 +76,10 @@ function cors(request, env) {
 
   return {
     "Access-Control-Allow-Origin": origin,
-
     "Access-Control-Allow-Methods":
       "GET, POST, PUT, PATCH, DELETE, OPTIONS",
-
     "Access-Control-Allow-Headers":
       "Authorization, Content-Type, Idempotency-Key",
-
     "Access-Control-Max-Age": "86400",
     "Vary": "Origin"
   };
@@ -1613,6 +1612,23 @@ export default {
 
     if (memberProfileResponse) {
       return memberProfileResponse;
+    }
+
+    // =====================================================
+    // MEMBER TEAM ROUTES
+    // GET /api/team
+    // =====================================================
+
+    const teamResponse =
+      await handleTeamRoutes(
+        request,
+        env,
+        headers,
+        authenticate
+      );
+
+    if (teamResponse) {
+      return teamResponse;
     }
 
     // =====================================================
