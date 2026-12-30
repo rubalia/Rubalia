@@ -1,11 +1,14 @@
+
 "use strict";
 
 import { handleAdminRoutes } from "./modules/admin/index.js";
+import { handleMemberWalletRoutes } from "./modules/withdrawals.js";
 
 /**
  * RUBALIA NETWORK
  * Cloudflare Workers + D1
  * Google Identity Services + Email/Password
+ * Member Wallet + Withdrawal
  */
 
 const CONFIG = {
@@ -71,12 +74,11 @@ function cors(request, env) {
   return {
     "Access-Control-Allow-Origin": origin,
 
-    // Products management requires PUT and DELETE.
     "Access-Control-Allow-Methods":
       "GET, POST, PUT, PATCH, DELETE, OPTIONS",
 
     "Access-Control-Allow-Headers":
-      "Authorization, Content-Type",
+      "Authorization, Content-Type, Idempotency-Key",
 
     "Access-Control-Max-Age": "86400",
     "Vary": "Origin"
@@ -1578,6 +1580,22 @@ export default {
 
     if (method === "POST" && path === "/api/auth/logout") {
       return logout(request, env, headers);
+    }
+
+    // =====================================================
+    // MEMBER WALLET & WITHDRAWAL ROUTES
+    // =====================================================
+
+    const memberWalletResponse =
+      await handleMemberWalletRoutes(
+        request,
+        env,
+        headers,
+        authenticate
+      );
+
+    if (memberWalletResponse) {
+      return memberWalletResponse;
     }
 
     // =====================================================
