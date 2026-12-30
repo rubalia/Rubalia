@@ -46,10 +46,6 @@ function json(data, status = 200, headers = {}) {
   });
 }
 
-function validId(value) {
-  return /^[1-9]\d{0,14}$/.test(String(value));
-}
-
 function validMoney(value) {
   if (
     value === null ||
@@ -91,8 +87,7 @@ function validStock(value) {
 function safeImageUrl(value) {
   const text = String(value ?? "").trim();
 
-  if (!text) return null;
-  if (text.length > 2000) return null;
+  if (!text || text.length > 2000) return null;
 
   try {
     const url = new URL(text);
@@ -299,10 +294,35 @@ async function getActiveProducts(env, ids) {
   return ids.map(id => byId.get(id));
 }
 
+/**
+ * Package cost calculation:
+ *
+ * Product component cost =
+ *   Sum of each selected product's:
+ *   purchase cost + delivery + packaging + other cost
+ *
+ * Total package cost =
+ *   Product component cost +
+ *   Package delivery +
+ *   Package packaging +
+ *   Package other cost
+ */
 function calculateCosts(item, products) {
   const componentProductCost = products.reduce(
-    (total, product) =>
-      total + Number(product.cost_price || 0),
+    (total, product) => {
+      const purchaseCost = Number(product.cost_price || 0);
+      const productDelivery = Number(product.delivery_cost || 0);
+      const productPackaging = Number(product.packaging_cost || 0);
+      const productOther = Number(product.other_cost || 0);
+
+      return (
+        total +
+        purchaseCost +
+        productDelivery +
+        productPackaging +
+        productOther
+      );
+    },
     0
   );
 
@@ -316,13 +336,17 @@ function calculateCosts(item, products) {
     packagingCost +
     otherCost;
 
+  const sellingPrice = Number(item.price || 0);
+
   return {
-    componentProductCost,
+    componentProductCost: Math.round(componentProductCost * 100) / 100,
     deliveryCost,
     packagingCost,
     otherCost,
-    totalCost,
-    estimatedProfit: Number(item.price || 0) - totalCost
+    totalCost: Math.round(totalCost * 100) / 100,
+    estimatedProfit: Math.round(
+      (sellingPrice - totalCost) * 100
+    ) / 100
   };
 }
 
