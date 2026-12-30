@@ -3,13 +3,14 @@
 
 import { handleAdminDashboard } from "./dashboard.js";
 import { handleAdminUsers } from "./users.js";
+import { handleAdminProducts } from "./products.js";
 
 /**
  * RUBALIA NETWORK
  * Admin API Router
  * Cloudflare Workers + D1
  *
- * All admin routes require a valid authenticated session.
+ * All admin routes require an authenticated admin session.
  */
 
 function json(data, status = 200, headers = {}) {
@@ -32,17 +33,20 @@ export async function handleAdminRoutes(
 ) {
   const url = new URL(request.url);
   const path = url.pathname;
-  const method = request.method.toUpperCase();
 
   const isAdminRoute =
     path === "/api/admin" ||
     path.startsWith("/api/admin/");
 
-  if (!isAdminRoute) {
+  const isProductRoute =
+    path === "/api/products" ||
+    path.startsWith("/api/products/");
+
+  if (!isAdminRoute && !isProductRoute) {
     return null;
   }
 
-  // Authenticate every admin API request.
+  // Authenticate every admin and product management request.
   let auth;
 
   try {
@@ -64,14 +68,19 @@ export async function handleAdminRoutes(
   }
 
   // Admin-only authorization.
-  if (String(auth.user.role || "").toLowerCase() !== "admin") {
+  if (
+    String(auth.user.role || "").toLowerCase() !== "admin"
+  ) {
     return json({
       success: false,
       message: "Administrator permission required."
     }, 403, headers);
   }
 
-  // Dashboard
+  // =====================================================
+  // ADMIN DASHBOARD
+  // =====================================================
+
   if (path === "/api/admin/dashboard") {
     return handleAdminDashboard(
       request,
@@ -81,7 +90,10 @@ export async function handleAdminRoutes(
     );
   }
 
-  // User statistics, user list and user details.
+  // =====================================================
+  // ADMIN USERS
+  // =====================================================
+
   if (
     path === "/api/admin/users" ||
     path === "/api/admin/users/stats" ||
@@ -95,7 +107,26 @@ export async function handleAdminRoutes(
     );
   }
 
-  // Unknown admin route.
+  // =====================================================
+  // ADMIN PRODUCTS
+  // =====================================================
+
+  if (
+    path === "/api/products" ||
+    path.startsWith("/api/products/")
+  ) {
+    return handleAdminProducts(
+      request,
+      env,
+      headers,
+      auth.user
+    );
+  }
+
+  // =====================================================
+  // UNKNOWN ADMIN ROUTE
+  // =====================================================
+
   return json({
     success: false,
     message: "Admin API endpoint not found."
