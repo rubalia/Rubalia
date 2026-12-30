@@ -3,13 +3,11 @@
 
 /**
  * RUBALIA NETWORK
- * NEW CLOUDFLARE WORKER BACKEND
- * Google + Email/Password Authentication
- * Cloudflare D1 + Firebase + Resend
+ * Cloudflare Workers + D1
+ * Google Identity Services + Email/Password
  */
 
 const CONFIG = {
-  PROJECT_ID: "rubalianetwork",
   JWT_ISSUER: "rubalia-network",
   FRONTEND_ORIGIN: "https://rubalia.github.io",
   PASSWORD_ITERATIONS: 100000,
@@ -18,14 +16,11 @@ const CONFIG = {
   RESET_LIFETIME: 30 * 60
 };
 
-const FIREBASE_ISSUER =
-  `https://securetoken.google.com/${CONFIG.PROJECT_ID}`;
+const GOOGLE_JWKS =
+  "https://www.googleapis.com/oauth2/v3/certs";
 
-const FIREBASE_JWKS =
-  "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
-
-let firebaseKeys = null;
-let firebaseKeysExpiry = 0;
+let googleKeys = null;
+let googleKeysExpiry = 0;
 
 // =====================================================
 // RESPONSE
@@ -66,9 +61,7 @@ function cors(request, env) {
       } catch {}
     });
 
-  if (!origin) return {};
-
-  if (!allowed.has(origin)) return {};
+  if (!origin || !allowed.has(origin)) return {};
 
   return {
     "Access-Control-Allow-Origin": origin,
@@ -83,10 +76,10 @@ function cors(request, env) {
 // HELPERS
 // =====================================================
 
-function bytesToBase64Url(bytes) {
+function bytesToBase64Url(input) {
   let binary = "";
 
-  for (const byte of bytes) {
+  for (const byte of input) {
     binary += String.fromCharCode(byte);
   }
 
@@ -158,7 +151,9 @@ function publicUser(user) {
 
 async function readBody(request) {
   try {
-    const length = Number(request.headers.get("Content-Length") || 0);
+    const length = Number(
+      request.headers.get("Content-Length") || 0
+    );
 
     if (length > 20000) return null;
 
@@ -206,7 +201,9 @@ async function hashPassword(password) {
 
 async function verifyPassword(password, stored) {
   try {
-    const parts = String(stored).split("$");
+    if (typeof stored !== "string") return false;
+
+    const parts = stored.split("$");
 
     if (
       parts.length !== 4 ||
@@ -250,7 +247,7 @@ async function verifyPassword(password, stored) {
 }
 
 // =====================================================
-// INTERNAL JWT
+// INTERNAL SESSION JWT
 // =====================================================
 
 async function jwtKey(env) {
@@ -301,7 +298,9 @@ async function createToken(user, sessionId, env) {
     bytes(unsigned)
   );
 
-  return `${unsigned}.${bytesToBase64Url(new Uint8Array(signature))}`;
+  return `${unsigned}.${bytesToBase64Url(
+    new Uint8Array(signature)
+  )}`;
 }
 
 async function verifyToken(token, env) {
@@ -349,35 +348,35 @@ async function verifyToken(token, env) {
 }
 
 // =====================================================
-// FIREBASE TOKEN VERIFICATION
+// GOOGLE ID TOKEN VERIFICATION
 // =====================================================
 
-async function getFirebaseKeys() {
-  if (firebaseKeys && Date.now() < firebaseKeysExpiry) {
-    return firebaseKeys;
+async function getGoogleKeys() {
+  if (googleKeys && Date.now() < googleKeysExpiry) {
+    return googleKeys;
   }
 
-  const response = await fetch(FIREBASE_JWKS, {
+  const response = await fetch(GOOGLE_JWKS, {
     headers: { Accept: "application/json" }
   });
 
   if (!response.ok) {
-    throw new Error("Firebase key service unavailable.");
+    throw new Error("Google key service unavailable.");
   }
 
   const result = await response.json();
 
   if (!Array.isArray(result.keys)) {
-    throw new Error("Invalid Firebase key response.");
+    throw new Error("Invalid Google signing keys.");
   }
 
-  firebaseKeys = result.keys;
-  firebaseKeysExpiry = Date.now() + 60 * 60 * 1000;
+  googleKeys = result.keys;
+  googleKeysExpiry = Date.now() + 60 * 60 * 1000;
 
-  return firebaseKeys;
+  return googleKeys;
 }
 
-async function verifyGoogleToken(idToken) {
+async function verifyGoogleToken(idToken, env) {
   if (
     typeof idToken !== "string" ||
     idToken.length < 100 ||
@@ -386,23 +385,39 @@ async function verifyGoogleToken(idToken) {
     throw new Error("Invalid Google token.");
   }
 
+  if (
+    typeof env.GOOGLE_CLIENT_ID !== "string" ||
+    !env.GOOGLE_CLIENT_ID.endsWith(".apps.googleusercontent.com")
+  ) {
+    throw new Error("GOOGLE_CLIENT_ID configuration error.");
+  }
+
   const parts = idToken.split(".");
-  if (parts.length !== 3) throw new Error("Invalid token format.");
+  if (parts.length !== 3) {
+    throw new Error("Invalid token format.");
+  }
 
   const header = decodeJson(parts[0]);
   const payload = decodeJson(parts[1]);
 
   if (header.alg !== "RS256" || !header.kid) {
-    throw new Error("Invalid token algorithm.");
+    throw new Error("Invalid Google token algorithm.");
   }
 
-  const keys = await getFirebaseKeys();
-  const jwk = keys.find(k => k.kid === header.kid);
+  let keys = await getGoogleKeys();
+  let jwk = keys.find(key => key.kid === header.kid);
+
+  // Refresh keys once if Google rotated signing keys.
+  if (!jwk) {
+    googleKeys = null;
+    googleKeysExpiry = 0;
+
+    keys = await getGoogleKeys();
+    jwk = keys.find(key => key.kid === header.kid);
+  }
 
   if (!jwk) {
-    firebaseKeys = null;
-    firebaseKeysExpiry = 0;
-    throw new Error("Unknown signing key.");
+    throw new Error("Unknown Google signing key.");
   }
 
   const publicKey = await crypto.subtle.importKey(
@@ -424,24 +439,42 @@ async function verifyGoogleToken(idToken) {
   );
 
   const now = Math.floor(Date.now() / 1000);
+  const audience = payload.aud;
+  const audienceValid =
+    audience === env.GOOGLE_CLIENT_ID ||
+    (
+      Array.isArray(audience) &&
+      audience.includes(env.GOOGLE_CLIENT_ID)
+    );
+
+  const issuerValid =
+    payload.iss === "https://accounts.google.com" ||
+    payload.iss === "accounts.google.com";
+
+  const emailVerified =
+    payload.email_verified === true ||
+    payload.email_verified === "true";
 
   if (
     !valid ||
-    payload.aud !== CONFIG.PROJECT_ID ||
-    payload.iss !== FIREBASE_ISSUER ||
+    !audienceValid ||
+    !issuerValid ||
+    (payload.azp && payload.azp !== env.GOOGLE_CLIENT_ID) ||
+    typeof payload.sub !== "string" ||
     !payload.sub ||
-    payload.sub.length > 128 ||
+    payload.sub.length > 255 ||
     !Number.isInteger(payload.exp) ||
     payload.exp <= now ||
     !Number.isInteger(payload.iat) ||
     payload.iat > now + 300 ||
-    payload.email_verified !== true ||
+    !emailVerified ||
     !validEmail(payload.email)
   ) {
     throw new Error("Google identity verification failed.");
   }
 
   return {
+    sub: payload.sub,
     email: payload.email.trim().toLowerCase(),
     fullName: String(
       payload.name || payload.email.split("@")[0]
@@ -462,7 +495,8 @@ async function findSponsor(env, referralCode) {
 
   if (!code) {
     const admin = await env.DB.prepare(`
-      SELECT id FROM users
+      SELECT id
+      FROM users
       WHERE role = 'admin'
       LIMIT 1
     `).first();
@@ -499,8 +533,8 @@ async function createSession(user, request, env) {
   const token = await createToken(user, sessionId, env);
 
   const now = Date.now();
-
   const activity = new Date(now).toISOString();
+
   const expires = new Date(
     now + CONFIG.TOKEN_LIFETIME * 1000
   ).toISOString();
@@ -569,7 +603,10 @@ async function authenticate(request, env) {
     session.email.toLowerCase() !== payload.email.toLowerCase() ||
     session.role !== payload.role
   ) {
-    return { error: "Session is no longer valid.", status: 401 };
+    return {
+      error: "Session is no longer valid.",
+      status: 401
+    };
   }
 
   const now = Date.now();
@@ -587,9 +624,15 @@ async function authenticate(request, env) {
       SET revoked_at = ?
       WHERE session_id = ?
         AND revoked_at IS NULL
-    `).bind(new Date(now).toISOString(), payload.sid).run();
+    `).bind(
+      new Date(now).toISOString(),
+      payload.sid
+    ).run();
 
-    return { error: "Session expired. Please sign in again.", status: 401 };
+    return {
+      error: "Session expired. Please sign in again.",
+      status: 401
+    };
   }
 
   await env.DB.prepare(`
@@ -597,7 +640,10 @@ async function authenticate(request, env) {
     SET last_activity_at = ?
     WHERE session_id = ?
       AND revoked_at IS NULL
-  `).bind(new Date(now).toISOString(), payload.sid).run();
+  `).bind(
+    new Date(now).toISOString(),
+    payload.sid
+  ).run();
 
   return {
     user: {
@@ -622,7 +668,10 @@ async function registerEmail(request, env, headers) {
   const body = await readBody(request);
 
   if (!body) {
-    return json({ success: false, message: "Invalid request." }, 400, headers);
+    return json({
+      success: false,
+      message: "Invalid request."
+    }, 400, headers);
   }
 
   const fullName = String(body.fullName || "").trim();
@@ -631,11 +680,17 @@ async function registerEmail(request, env, headers) {
   const referralCode = body.referralCode || "";
 
   if (fullName.length < 2 || fullName.length > 120) {
-    return json({ success: false, message: "Name must be 2 to 120 characters." }, 400, headers);
+    return json({
+      success: false,
+      message: "Name must be 2 to 120 characters."
+    }, 400, headers);
   }
 
   if (!validEmail(email)) {
-    return json({ success: false, message: "Valid email is required." }, 400, headers);
+    return json({
+      success: false,
+      message: "Valid email is required."
+    }, 400, headers);
   }
 
   if (
@@ -643,16 +698,25 @@ async function registerEmail(request, env, headers) {
     password.length < 10 ||
     password.length > 128
   ) {
-    return json({ success: false, message: "Password must be 10 to 128 characters." }, 400, headers);
+    return json({
+      success: false,
+      message: "Password must be 10 to 128 characters."
+    }, 400, headers);
   }
 
   try {
     const existing = await env.DB.prepare(`
-      SELECT id FROM users WHERE email = ? LIMIT 1
+      SELECT id
+      FROM users
+      WHERE email = ?
+      LIMIT 1
     `).bind(email).first();
 
     if (existing) {
-      return json({ success: false, message: "Email already registered. Please sign in." }, 409, headers);
+      return json({
+        success: false,
+        message: "Email already registered. Please sign in."
+      }, 409, headers);
     }
 
     const sponsorId = await findSponsor(env, referralCode);
@@ -668,7 +732,12 @@ async function registerEmail(request, env, headers) {
         sponsor_id
       )
       VALUES (?, ?, ?, 'customer', 'active', ?)
-    `).bind(fullName, email, passwordHash, sponsorId).run();
+    `).bind(
+      fullName,
+      email,
+      passwordHash,
+      sponsorId
+    ).run();
 
     if (!result.success || !result.meta?.last_row_id) {
       throw new Error("USER_CREATION_FAILED");
@@ -692,7 +761,10 @@ async function registerEmail(request, env, headers) {
 
   } catch (error) {
     if (error.message === "INVALID_REFERRAL") {
-      return json({ success: false, message: "Invalid referral code." }, 400, headers);
+      return json({
+        success: false,
+        message: "Invalid referral code."
+      }, 400, headers);
     }
 
     console.error("Email registration failed:", error);
@@ -712,7 +784,10 @@ async function loginEmail(request, env, headers) {
   const body = await readBody(request);
 
   if (!body) {
-    return json({ success: false, message: "Invalid request." }, 400, headers);
+    return json({
+      success: false,
+      message: "Invalid request."
+    }, 400, headers);
   }
 
   const email = String(body.email || "").trim().toLowerCase();
@@ -724,23 +799,43 @@ async function loginEmail(request, env, headers) {
     !password.length ||
     password.length > 128
   ) {
-    return json({ success: false, message: "Email and password are required." }, 400, headers);
+    return json({
+      success: false,
+      message: "Email and password are required."
+    }, 400, headers);
   }
 
   try {
     const user = await env.DB.prepare(`
-      SELECT id, full_name, email, password_hash, role, status, avatar_url, created_at
+      SELECT
+        id,
+        full_name,
+        email,
+        password_hash,
+        role,
+        status,
+        avatar_url,
+        created_at
       FROM users
       WHERE email = ?
       LIMIT 1
     `).bind(email).first();
 
-    if (!user || !await verifyPassword(password, user.password_hash)) {
-      return json({ success: false, message: "Invalid email or password." }, 401, headers);
+    if (
+      !user ||
+      !await verifyPassword(password, user.password_hash)
+    ) {
+      return json({
+        success: false,
+        message: "Invalid email or password."
+      }, 401, headers);
     }
 
     if (user.status !== "active") {
-      return json({ success: false, message: "Account is not active." }, 403, headers);
+      return json({
+        success: false,
+        message: "Account is not active."
+      }, 403, headers);
     }
 
     const token = await createSession(user, request, env);
@@ -770,17 +865,23 @@ async function googleAuth(request, env, headers, intent) {
   const body = await readBody(request);
 
   if (!body) {
-    return json({ success: false, message: "Invalid request." }, 400, headers);
+    return json({
+      success: false,
+      message: "Invalid request."
+    }, 400, headers);
   }
 
   if (!env.ADMIN_GOOGLE_EMAIL) {
-    return json({ success: false, message: "Admin Google email is not configured." }, 503, headers);
+    return json({
+      success: false,
+      message: "Admin Google email is not configured."
+    }, 503, headers);
   }
 
   let identity;
 
   try {
-    identity = await verifyGoogleToken(body.idToken);
+    identity = await verifyGoogleToken(body.idToken, env);
   } catch (error) {
     console.error("Google verification failed:", error.message);
 
@@ -790,36 +891,136 @@ async function googleAuth(request, env, headers, intent) {
     }, 401, headers);
   }
 
-  const adminEmail = String(env.ADMIN_GOOGLE_EMAIL).trim().toLowerCase();
+  const adminEmail = String(
+    env.ADMIN_GOOGLE_EMAIL
+  ).trim().toLowerCase();
 
   if (!validEmail(adminEmail)) {
-    return json({ success: false, message: "Admin email configuration error." }, 503, headers);
+    return json({
+      success: false,
+      message: "Admin email configuration error."
+    }, 503, headers);
   }
 
   try {
+    // First find the account by Google's stable subject ID.
     let user = await env.DB.prepare(`
-      SELECT id, full_name, email, role, status, avatar_url, created_at
+      SELECT
+        id,
+        full_name,
+        email,
+        role,
+        status,
+        avatar_url,
+        created_at,
+        google_sub
       FROM users
-      WHERE email = ?
+      WHERE google_sub = ?
       LIMIT 1
-    `).bind(identity.email).first();
+    `).bind(identity.sub).first();
 
-    if (intent === "signin" && !user) {
-      return json({ success: false, message: "Account not found. Please sign up first." }, 404, headers);
+    // If this Google identity is not linked yet,
+    // find an existing account by verified email.
+    if (!user) {
+      const emailUser = await env.DB.prepare(`
+        SELECT
+          id,
+          full_name,
+          email,
+          role,
+          status,
+          avatar_url,
+          created_at,
+          google_sub
+        FROM users
+        WHERE email = ?
+        LIMIT 1
+      `).bind(identity.email).first();
+
+      if (intent === "signup" && emailUser) {
+        return json({
+          success: false,
+          message: "Account already exists. Please sign in."
+        }, 409, headers);
+      }
+
+      if (intent === "signin" && !emailUser) {
+        return json({
+          success: false,
+          message: "Account not found. Please sign up first."
+        }, 404, headers);
+      }
+
+      if (emailUser) {
+        if (
+          emailUser.google_sub &&
+          emailUser.google_sub !== identity.sub
+        ) {
+          return json({
+            success: false,
+            message: "This email is already linked to another Google account."
+          }, 409, headers);
+        }
+
+        if (emailUser.status !== "active") {
+          return json({
+            success: false,
+            message: "Account is not active."
+          }, 403, headers);
+        }
+
+        // Attach Google subject to an existing verified-email account.
+        const linked = await env.DB.prepare(`
+          UPDATE users
+          SET google_sub = ?,
+              updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')
+          WHERE id = ?
+            AND google_sub IS NULL
+        `).bind(identity.sub, emailUser.id).run();
+
+        if (!linked.success || linked.meta?.changes !== 1) {
+          // Another request may have linked the account concurrently.
+          const check = await env.DB.prepare(`
+            SELECT id, google_sub
+            FROM users
+            WHERE id = ?
+            LIMIT 1
+          `).bind(emailUser.id).first();
+
+          if (!check || check.google_sub !== identity.sub) {
+            return json({
+              success: false,
+              message: "Google account linking conflict. Please try again."
+            }, 409, headers);
+          }
+        }
+
+        user = await env.DB.prepare(`
+          SELECT
+            id,
+            full_name,
+            email,
+            role,
+            status,
+            avatar_url,
+            created_at
+          FROM users
+          WHERE id = ?
+          LIMIT 1
+        `).bind(emailUser.id).first();
+      }
     }
 
-    if (intent === "signup" && user) {
-      return json({ success: false, message: "Account already exists. Please sign in." }, 409, headers);
-    }
-
-    if (user && user.status !== "active") {
-      return json({ success: false, message: "Account is not active." }, 403, headers);
-    }
-
+    // Create a new account for Google Sign Up.
     if (!user && intent === "signup") {
-      const sponsorId = await findSponsor(env, body.referralCode || "");
-      const passwordHash = await hashPassword(randomSecret());
+      const sponsorId = await findSponsor(
+        env,
+        body.referralCode || ""
+      );
 
+      // Keep password_hash NOT NULL for compatibility with
+      // the existing D1 schema. This random secret is never shown.
+      const passwordHash = await hashPassword(randomSecret());
       const isAdminEmail = identity.email === adminEmail;
 
       const result = await env.DB.prepare(`
@@ -827,12 +1028,14 @@ async function googleAuth(request, env, headers, intent) {
           full_name,
           email,
           password_hash,
+          google_sub,
           role,
           status,
           sponsor_id,
           avatar_url
         )
         VALUES (
+          ?,
           ?,
           ?,
           ?,
@@ -852,6 +1055,7 @@ async function googleAuth(request, env, headers, intent) {
         identity.fullName,
         identity.email,
         passwordHash,
+        identity.sub,
         isAdminEmail ? 1 : 0,
         sponsorId,
         identity.avatar
@@ -862,7 +1066,14 @@ async function googleAuth(request, env, headers, intent) {
       }
 
       user = await env.DB.prepare(`
-        SELECT id, full_name, email, role, status, avatar_url, created_at
+        SELECT
+          id,
+          full_name,
+          email,
+          role,
+          status,
+          avatar_url,
+          created_at
         FROM users
         WHERE id = ?
         LIMIT 1
@@ -870,12 +1081,24 @@ async function googleAuth(request, env, headers, intent) {
     }
 
     if (!user) {
-      return json({ success: false, message: "Account not found." }, 404, headers);
+      return json({
+        success: false,
+        message: "Account not found."
+      }, 404, headers);
     }
 
-    // Existing customer can become the first Admin only
-    // when the verified Google email matches the configured address.
-    if (identity.email === adminEmail && user.role !== "admin") {
+    if (user.status !== "active") {
+      return json({
+        success: false,
+        message: "Account is not active."
+      }, 403, headers);
+    }
+
+    // Only the configured Google email can become the first Admin.
+    if (
+      identity.email === adminEmail &&
+      user.role !== "admin"
+    ) {
       await env.DB.prepare(`
         UPDATE users
         SET role = 'admin',
@@ -888,29 +1111,46 @@ async function googleAuth(request, env, headers, intent) {
       `).bind(user.id).run();
 
       user = await env.DB.prepare(`
-        SELECT id, full_name, email, role, status, avatar_url, created_at
+        SELECT
+          id,
+          full_name,
+          email,
+          role,
+          status,
+          avatar_url,
+          created_at
         FROM users
         WHERE id = ?
         LIMIT 1
       `).bind(user.id).first();
     }
 
-    if (user.status !== "active") {
-      return json({ success: false, message: "Account is not active." }, 403, headers);
-    }
-
     const token = await createSession(user, request, env);
 
     return json({
       success: true,
-      message: intent === "signup" ? "Google registration successful." : "Google login successful.",
+      message: intent === "signup"
+        ? "Google registration successful."
+        : "Google login successful.",
       token,
       user: publicUser(user)
     }, intent === "signup" ? 201 : 200, headers);
 
   } catch (error) {
     if (error.message === "INVALID_REFERRAL") {
-      return json({ success: false, message: "Invalid referral code." }, 400, headers);
+      return json({
+        success: false,
+        message: "Invalid referral code."
+      }, 400, headers);
+    }
+
+    if (
+      String(error.message || "").includes("UNIQUE constraint failed")
+    ) {
+      return json({
+        success: false,
+        message: "This Google account is already linked. Please sign in."
+      }, 409, headers);
     }
 
     console.error("Google authentication failed:", error);
@@ -923,11 +1163,15 @@ async function googleAuth(request, env, headers, intent) {
 }
 
 // =====================================================
-// FORGOT PASSWORD
+// PASSWORD RESET HELPERS
 // =====================================================
 
 async function sha256(value) {
-  const digest = await crypto.subtle.digest("SHA-256", bytes(value));
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    bytes(value)
+  );
+
   return bytesToBase64Url(new Uint8Array(digest));
 }
 
@@ -936,49 +1180,62 @@ async function sendResetEmail(env, email, resetUrl) {
     throw new Error("Email service is not configured.");
   }
 
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      "Authorization": `Bearer ${env.RESEND_API_KEY}`,
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      from: env.EMAIL_FROM,
-      to: [email],
-      subject: "Reset your RUBALIA NETWORK password",
-      html: `
-        <div style="font-family:Arial,sans-serif;max-width:560px;margin:auto">
-          <h2>RUBALIA NETWORK</h2>
-          <p>We received a request to reset your password.</p>
-          <p>
-            <a href="${resetUrl}"
-               style="display:inline-block;padding:12px 20px;background:#087acb;color:white;text-decoration:none;border-radius:6px">
-              Reset Password
-            </a>
-          </p>
-          <p>This link expires in 30 minutes.</p>
-          <p>If you did not request this, you can ignore this email.</p>
-        </div>
-      `
-    })
-  });
+  const response = await fetch(
+    "https://api.resend.com/emails",
+    {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${env.RESEND_API_KEY}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        from: env.EMAIL_FROM,
+        to: [email],
+        subject: "Reset your RUBALIA NETWORK password",
+        html: `
+          <div style="font-family:Arial,sans-serif;max-width:560px;margin:auto">
+            <h2>RUBALIA NETWORK</h2>
+            <p>We received a request to reset your password.</p>
+            <p>
+              <a href="${resetUrl}"
+                 style="display:inline-block;padding:12px 20px;background:#087acb;color:white;text-decoration:none;border-radius:6px">
+                Reset Password
+              </a>
+            </p>
+            <p>This link expires in 30 minutes.</p>
+            <p>If you did not request this, you can ignore this email.</p>
+          </div>
+        `
+      })
+    }
+  );
 
   if (!response.ok) {
     throw new Error("Email delivery failed.");
   }
 }
 
+// =====================================================
+// FORGOT PASSWORD
+// =====================================================
+
 async function forgotPassword(request, env, headers) {
   const body = await readBody(request);
 
   if (!body) {
-    return json({ success: false, message: "Invalid request." }, 400, headers);
+    return json({
+      success: false,
+      message: "Invalid request."
+    }, 400, headers);
   }
 
   const email = String(body.email || "").trim().toLowerCase();
 
   if (!validEmail(email)) {
-    return json({ success: false, message: "Enter a valid email address." }, 400, headers);
+    return json({
+      success: false,
+      message: "Enter a valid email address."
+    }, 400, headers);
   }
 
   const generic = {
@@ -1010,7 +1267,10 @@ async function forgotPassword(request, env, headers) {
       SET used_at = ?
       WHERE user_id = ?
         AND used_at IS NULL
-    `).bind(new Date().toISOString(), user.id).run();
+    `).bind(
+      new Date().toISOString(),
+      user.id
+    ).run();
 
     await env.DB.prepare(`
       INSERT INTO password_reset_tokens (
@@ -1019,7 +1279,11 @@ async function forgotPassword(request, env, headers) {
         expires_at
       )
       VALUES (?, ?, ?)
-    `).bind(user.id, tokenHash, expiry).run();
+    `).bind(
+      user.id,
+      tokenHash,
+      expiry
+    ).run();
 
     const frontend = String(
       env.FRONTEND_URL || CONFIG.FRONTEND_ORIGIN
@@ -1034,8 +1298,6 @@ async function forgotPassword(request, env, headers) {
 
   } catch (error) {
     console.error("Password reset request failed:", error);
-
-    // Do not reveal whether the account exists.
     return json(generic, 200, headers);
   }
 }
@@ -1048,7 +1310,10 @@ async function resetPassword(request, env, headers) {
   const body = await readBody(request);
 
   if (!body) {
-    return json({ success: false, message: "Invalid request." }, 400, headers);
+    return json({
+      success: false,
+      message: "Invalid request."
+    }, 400, headers);
   }
 
   const token = body.token;
@@ -1059,7 +1324,10 @@ async function resetPassword(request, env, headers) {
     token.length < 30 ||
     token.length > 200
   ) {
-    return json({ success: false, message: "Invalid or expired reset link." }, 400, headers);
+    return json({
+      success: false,
+      message: "Invalid or expired reset link."
+    }, 400, headers);
   }
 
   if (
@@ -1067,7 +1335,10 @@ async function resetPassword(request, env, headers) {
     password.length < 10 ||
     password.length > 128
   ) {
-    return json({ success: false, message: "Password must be 10 to 128 characters." }, 400, headers);
+    return json({
+      success: false,
+      message: "Password must be 10 to 128 characters."
+    }, 400, headers);
   }
 
   try {
@@ -1092,7 +1363,10 @@ async function resetPassword(request, env, headers) {
       record.status !== "active" ||
       Date.parse(record.expires_at) <= Date.now()
     ) {
-      return json({ success: false, message: "Invalid or expired reset link." }, 400, headers);
+      return json({
+        success: false,
+        message: "Invalid or expired reset link."
+      }, 400, headers);
     }
 
     const passwordHash = await hashPassword(password);
@@ -1104,21 +1378,31 @@ async function resetPassword(request, env, headers) {
         SET password_hash = ?,
             updated_at = ?
         WHERE id = ?
-      `).bind(passwordHash, now, record.user_id),
+      `).bind(
+        passwordHash,
+        now,
+        record.user_id
+      ),
 
       env.DB.prepare(`
         UPDATE password_reset_tokens
         SET used_at = ?
         WHERE id = ?
           AND used_at IS NULL
-      `).bind(now, record.id),
+      `).bind(
+        now,
+        record.id
+      ),
 
       env.DB.prepare(`
         UPDATE user_sessions
         SET revoked_at = ?
         WHERE user_id = ?
           AND revoked_at IS NULL
-      `).bind(now, record.user_id)
+      `).bind(
+        now,
+        record.user_id
+      )
     ]);
 
     if (!result || result.length !== 3) {
@@ -1290,7 +1574,6 @@ export default {
       return logout(request, env, headers);
     }
 
-    // Old manual Admin setup is permanently disabled.
     if (path === "/api/admin/setup") {
       return json({
         success: false,
