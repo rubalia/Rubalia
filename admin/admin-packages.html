@@ -65,7 +65,6 @@ a{text-decoration:none;color:inherit}
 .message.error{display:block;background:#fee2e2;color:#991b1b}
 .message.success{display:block;background:#dcfce7;color:#166534}
 
-/* PACKAGE HOME CARDS */
 .home-cards{
  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;
  margin:8px 0 20px
@@ -106,7 +105,6 @@ a{text-decoration:none;color:inherit}
 .view-toolbar h2{margin:0;font-size:20px;color:var(--navy)}
 .view-toolbar p{font-size:11px;color:var(--muted);margin:5px 0 0}
 
-/* FORM */
 .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .field{display:flex;flex-direction:column;gap:7px;min-width:0}
 .field.full{grid-column:1/-1}
@@ -134,7 +132,6 @@ textarea{min-height:85px;resize:vertical}
 .profit{color:var(--green);font-weight:800}
 .loss{color:var(--red);font-weight:800}
 
-/* CATEGORY FILTERS */
 .category-select-wrap{position:relative}
 .category-select-wrap select{appearance:none;-webkit-appearance:none;padding-right:35px}
 .category-select-wrap:after{
@@ -159,7 +156,6 @@ textarea{min-height:85px;resize:vertical}
 .filter-result span{color:var(--muted);font-size:11px}
 .reset-filter{border:1px solid var(--border);background:#f7f8fb;color:var(--navy);border-radius:7px;padding:7px 11px;font-size:11px;font-weight:bold}
 
-/* PACKAGE CARDS */
 .category-group{background:#fff;border:1px solid var(--border);border-radius:12px;padding:13px;margin-bottom:14px}
 .category-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:3px 2px 11px;margin-bottom:12px;border-bottom:1px solid var(--border)}
 .category-heading h3{margin:0;font-size:15px;color:var(--navy)}
@@ -262,7 +258,6 @@ textarea{min-height:85px;resize:vertical}
 
  <div id="message" class="message" role="alert"></div>
 
- <!-- PACKAGE HOME -->
  <section id="homeView">
   <div class="home-cards">
    <button type="button" class="home-card active-card" id="openPackages">
@@ -297,7 +292,6 @@ textarea{min-height:85px;resize:vertical}
   </div>
  </section>
 
- <!-- PACKAGE FORM VIEW -->
  <section id="formView" hidden>
   <div class="view-toolbar">
    <div>
@@ -432,7 +426,6 @@ textarea{min-height:85px;resize:vertical}
   </section>
  </section>
 
- <!-- ALL PACKAGES VIEW -->
  <section id="packagesView" hidden>
   <div class="view-toolbar">
    <div>
@@ -470,7 +463,8 @@ textarea{min-height:85px;resize:vertical}
 <script>
 "use strict";
 
-const API="https://rubalia.onrender.com/api";
+/* CLOUDFLARE WORKER API */
+const API="https://rubalia-network-api.rubalialml.workers.dev/api";
 const TOKEN_KEY="rubalia_token";
 const USER_KEY="rubalia_user";
 
@@ -524,7 +518,10 @@ function showMessage(text,type="success"){
  window.scrollTo({top:0,behavior:"auto"});
 }
 
-function hideMessage(){$("message").style.display="none"}
+function hideMessage(){
+ $("message").style.display="none";
+ $("message").textContent="";
+}
 
 function logout(){
  sessionStorage.removeItem(TOKEN_KEY);
@@ -533,7 +530,11 @@ function logout(){
 }
 
 function authHeaders(extra={}){
- return {"Authorization":"Bearer "+token,"Accept":"application/json",...extra};
+ return {
+  "Authorization":"Bearer "+token,
+  "Accept":"application/json",
+  ...extra
+ };
 }
 
 /* VIEW NAVIGATION */
@@ -561,9 +562,7 @@ $("openAddPackage").addEventListener("click",()=>{
 $("packagesBackButton").addEventListener("click",()=>showView("home"));
 
 $("formBackButton").addEventListener("click",()=>{
- if(editingId!==null){
-  resetForm();
- }
+ if(editingId!==null)resetForm();
  showView("home");
 });
 
@@ -591,13 +590,28 @@ async function apiRequest(path,options={}){
    logout();
    throw new Error("Session expired. Please login again.");
   }
-  if(response.status===403)throw new Error("Administrator permission required.");
-  if(!response.ok||data.success===false)throw new Error(data.message||"Server request failed.");
+
+  if(response.status===403){
+   throw new Error(data.message||"Administrator permission required.");
+  }
+
+  if(!response.ok||data.success===false){
+   throw new Error(data.message||"Server request failed. HTTP "+response.status);
+  }
 
   return data;
+
  }catch(error){
-  if(error.name==="AbortError")throw new Error("Server response timed out. Please try again.");
+  if(error.name==="AbortError"){
+   throw new Error("Server response timed out. Please try again.");
+  }
+
+  if(error instanceof TypeError){
+   throw new Error("Unable to connect to the Worker API. Check your internet connection and CORS settings.");
+  }
+
   throw error;
+
  }finally{
   clearTimeout(timeout);
  }
@@ -606,7 +620,11 @@ async function apiRequest(path,options={}){
 /* AUTHENTICATION */
 
 async function verifyAdmin(){
- if(!token){logout();return false}
+ if(!token){
+  logout();
+  return false;
+ }
+
  try{
   const data=await apiRequest("/auth/me");
   const user=data.user||data.profile||data;
@@ -615,26 +633,36 @@ async function verifyAdmin(){
    location.replace("../dashboard.html");
    return false;
   }
+
   return true;
+
  }catch(error){
-  if(!error.message.includes("Session expired"))showMessage(error.message,"error");
+  if(!error.message.includes("Session expired")){
+   showMessage(error.message,"error");
+  }
   return false;
  }
 }
 
 /* PRODUCT COST */
 
-function productCostPrice(product){return Number(product?.cost_price||0)}
+function productCostPrice(product){
+ return Number(product?.cost_price||0);
+}
 
 function productActualCost(product){
- return productCostPrice(product)+Number(product?.delivery_cost||0)+
-  Number(product?.packaging_cost||0)+Number(product?.other_cost||0);
+ return productCostPrice(product)+
+  Number(product?.delivery_cost||0)+
+  Number(product?.packaging_cost||0)+
+  Number(product?.other_cost||0);
 }
 
 /* PRODUCT SELECT OPTIONS */
 
 function updateProductOptions(){
- const activeProducts=products.filter(p=>String(p.status||"").toLowerCase()==="active");
+ const activeProducts=products.filter(
+  p=>String(p.status||"").toLowerCase()==="active"
+ );
 
  ["product1","product2","product3"].forEach((selectId,index)=>{
   const select=$(selectId);
@@ -654,6 +682,7 @@ function updateProductOptions(){
    select.value=previousValue;
   }
  });
+
  updateCostSummary();
 }
 
@@ -672,14 +701,21 @@ function getSelectedProduct(selectId){
 }
 
 function getSelectedProducts(){
- return [getSelectedProduct("product1"),getSelectedProduct("product2"),getSelectedProduct("product3")];
+ return [
+  getSelectedProduct("product1"),
+  getSelectedProduct("product2"),
+  getSelectedProduct("product3")
+ ];
 }
 
 function renderSelectedProduct(selectId,boxId){
  const product=getSelectedProduct(selectId);
  const box=$(boxId);
 
- if(!product){box.replaceChildren();return}
+ if(!product){
+  box.replaceChildren();
+  return;
+ }
 
  box.innerHTML=`
   <div class="product-cost-card">
@@ -708,10 +744,14 @@ function getPackageCalculation(){
  const packaging=Number($("packagingCost").value||0);
  const other=Number($("otherCost").value||0);
  const selling=Number($("price").value||0);
+
  const productTotal=c1+c2+c3;
  const total=productTotal+delivery+packaging+other;
 
- return {c1,c2,c3,productTotal,delivery,packaging,other,total,selling,profit:selling-total};
+ return {
+  c1,c2,c3,productTotal,delivery,packaging,other,
+  total,selling,profit:selling-total
+ };
 }
 
 function updateCostSummary(){
@@ -720,6 +760,7 @@ function updateCostSummary(){
  renderSelectedProduct("product3","productCost3");
 
  const c=getPackageCalculation();
+
  $("sumProduct1").textContent=money(c.c1);
  $("sumProduct2").textContent=money(c.c2);
  $("sumProduct3").textContent=money(c.c3);
@@ -741,11 +782,10 @@ async function loadPackages(){
  $("packageList").innerHTML='<div class="loading">Loading packages...</div>';
 
  const data=await apiRequest("/packages/admin/all");
-
- /* No status filter here: all API-returned packages are retained. */
  packages=Array.isArray(data.packages)?data.packages:[];
 
  $("homePackageCount").textContent=packages.length+" TOTAL PACKAGES";
+
  renderCategoryFilters();
  renderPackages();
 }
@@ -760,6 +800,7 @@ function getCategoryCounts(){
   const category=String(item.category||"").trim()||"Uncategorized";
   counts[category]=(counts[category]||0)+1;
  });
+
  return counts;
 }
 
@@ -772,12 +813,15 @@ function renderCategoryFilters(){
 
  const categories=[
   ...CATEGORIES,
-  ...Object.keys(counts).filter(category=>!CATEGORIES.includes(category))
+  ...Object.keys(counts)
+   .filter(category=>!CATEGORIES.includes(category))
    .sort((a,b)=>a.localeCompare(b))
  ];
 
  const cards=[`
-  <button type="button" class="category-filter ${selectedCategory==="all"?"active":""}" data-category="all">
+  <button type="button"
+   class="category-filter ${selectedCategory==="all"?"active":""}"
+   data-category="all">
    <span class="category-filter-name">All Categories</span>
    <span class="category-filter-count">${allCount} Packages</span>
   </button>
@@ -806,7 +850,8 @@ function renderCategoryFilters(){
  });
 
  $("filterLabel").textContent=selectedCategory==="all"
-  ?"Showing all packages":"Showing: "+selectedCategory;
+  ?"Showing all packages"
+  :"Showing: "+selectedCategory;
 }
 
 /* PACKAGE LIST FILTER */
@@ -830,39 +875,49 @@ function renderPackages(){
  }
 
  const groups={};
+
  filtered.forEach(item=>{
   const category=String(item.category||"Uncategorized").trim()||"Uncategorized";
   if(!groups[category])groups[category]=[];
   groups[category].push(item);
  });
 
- container.innerHTML=Object.keys(groups).sort((a,b)=>a.localeCompare(b)).map(category=>{
-  const items=groups[category];
-  return `
-   <section class="category-group">
-    <div class="category-heading">
-     <h3>${escapeHTML(category)}</h3>
-     <span class="category-count">${items.length} PACKAGE${items.length===1?"":"S"}</span>
-    </div>
-    <div class="package-list">${items.map(renderPackageCard).join("")}</div>
-   </section>
-  `;
- }).join("");
+ container.innerHTML=Object.keys(groups)
+  .sort((a,b)=>a.localeCompare(b))
+  .map(category=>{
+   const items=groups[category];
+
+   return `
+    <section class="category-group">
+     <div class="category-heading">
+      <h3>${escapeHTML(category)}</h3>
+      <span class="category-count">${items.length} PACKAGE${items.length===1?"":"S"}</span>
+     </div>
+     <div class="package-list">
+      ${items.map(renderPackageCard).join("")}
+     </div>
+    </section>
+   `;
+  }).join("");
 }
 
 /* PACKAGE CARD */
 
 function renderPackageCard(item){
  const imageUrl=safeImageUrl(item.image_url);
+
  const image=imageUrl
-  ?`<img src="${escapeHTML(imageUrl)}" alt="${escapeHTML(item.name)}" loading="lazy">`
+  ?`<img src="${escapeHTML(imageUrl)}" alt="${escapeHTML(item.name)}" loading="lazy" referrerpolicy="no-referrer">`
   :`<div style="height:120px;background:#eee;display:grid;place-items:center;color:#777;font-size:12px">No Banner Image</div>`;
 
  const costs=item.costs||{};
  const productCost=Number(costs.componentProductCost||0);
  const totalCost=Number(costs.totalCost||0);
  const profit=Number(costs.estimatedProfit||0);
- const names=(Array.isArray(item.products)?item.products:[]).map(p=>p.name).filter(Boolean).join(", ");
+
+ const names=(Array.isArray(item.products)?item.products:[])
+  .map(p=>p.name).filter(Boolean).join(", ");
+
  const status=String(item.status||"unknown").toLowerCase();
  const id=Number(item.id);
 
@@ -887,14 +942,22 @@ function renderPackageCard(item){
 
     <div class="card-actions">
      <button class="btn light" type="button" onclick="editPackage(${id})">Edit</button>
+
      ${status!=="active"&&status!=="archived"?`
-      <button class="btn success" type="button" onclick="changeStatus(${id},'active')">Activate</button>`:""}
+      <button class="btn success" type="button" onclick="changeStatus(${id},'active')">Activate</button>
+     `:""}
+
      ${status==="active"?`
-      <button class="btn danger" type="button" onclick="changeStatus(${id},'inactive')">Deactivate</button>`:""}
+      <button class="btn danger" type="button" onclick="changeStatus(${id},'inactive')">Deactivate</button>
+     `:""}
+
      ${status==="inactive"?`
-      <button class="btn success" type="button" onclick="changeStatus(${id},'draft')">Set Draft</button>`:""}
+      <button class="btn success" type="button" onclick="changeStatus(${id},'draft')">Set Draft</button>
+     `:""}
+
      ${status!=="archived"?`
-      <button class="btn danger" type="button" onclick="archivePackage(${id})">Archive</button>`:""}
+      <button class="btn danger" type="button" onclick="archivePackage(${id})">Archive</button>
+     `:""}
     </div>
    </div>
   </article>
@@ -908,11 +971,13 @@ $("imageFile").addEventListener("change",()=>{
  if(!file)return;
 
  const allowed=["image/jpeg","image/png","image/webp"];
+
  if(!allowed.includes(file.type)){
   $("imageFile").value="";
   showMessage("Only JPG, PNG and WEBP images are allowed.","error");
   return;
  }
+
  if(file.size>5*1024*1024){
   $("imageFile").value="";
   showMessage("Image must not exceed 5 MB.","error");
@@ -920,12 +985,17 @@ $("imageFile").addEventListener("change",()=>{
  }
 
  const reader=new FileReader();
+
  reader.onload=e=>{
   $("imagePreview").src=e.target.result;
   $("imagePreview").style.display="block";
   $("uploadStatus").textContent="Image selected. Click Upload Image.";
  };
- reader.onerror=()=>showMessage("Unable to preview the selected image.","error");
+
+ reader.onerror=()=>{
+  showMessage("Unable to preview the selected image.","error");
+ };
+
  reader.readAsDataURL(file);
 });
 
@@ -933,15 +1003,24 @@ $("imageFile").addEventListener("change",()=>{
 
 $("uploadButton").addEventListener("click",async()=>{
  hideMessage();
+
  if(uploading)return;
 
  const file=$("imageFile").files[0];
- if(!file){showMessage("Please select an image first.","error");return}
- if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
-  showMessage("Only JPG, PNG and WEBP images are allowed.","error");return;
+
+ if(!file){
+  showMessage("Please select an image first.","error");
+  return;
  }
+
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+  showMessage("Only JPG, PNG and WEBP images are allowed.","error");
+  return;
+ }
+
  if(file.size>5*1024*1024){
-  showMessage("Image must not exceed 5 MB.","error");return;
+  showMessage("Image must not exceed 5 MB.","error");
+  return;
  }
 
  const formData=new FormData();
@@ -952,26 +1031,62 @@ $("uploadButton").addEventListener("click",async()=>{
  $("uploadButton").textContent="Uploading...";
 
  try{
-  const response=await fetch(API+"/upload/image",{
-   method:"POST",headers:authHeaders(),body:formData
-  });
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),60000);
+
+  let response;
+
+  try{
+   response=await fetch(API+"/upload/image",{
+    method:"POST",
+    headers:authHeaders(),
+    body:formData,
+    cache:"no-store",
+    signal:controller.signal
+   });
+  }finally{
+   clearTimeout(timeout);
+  }
+
   const data=await response.json().catch(()=>({}));
 
-  if(response.status===401){logout();throw new Error("Session expired.")}
-  if(response.status===403)throw new Error("Administrator permission required.");
-  if(!response.ok||data.success!==true)throw new Error(data.message||"Image upload failed.");
+  if(response.status===401){
+   logout();
+   throw new Error("Session expired. Please login again.");
+  }
+
+  if(response.status===403){
+   throw new Error("Administrator permission required.");
+  }
+
+  if(!response.ok||data.success!==true){
+   throw new Error(
+    data.message||
+    "Image upload failed. The Worker image upload endpoint must be configured."
+   );
+  }
 
   const url=data.image&&data.image.url;
-  if(!safeImageUrl(url))throw new Error("A valid image URL was not returned by the server.");
+
+  if(!safeImageUrl(url)){
+   throw new Error("A valid image URL was not returned by the server.");
+  }
 
   $("imageUrl").value=url;
   $("imagePreview").src=url;
   $("imagePreview").style.display="block";
   $("uploadStatus").textContent="Image uploaded successfully.";
+
   showMessage("Banner uploaded successfully.");
+
  }catch(error){
-  showMessage(error.message,"error");
-  $("uploadStatus").textContent=error.message;
+  const message=error.name==="AbortError"
+   ?"Image upload timed out. Please try again."
+   :error.message;
+
+  showMessage(message,"error");
+  $("uploadStatus").textContent=message;
+
  }finally{
   uploading=false;
   $("uploadButton").disabled=false;
@@ -991,19 +1106,25 @@ $("removeImageButton").addEventListener("click",()=>{
 
 function resetForm(){
  editingId=null;
+
  $("packageForm").reset();
+
  $("imageUrl").value="";
  $("imageFile").value="";
  $("imagePreview").removeAttribute("src");
  $("imagePreview").style.display="none";
  $("uploadStatus").textContent="No image uploaded.";
+
  $("deliveryCost").value="0";
  $("packagingCost").value="0";
  $("otherCost").value="0";
+
  $("formTitle").textContent="Create New Package";
  $("formViewHeading").textContent="Create New Package";
  $("saveButton").textContent="Create Package";
+ $("saveButton").disabled=false;
  $("cancelButton").hidden=true;
+
  updateCostSummary();
 }
 
@@ -1014,11 +1135,14 @@ function editPackage(id){
  if(!item)return;
 
  editingId=Number(id);
+
  $("name").value=item.name||"";
 
  const existingCategory=String(item.category||"");
  const categorySelect=$("category");
- const categoryExists=Array.from(categorySelect.options).some(option=>option.value===existingCategory);
+
+ const categoryExists=Array.from(categorySelect.options)
+  .some(option=>option.value===existingCategory);
 
  if(existingCategory&&!categoryExists){
   const oldOption=document.createElement("option");
@@ -1033,19 +1157,23 @@ function editPackage(id){
  $("stock").value=item.stock??0;
 
  const itemProducts=Array.isArray(item.products)?item.products:[];
+
  $("product1").value=itemProducts[0]?.id||"";
  $("product2").value=itemProducts[1]?.id||"";
  $("product3").value=itemProducts[2]?.id||"";
 
  $("imageUrl").value=safeImageUrl(item.image_url);
+
  const costs=item.costs||{};
+
  $("deliveryCost").value=costs.deliveryCost??0;
  $("packagingCost").value=costs.packagingCost??0;
  $("otherCost").value=costs.otherCost??0;
+
  $("imageFile").value="";
 
  if(safeImageUrl(item.image_url)){
-  $("imagePreview").src=item.image_url;
+  $("imagePreview").src=safeImageUrl(item.image_url);
   $("imagePreview").style.display="block";
   $("uploadStatus").textContent="Existing banner image.";
  }else{
@@ -1067,28 +1195,59 @@ function editPackage(id){
 
 function validateMoney(id,label){
  const value=$(id).value.trim();
- if(value===""||!/^\d{1,12}(\.\d{1,2})?$/.test(value)||
-  !Number.isFinite(Number(value))||Number(value)<0){
-  throw new Error(label+" must be a valid non-negative amount with up to 2 decimal places.");
+
+ if(
+  value===""||
+  !/^\d{1,12}(\.\d{1,2})?$/.test(value)||
+  !Number.isFinite(Number(value))||
+  Number(value)<0
+ ){
+  throw new Error(
+   label+" must be a valid non-negative amount with up to 2 decimal places."
+  );
  }
+
  return Number(value);
 }
 
 /* PRODUCT VALIDATION */
 
 function getSelectedProductIds(){
- return ["product1","product2","product3"].map(id=>$(id).value).filter(Boolean).map(Number);
+ return ["product1","product2","product3"]
+  .map(id=>$(id).value)
+  .filter(Boolean)
+  .map(Number);
 }
 
 function validateProductSelection(){
  const ids=getSelectedProductIds();
- if(ids.length<1)throw new Error("Please select at least one product.");
- if(ids.length>3)throw new Error("A package can contain a maximum of three products.");
- if(ids.some(id=>!Number.isSafeInteger(id)||id<=0))throw new Error("Invalid product selection.");
- if(new Set(ids).size!==ids.length)throw new Error("You cannot select the same product more than once.");
 
- const activeIds=new Set(products.filter(p=>String(p.status||"").toLowerCase()==="active").map(p=>Number(p.id)));
- if(ids.some(id=>!activeIds.has(id)))throw new Error("Please select only active products.");
+ if(ids.length<1){
+  throw new Error("Please select at least one product.");
+ }
+
+ if(ids.length>3){
+  throw new Error("A package can contain a maximum of three products.");
+ }
+
+ if(ids.some(id=>!Number.isSafeInteger(id)||id<=0)){
+  throw new Error("Invalid product selection.");
+ }
+
+ if(new Set(ids).size!==ids.length){
+  throw new Error("You cannot select the same product more than once.");
+ }
+
+ const activeIds=new Set(
+  products
+   .filter(p=>String(p.status||"").toLowerCase()==="active")
+   .map(p=>Number(p.id))
+ );
+
+ if(ids.some(id=>!activeIds.has(id))){
+  throw new Error("Please select only active products.");
+ }
+
  return ids;
 }
 
@@ -1097,6 +1256,7 @@ function validateProductSelection(){
 $("packageForm").addEventListener("submit",async event=>{
  event.preventDefault();
  hideMessage();
+
  if(saving)return;
 
  if(uploading){
@@ -1104,10 +1264,12 @@ $("packageForm").addEventListener("submit",async event=>{
   return;
  }
 
- let productIds,payload;
+ let productIds;
+ let payload;
 
  try{
   productIds=validateProductSelection();
+
   const stock=Number($("stock").value);
 
   if(!Number.isSafeInteger(stock)||stock<0||stock>2147483647){
@@ -1119,21 +1281,35 @@ $("packageForm").addEventListener("submit",async event=>{
    category:$("category").value,
    description:$("description").value.trim(),
    imageUrl:$("imageUrl").value.trim(),
+
    productIds,
    product1Id:productIds[0]||null,
    product2Id:productIds[1]||null,
    product3Id:productIds[2]||null,
+
    price:validateMoney("price","Package Selling Price"),
    stock,
+
    deliveryCost:validateMoney("deliveryCost","Package Delivery Cost"),
    packagingCost:validateMoney("packagingCost","Package Packaging Cost"),
    otherCost:validateMoney("otherCost","Package Other Cost")
   };
 
-  if(!payload.category)throw new Error("Please select a package category.");
-  if(payload.name.length<2||payload.name.length>180)throw new Error("Package name must be between 2 and 180 characters.");
-  if(payload.description.length>5000)throw new Error("Description must not exceed 5000 characters.");
-  if(payload.imageUrl&&!safeImageUrl(payload.imageUrl))throw new Error("Please upload a valid banner image.");
+  if(!payload.category){
+   throw new Error("Please select a package category.");
+  }
+
+  if(payload.name.length<2||payload.name.length>180){
+   throw new Error("Package name must be between 2 and 180 characters.");
+  }
+
+  if(payload.description.length>5000){
+   throw new Error("Description must not exceed 5000 characters.");
+  }
+
+  if(payload.imageUrl&&!safeImageUrl(payload.imageUrl)){
+   throw new Error("Please upload a valid banner image.");
+  }
 
  }catch(error){
   showMessage(error.message,"error");
@@ -1146,7 +1322,10 @@ $("packageForm").addEventListener("submit",async event=>{
 
  try{
   const isEditing=editingId!==null;
-  const endpoint=isEditing?"/packages/"+encodeURIComponent(editingId):"/packages";
+
+  const endpoint=isEditing
+   ?"/packages/"+encodeURIComponent(editingId)
+   :"/packages";
 
   await apiRequest(endpoint,{
    method:isEditing?"PUT":"POST",
@@ -1154,21 +1333,26 @@ $("packageForm").addEventListener("submit",async event=>{
    body:JSON.stringify(payload)
   });
 
-  showMessage(isEditing
-   ?"Package and cost information updated successfully."
-   :"Package created successfully."
+  showMessage(
+   isEditing
+    ?"Package and cost information updated successfully."
+    :"Package created successfully."
   );
 
   resetForm();
+
   await loadPackages();
   openPackagesAfterSave();
 
  }catch(error){
   showMessage(error.message,"error");
+
  }finally{
   saving=false;
+
   $("saveButton").disabled=false;
-  $("saveButton").textContent=editingId!==null?"Update Package":"Create Package";
+  $("saveButton").textContent=
+   editingId!==null?"Update Package":"Create Package";
  }
 });
 
@@ -1176,38 +1360,63 @@ $("packageForm").addEventListener("submit",async event=>{
 
 async function changeStatus(id,status){
  if(changingStatus)return;
+
  const allowed=["draft","active","inactive","archived"];
- if(!allowed.includes(status)){showMessage("Invalid package status.","error");return}
+
+ if(!allowed.includes(status)){
+  showMessage("Invalid package status.","error");
+  return;
+ }
+
  if(!confirm("Change package status to "+status+"?"))return;
 
  changingStatus=true;
+
  try{
-  await apiRequest("/packages/"+encodeURIComponent(id)+"/status",{
-   method:"PATCH",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({status})
-  });
+  await apiRequest(
+   "/packages/"+encodeURIComponent(id)+"/status",
+   {
+    method:"PATCH",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({status})
+   }
+  );
+
   showMessage("Package status updated.");
   await loadPackages();
+
  }catch(error){
   showMessage(error.message,"error");
- }finally{changingStatus=false}
+
+ }finally{
+  changingStatus=false;
+ }
 }
 
 /* ARCHIVE PACKAGE */
 
 async function archivePackage(id){
  if(changingStatus)return;
+
  if(!confirm("Are you sure you want to archive this package?"))return;
 
  changingStatus=true;
+
  try{
-  await apiRequest("/packages/"+encodeURIComponent(id),{method:"DELETE"});
+  await apiRequest(
+   "/packages/"+encodeURIComponent(id),
+   {method:"DELETE"}
+  );
+
   showMessage("Package archived successfully.");
   await loadPackages();
+
  }catch(error){
   showMessage(error.message,"error");
- }finally{changingStatus=false}
+
+ }finally{
+  changingStatus=false;
+ }
 }
 
 /* CATEGORY RESET */
@@ -1228,19 +1437,21 @@ $("resetFilter").addEventListener("click",()=>{
  $(id).addEventListener("change",updateCostSummary);
 });
 
+/* NAVIGATION */
+
 $("cancelButton").addEventListener("click",()=>{
  resetForm();
  showView("home");
 });
-
-/* NAVIGATION */
 
 $("menuBtn").addEventListener("click",()=>{
  $("sidebar").classList.toggle("open");
 });
 
 document.querySelectorAll(".sidebar a").forEach(link=>{
- link.addEventListener("click",()=>{$("sidebar").classList.remove("open")});
+ link.addEventListener("click",()=>{
+  $("sidebar").classList.remove("open");
+ });
 });
 
 $("logoutBtn").addEventListener("click",logout);
@@ -1257,8 +1468,10 @@ async function initializePage(){
   await loadProducts();
   await loadPackages();
   showView("home");
+
  }catch(error){
   showMessage(error.message,"error");
+
   $("packageList").innerHTML=
    '<div class="empty">Unable to load packages. Please refresh the page.</div>';
  }
