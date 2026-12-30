@@ -2,18 +2,24 @@
 
 /**
  * RUBALIA NETWORK
- * Admin Withdrawal Management
+ * Member Wallet & Withdrawal API
  * Cloudflare Workers + D1
  *
- * Requires:
- * - withdrawal_requests table (migration 0009)
- * - wallets table
- * - wallet_transactions table
- * - admin_transaction_guards table
- * - WITHDRAWAL_ENCRYPTION_KEY Worker Secret (Base64, 32 bytes)
+ * Required:
+ * - wallets
+ * - wallet_transactions
+ * - withdrawal_requests
+ * - withdrawal_idempotency
+ * - WITHDRAWAL_ENCRYPTION_KEY: Base64 encoded 32-byte AES key
+ *
+ * Optional Worker vars:
+ * - WITHDRAWAL_MIN_AMOUNT (default 100 BDT)
+ * - WITHDRAWAL_FEE_FIXED (default 0 BDT)
+ * - WITHDRAWAL_FEE_PERCENT (default 0 percent)
  */
 
-const MAX_BODY_LENGTH = 10000;
+const METHODS = new Set(["bkash", "nagad", "rocket", "bank"]);
+const MAX_BODY = 10000;
 
 function json(data, status = 200, headers = {}) {
   return new Response(JSON.stringify(data), {
@@ -27,72 +33,49 @@ function json(data, status = 200, headers = {}) {
   });
 }
 
-function nowISO() {
-  return new Date().toISOString();
+function moneyCents(value) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return null;
+  const cents = Math.round(n * 100);
+  return Number.isSafeInteger(cents) ? cents : null;
 }
 
-async function readJson(request) {
-  try {
-    const length = Number(
-      request.headers.get("Content-Length") || 0
-    );
+function amountFromBody(value) {
+  const text = String(value ?? "").trim();
+  if (!/^\d{1,10}(\.\d{1,2})?$/.test(text)) return null;
 
-    if (length > MAX_BODY_LENGTH) return null;
+  const [whole, fraction = ""] = text.split(".");
+  const cents = Number(whole) * 100 + Number(fraction.padEnd(2, "0"));
 
-    const body = await request.json();
-
-    if (
-      !body ||
-      typeof body !== "object" ||
-      Array.isArray(body)
-    ) return null;
-
-    return body;
-  } catch {
-    return null;
-  }
-}
-
-function validId(value) {
-  const id = Number(value);
-
-  return Number.isSafeInteger(id) && id > 0
-    ? id
-    : null;
+  return Number.isSafeInteger(cents) && cents > 0 ? cents : null;
 }
 
 function decodeBase64(value) {
   try {
     const binary = atob(value);
-    const bytes = new Uint8Array(binary.length);
-
+    const out = new Uint8Array(binary.length);
     for (let i = 0; i < binary.length; i++) {
-      bytes[i] = binary.charCodeAt(i);
+      out[i] = binary.charCodeAt(i);
     }
-
-    return bytes;
+    return out;
   } catch {
     return null;
   }
 }
 
-async function getEncryptionKey(env) {
-  const encoded = String(
-    env.WITHDRAWAL_ENCRYPTION_KEY || ""
-  ).trim();
+function encodeBase64(value) {
+  let binary = "";
+  for (const byte of value) binary += String.fromCharCode(byte);
+  return btoa(binary);
+}
 
-  if (!encoded) {
-    throw new Error(
-      "Withdrawal encryption key is not configured."
-    );
-  }
-
-  const raw = decodeBase64(encoded);
+async function encryptionKey(env, usage) {
+  const raw = decodeBase64(
+    String(env.WITHDRAWAL_ENCRYPTION_KEY || "").trim()
+  );
 
   if (!raw || raw.length !== 32) {
-    throw new Error(
-      "Withdrawal encryption key must be a Base64 encoded 32-byte key."
-    );
+    throw new Error("WITHDRAWAL_ENCRYPTION_KEY must be Base64 encoded 32 bytes.");
   }
 
   return crypto.subtle.importKey(
@@ -100,424 +83,381 @@ async function getEncryptionKey(env) {
     raw,
     { name: "AES-GCM" },
     false,
-    ["decrypt"]
+    [usage]
   );
 }
 
-async function decryptAccountNumber(env, encrypted, iv) {
-  const key = await getEncryptionKey(env);
+async function encryptAccountNumber(env, accountNumber) {
+  const key = await encryptionKey(env, "encrypt");
+  const iv = crypto.getRandomValues(new Uint8Array(12));
 
-  const ciphertext = decodeBase64(encrypted);
-  const nonce = decodeBase64(iv);
-
-  if (
-    !ciphertext ||
-    !nonce ||
-    nonce.length !== 12
-  ) {
-    throw new Error("Encrypted account data is invalid.");
-  }
-
-  const decrypted = await crypto.subtle.decrypt(
-    {
-      name: "AES-GCM",
-      iv: nonce
-    },
+  const encrypted = await crypto.subtle.encrypt(
+    { name: "AES-GCM", iv },
     key,
-    ciphertext
+    new TextEncoder().encode(accountNumber)
   );
 
-  return new TextDecoder().decode(decrypted);
+  return {
+    encrypted: encodeBase64(new Uint8Array(encrypted)),
+    iv: encodeBase64(iv)
+  };
 }
 
-async function getWithdrawal(env, id) {
+async function fingerprint(value) {
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(value)
+  );
+
+  return encodeBase64(new Uint8Array(digest));
+}
+
+async function readJson(request) {
+  try {
+    const length = Number(request.headers.get("Content-Length") || 0);
+    if (length > MAX_BODY) return null;
+
+    const body = await request.json();
+    return body && typeof body === "object" && !Array.isArray(body)
+      ? body
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function positiveSetting(value, fallback) {
+  const n = Number(value);
+  return Number.isFinite(n) && n >= 0 ? n : fallback;
+}
+
+function publicRequest(row) {
+  const amount = Number(row.amount);
+  const fee = Number(row.fee);
+
+  return {
+    id: row.id,
+    request_reference: row.request_reference,
+    amount,
+    fee,
+    net_amount: Math.max(0, amount - fee),
+    payment_method: row.payment_method,
+    account_name: row.account_name,
+    account_number_masked: row.account_number_masked,
+    status: row.status,
+    payment_reference: row.payment_reference || null,
+    admin_note: row.admin_note || null,
+    requested_at: row.requested_at,
+    approved_at: row.approved_at,
+    processing_at: row.processing_at,
+    paid_at: row.paid_at,
+    rejected_at: row.rejected_at
+  };
+}
+
+async function getWallet(env, userId) {
   return env.DB.prepare(`
-    SELECT
-      w.*,
-      u.full_name,
-      u.email
-    FROM withdrawal_requests w
-    LEFT JOIN users u ON u.id = w.user_id
-    WHERE w.id = ?
-    LIMIT 1
-  `).bind(id).first();
-}
-
-async function listWithdrawals(env, headers) {
-  const result = await env.DB.prepare(`
-    SELECT
-      w.id,
-      w.request_reference,
-      w.user_id,
-      u.full_name,
-      u.email,
-      w.amount,
-      w.fee,
-      w.payment_method,
-      w.account_name,
-      w.account_number_masked,
-      w.status,
-      w.payment_reference,
-      w.admin_note,
-      w.approved_at,
-      w.processing_at,
-      w.paid_at,
-      w.rejected_at,
-      w.requested_at,
-      w.updated_at
-    FROM withdrawal_requests w
-    LEFT JOIN users u ON u.id = w.user_id
-    ORDER BY
-      CASE WHEN w.status = 'pending' THEN 0
-           WHEN w.status = 'approved' THEN 1
-           WHEN w.status = 'processing' THEN 2
-           ELSE 3 END,
-      w.id DESC
-    LIMIT 2000
-  `).all();
-
-  return json({
-    success: true,
-    withdrawals: result.results || []
-  }, 200, headers);
-}
-
-async function paymentDetails(env, headers, id) {
-  const withdrawal = await getWithdrawal(env, id);
-
-  if (!withdrawal) {
-    return json({
-      success: false,
-      message: "Withdrawal request not found."
-    }, 404, headers);
-  }
-
-  if (
-    !["pending", "approved", "processing"].includes(
-      withdrawal.status
-    )
-  ) {
-    return json({
-      success: false,
-      message: "Payment details are not available for this request."
-    }, 409, headers);
-  }
-
-  try {
-    const accountNumber = await decryptAccountNumber(
-      env,
-      withdrawal.account_number_encrypted,
-      withdrawal.account_number_iv
-    );
-
-    return json({
-      success: true,
-      payment_details: {
-        payment_method: withdrawal.payment_method,
-        account_name: withdrawal.account_name,
-        account_number: accountNumber
-      }
-    }, 200, headers);
-
-  } catch (error) {
-    console.error("Withdrawal decryption error:", error);
-
-    return json({
-      success: false,
-      message: "Unable to decrypt payment details. Check encryption configuration."
-    }, 503, headers);
-  }
-}
-
-async function processSimpleStatus(
-  env,
-  headers,
-  adminUser,
-  id,
-  action
-) {
-  const withdrawal = await getWithdrawal(env, id);
-
-  if (!withdrawal) {
-    return json({
-      success: false,
-      message: "Withdrawal request not found."
-    }, 404, headers);
-  }
-
-  const timestamp = nowISO();
-
-  let result;
-
-  if (action === "approve") {
-    if (withdrawal.status !== "pending") {
-      return json({
-        success: false,
-        message: "Only pending withdrawals can be approved."
-      }, 409, headers);
-    }
-
-    result = await env.DB.prepare(`
-      UPDATE withdrawal_requests
-      SET
-        status = 'approved',
-        approved_by = ?,
-        approved_at = ?,
-        updated_at = ?
-      WHERE id = ?
-        AND status = 'pending'
-    `).bind(
-      adminUser.id,
-      timestamp,
-      timestamp,
-      id
-    ).run();
-
-  } else if (action === "processing") {
-    if (withdrawal.status !== "approved") {
-      return json({
-        success: false,
-        message: "Only approved withdrawals can be marked as processing."
-      }, 409, headers);
-    }
-
-    result = await env.DB.prepare(`
-      UPDATE withdrawal_requests
-      SET
-        status = 'processing',
-        processing_at = ?,
-        updated_at = ?
-      WHERE id = ?
-        AND status = 'approved'
-    `).bind(
-      timestamp,
-      timestamp,
-      id
-    ).run();
-  }
-
-  if (!result?.meta?.changes) {
-    return json({
-      success: false,
-      message: "Withdrawal status changed. Refresh and try again."
-    }, 409, headers);
-  }
-
-  return json({
-    success: true,
-    message: action === "approve"
-      ? "Withdrawal approved successfully."
-      : "Withdrawal marked as processing."
-  }, 200, headers);
-}
-
-async function markPaid(
-  request,
-  env,
-  headers,
-  adminUser,
-  id
-) {
-  const body = await readJson(request);
-
-  if (!body) {
-    return json({
-      success: false,
-      message: "Invalid request body."
-    }, 400, headers);
-  }
-
-  const reference = String(
-    body.payment_reference || ""
-  ).trim();
-
-  if (reference.length < 3 || reference.length > 150) {
-    return json({
-      success: false,
-      message: "Payment reference must be 3 to 150 characters."
-    }, 400, headers);
-  }
-
-  const withdrawal = await getWithdrawal(env, id);
-
-  if (!withdrawal) {
-    return json({
-      success: false,
-      message: "Withdrawal request not found."
-    }, 404, headers);
-  }
-
-  if (!["approved", "processing"].includes(withdrawal.status)) {
-    return json({
-      success: false,
-      message: "Only approved or processing withdrawals can be marked paid."
-    }, 409, headers);
-  }
-
-  const timestamp = nowISO();
-
-  try {
-    const result = await env.DB.prepare(`
-      UPDATE withdrawal_requests
-      SET
-        status = 'paid',
-        payment_reference = ?,
-        paid_by = ?,
-        paid_at = ?,
-        updated_at = ?
-      WHERE id = ?
-        AND status = ?
-    `).bind(
-      reference,
-      adminUser.id,
-      timestamp,
-      timestamp,
-      id,
-      withdrawal.status
-    ).run();
-
-    if (!result.meta?.changes) {
-      return json({
-        success: false,
-        message: "Withdrawal status changed. Refresh and try again."
-      }, 409, headers);
-    }
-
-    return json({
-      success: true,
-      message: "Withdrawal payment recorded successfully."
-    }, 200, headers);
-
-  } catch (error) {
-    if (
-      String(error.message || "").toLowerCase().includes("unique")
-    ) {
-      return json({
-        success: false,
-        message: "This payment reference has already been used."
-      }, 409, headers);
-    }
-
-    throw error;
-  }
-}
-
-async function rejectWithdrawal(
-  request,
-  env,
-  headers,
-  adminUser,
-  id
-) {
-  const body = await readJson(request);
-
-  if (!body) {
-    return json({
-      success: false,
-      message: "Invalid request body."
-    }, 400, headers);
-  }
-
-  const note = String(
-    body.admin_note || ""
-  ).trim();
-
-  if (note.length > 1000) {
-    return json({
-      success: false,
-      message: "Admin note is too long."
-    }, 400, headers);
-  }
-
-  const withdrawal = await getWithdrawal(env, id);
-
-  if (!withdrawal) {
-    return json({
-      success: false,
-      message: "Withdrawal request not found."
-    }, 404, headers);
-  }
-
-  if (!["pending", "approved"].includes(withdrawal.status)) {
-    return json({
-      success: false,
-      message: "This withdrawal cannot be rejected in its current status."
-    }, 409, headers);
-  }
-
-  const wallet = await env.DB.prepare(`
-    SELECT id, user_id, balance, status
+    SELECT id, user_id, balance, currency, status
     FROM wallets
-    WHERE id = ?
-      AND user_id = ?
+    WHERE user_id = ?
     LIMIT 1
-  `).bind(
-    withdrawal.wallet_id,
-    withdrawal.user_id
-  ).first();
+  `).bind(userId).first();
+}
+
+async function walletResponse(env, headers, userId) {
+  const wallet = await getWallet(env, userId);
 
   if (!wallet) {
     return json({
       success: false,
-      message: "Member wallet was not found."
-    }, 409, headers);
+      message: "Wallet not found."
+    }, 404, headers);
   }
 
-  const refundAmount =
-    Math.round(
-      (Number(withdrawal.amount) + Number(withdrawal.fee)) * 100
-    ) / 100;
+  return json({
+    success: true,
+    wallet: {
+      id: wallet.id,
+      balance: Number(wallet.balance),
+      currency: wallet.currency,
+      status: wallet.status
+    }
+  }, 200, headers);
+}
 
-  if (!Number.isFinite(refundAmount) || refundAmount <= 0) {
+async function historyResponse(env, headers, userId) {
+  const result = await env.DB.prepare(`
+    SELECT
+      id,
+      request_reference,
+      amount,
+      fee,
+      payment_method,
+      account_name,
+      account_number_masked,
+      status,
+      payment_reference,
+      admin_note,
+      requested_at,
+      approved_at,
+      processing_at,
+      paid_at,
+      rejected_at
+    FROM withdrawal_requests
+    WHERE user_id = ?
+    ORDER BY id DESC
+    LIMIT 200
+  `).bind(userId).all();
+
+  return json({
+    success: true,
+    withdrawals: (result.results || []).map(publicRequest)
+  }, 200, headers);
+}
+
+async function createWithdrawal(request, env, headers, user) {
+  const body = await readJson(request);
+
+  if (!body) {
     return json({
       success: false,
-      message: "Invalid withdrawal refund amount."
+      message: "Invalid request body."
+    }, 400, headers);
+  }
+
+  const amountCents = amountFromBody(body.amount);
+  const method = String(body.payment_method || "").trim().toLowerCase();
+  const accountName = String(body.account_name || "").trim();
+  const accountNumber = String(body.account_number || "").trim();
+  const idempotencyKey = String(
+    request.headers.get("Idempotency-Key") || ""
+  ).trim();
+
+  if (!amountCents) {
+    return json({
+      success: false,
+      message: "Enter a valid withdrawal amount."
+    }, 400, headers);
+  }
+
+  if (!METHODS.has(method)) {
+    return json({
+      success: false,
+      message: "Invalid withdrawal method."
+    }, 400, headers);
+  }
+
+  if (accountName.length < 2 || accountName.length > 120) {
+    return json({
+      success: false,
+      message: "Account holder name must be 2 to 120 characters."
+    }, 400, headers);
+  }
+
+  if (
+    accountNumber.length < 5 ||
+    accountNumber.length > 100 ||
+    /[\r\n]/.test(accountNumber)
+  ) {
+    return json({
+      success: false,
+      message: "Invalid account number."
+    }, 400, headers);
+  }
+
+  if (!/^[A-Za-z0-9._:-]{12,120}$/.test(idempotencyKey)) {
+    return json({
+      success: false,
+      message: "A valid Idempotency-Key is required."
+    }, 400, headers);
+  }
+
+  const minAmountCents = moneyCents(
+    positiveSetting(env.WITHDRAWAL_MIN_AMOUNT, 100)
+  );
+
+  const fixedFeeCents = moneyCents(
+    positiveSetting(env.WITHDRAWAL_FEE_FIXED, 0)
+  );
+
+  const feePercent = positiveSetting(
+    env.WITHDRAWAL_FEE_PERCENT,
+    0
+  );
+
+  if (
+    minAmountCents === null ||
+    fixedFeeCents === null ||
+    feePercent > 100
+  ) {
+    return json({
+      success: false,
+      message: "Withdrawal settings are invalid."
+    }, 503, headers);
+  }
+
+  if (amountCents < minAmountCents) {
+    return json({
+      success: false,
+      message: `Minimum withdrawal amount is ৳${(minAmountCents / 100).toFixed(2)}.`
+    }, 400, headers);
+  }
+
+  const feeCents =
+    fixedFeeCents + Math.round(amountCents * feePercent / 100);
+
+  if (feeCents >= amountCents) {
+    return json({
+      success: false,
+      message: "Withdrawal fee must be lower than the requested amount."
+    }, 400, headers);
+  }
+
+  const amount = amountCents / 100;
+  const fee = feeCents / 100;
+  const netAmount = (amountCents - feeCents) / 100;
+
+  const canonicalPayload = JSON.stringify({
+    amount: amountCents,
+    payment_method: method,
+    account_name: accountName,
+    account_number: accountNumber
+  });
+
+  const requestFingerprint = await fingerprint(canonicalPayload);
+
+  // Return the original request when the same key is retried.
+  const previous = await env.DB.prepare(`
+    SELECT
+      i.request_fingerprint,
+      w.*
+    FROM withdrawal_idempotency i
+    JOIN withdrawal_requests w ON w.id = i.withdrawal_id
+    WHERE i.user_id = ?
+      AND i.idempotency_key = ?
+    LIMIT 1
+  `).bind(user.id, idempotencyKey).first();
+
+  if (previous) {
+    if (previous.request_fingerprint !== requestFingerprint) {
+      return json({
+        success: false,
+        message: "This Idempotency-Key was already used for different request details."
+      }, 409, headers);
+    }
+
+    return json({
+      success: true,
+      duplicate: true,
+      message: "This withdrawal request was already submitted.",
+      request: publicRequest(previous)
+    }, 200, headers);
+  }
+
+  const wallet = await getWallet(env, user.id);
+
+  if (!wallet || wallet.status !== "active") {
+    return json({
+      success: false,
+      message: "An active wallet was not found."
     }, 409, headers);
   }
 
-  const balanceBefore = Number(wallet.balance);
-  const balanceAfter =
-    Math.round((balanceBefore + refundAmount) * 100) / 100;
+  const balanceBeforeCents = moneyCents(wallet.balance);
 
-  const timestamp = nowISO();
+  if (
+    balanceBeforeCents === null ||
+    balanceBeforeCents < amountCents
+  ) {
+    return json({
+      success: false,
+      message: "Insufficient wallet balance."
+    }, 400, headers);
+  }
+
+  const balanceAfterCents = balanceBeforeCents - amountCents;
+  const balanceBefore = balanceBeforeCents / 100;
+  const balanceAfter = balanceAfterCents / 100;
+
+  const encrypted = await encryptAccountNumber(env, accountNumber);
+  const masked = "*".repeat(Math.max(0, accountNumber.length - 4)) +
+    accountNumber.slice(-4);
+
+  const reference = "RWD-" +
+    Date.now().toString(36).toUpperCase() + "-" +
+    crypto.randomUUID().replace(/-/g, "").slice(0, 10).toUpperCase();
+
+  const timestamp = new Date().toISOString();
+  const withdrawalId = crypto.randomUUID();
   const guardId = crypto.randomUUID();
 
   try {
-    const statements = [
+    /*
+     * D1 batch is transactional. The guard insert deliberately fails
+     * if the conditional wallet debit or any required insert did not
+     * happen, rolling back the complete batch.
+     */
+    const results = await env.DB.batch([
       env.DB.prepare(`
         UPDATE wallets
-        SET
-          balance = balance + ?,
-          updated_at = ?
+        SET balance = balance - ?,
+            updated_at = ?
         WHERE id = ?
           AND user_id = ?
           AND status = 'active'
           AND balance = ?
+          AND balance >= ?
       `).bind(
-        refundAmount,
+        amount,
         timestamp,
         wallet.id,
-        withdrawal.user_id,
-        balanceBefore
+        user.id,
+        balanceBefore,
+        amount
       ),
 
       env.DB.prepare(`
-        UPDATE withdrawal_requests
-        SET
-          status = 'rejected',
-          admin_note = ?,
-          rejected_by = ?,
-          rejected_at = ?,
-          updated_at = ?
-        WHERE id = ?
-          AND status = ?
+        INSERT INTO withdrawal_requests (
+          request_reference,
+          user_id,
+          wallet_id,
+          amount,
+          fee,
+          payment_method,
+          account_name,
+          account_number_encrypted,
+          account_number_iv,
+          account_number_masked,
+          status,
+          requested_at,
+          updated_at
+        )
+        SELECT
+          ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+          'pending', ?, ?
+        WHERE EXISTS (
+          SELECT 1
+          FROM wallets
+          WHERE id = ?
+            AND user_id = ?
+            AND balance = ?
+        )
       `).bind(
-        note || "Rejected by administrator.",
-        adminUser.id,
+        reference,
+        user.id,
+        wallet.id,
+        amount,
+        fee,
+        method,
+        accountName,
+        encrypted.encrypted,
+        encrypted.iv,
+        masked,
         timestamp,
         timestamp,
-        id,
-        withdrawal.status
+        wallet.id,
+        user.id,
+        balanceAfter
       ),
 
       env.DB.prepare(`
@@ -536,21 +476,42 @@ async function rejectWithdrawal(
           created_by,
           created_at
         )
-        VALUES (
-          ?, ?, 'refund', 'credit', ?, ?, ?,
-          'withdrawal', ?, ?, ?, ?, ?
-        )
+        SELECT
+          ?, ?, 'withdrawal', 'debit', ?, ?, ?,
+          'withdrawal', id, ?, ?, NULL, ?
+        FROM withdrawal_requests
+        WHERE request_reference = ?
+          AND user_id = ?
       `).bind(
         wallet.id,
-        withdrawal.user_id,
-        refundAmount,
+        user.id,
+        amount,
         balanceBefore,
         balanceAfter,
-        id,
-        withdrawal.request_reference,
-        "Withdrawal rejection refund",
-        adminUser.id,
-        timestamp
+        reference,
+        "Withdrawal amount reserved",
+        timestamp,
+        reference,
+        user.id
+      ),
+
+      env.DB.prepare(`
+        INSERT INTO withdrawal_idempotency (
+          user_id,
+          idempotency_key,
+          request_fingerprint,
+          withdrawal_id
+        )
+        SELECT ?, ?, ?, id
+        FROM withdrawal_requests
+        WHERE request_reference = ?
+          AND user_id = ?
+      `).bind(
+        user.id,
+        idempotencyKey,
+        requestFingerprint,
+        reference,
+        user.id
       ),
 
       env.DB.prepare(`
@@ -559,145 +520,199 @@ async function rejectWithdrawal(
           ?,
           CASE
             WHEN EXISTS (
-              SELECT 1
-              FROM withdrawal_requests
+              SELECT 1 FROM wallets
               WHERE id = ?
-                AND status = 'rejected'
-                AND rejected_by = ?
-            )
-            AND EXISTS (
-              SELECT 1
-              FROM wallets
-              WHERE id = ?
+                AND user_id = ?
                 AND balance = ?
             )
             AND EXISTS (
-              SELECT 1
-              FROM wallet_transactions
-              WHERE reference_type = 'withdrawal'
-                AND reference_id = ?
-                AND transaction_type = 'refund'
+              SELECT 1 FROM withdrawal_requests
+              WHERE request_reference = ?
+                AND user_id = ?
             )
-            THEN 1
-            ELSE 0
+            AND EXISTS (
+              SELECT 1 FROM wallet_transactions
+              WHERE reference_type = 'withdrawal'
+                AND reference_id = (
+                  SELECT id FROM withdrawal_requests
+                  WHERE request_reference = ?
+                )
+                AND transaction_type = 'withdrawal'
+                AND direction = 'debit'
+            )
+            AND EXISTS (
+              SELECT 1 FROM withdrawal_idempotency
+              WHERE user_id = ?
+                AND idempotency_key = ?
+            )
+            THEN 1 ELSE 0
           END
       `).bind(
         guardId,
-        id,
-        adminUser.id,
         wallet.id,
+        user.id,
         balanceAfter,
-        id
+        reference,
+        user.id,
+        reference,
+        user.id,
+        idempotencyKey
       ),
 
       env.DB.prepare(`
         DELETE FROM admin_transaction_guards
         WHERE id = ?
       `).bind(guardId)
-    ];
+    ]);
 
-    await env.DB.batch(statements);
+    const created = await env.DB.prepare(`
+      SELECT *
+      FROM withdrawal_requests
+      WHERE request_reference = ?
+        AND user_id = ?
+      LIMIT 1
+    `).bind(reference, user.id).first();
+
+    if (!created) {
+      throw new Error("WITHDRAWAL_CREATE_FAILED");
+    }
 
     return json({
       success: true,
-      message: "Withdrawal rejected and reserved wallet amount refunded successfully."
-    }, 200, headers);
+      message: "Withdrawal request submitted successfully.",
+      request: {
+        ...publicRequest(created),
+        net_amount: netAmount
+      }
+    }, 201, headers);
 
   } catch (error) {
-    console.error("Withdrawal rejection error:", error);
+    console.error("Withdrawal creation failed:", error);
+
+    // A concurrent retry may have inserted the idempotency row first.
+    const duplicate = await env.DB.prepare(`
+      SELECT
+        i.request_fingerprint,
+        w.*
+      FROM withdrawal_idempotency i
+      JOIN withdrawal_requests w ON w.id = i.withdrawal_id
+      WHERE i.user_id = ?
+        AND i.idempotency_key = ?
+      LIMIT 1
+    `).bind(user.id, idempotencyKey).first();
+
+    if (duplicate) {
+      if (duplicate.request_fingerprint !== requestFingerprint) {
+        return json({
+          success: false,
+          message: "This Idempotency-Key was already used for different request details."
+        }, 409, headers);
+      }
+
+      return json({
+        success: true,
+        duplicate: true,
+        message: "This withdrawal request was already submitted.",
+        request: publicRequest(duplicate)
+      }, 200, headers);
+    }
 
     return json({
       success: false,
-      message: "Withdrawal rejection failed. No refund was applied."
+      message: "Withdrawal request could not be created. No wallet debit was applied."
     }, 409, headers);
   }
 }
 
-export async function handleAdminWithdrawals(
+export async function handleMemberWalletRoutes(
   request,
   env,
   headers,
-  adminUser
+  authenticate
 ) {
-  const url = new URL(request.url);
-  const path = url.pathname;
+  const path = new URL(request.url).pathname;
   const method = request.method.toUpperCase();
+
+  if (
+    path !== "/api/wallet" &&
+    path !== "/api/wallet/" &&
+    path !== "/api/wallet/withdrawals" &&
+    path !== "/api/wallet/withdraw"
+  ) {
+    return null;
+  }
+
+  let auth;
+
+  try {
+    auth = await authenticate(request, env);
+  } catch (error) {
+    console.error("Member wallet authentication failed:", error);
+    return json({
+      success: false,
+      message: "Authentication check failed."
+    }, 500, headers);
+  }
+
+  if (!auth || auth.error || !auth.user) {
+    return json({
+      success: false,
+      message: auth?.error || "Authentication required."
+    }, auth?.status || 401, headers);
+  }
+
+  if (String(auth.user.role || "").toLowerCase() === "admin") {
+    return json({
+      success: false,
+      message: "Member wallet endpoint is not available for administrators."
+    }, 403, headers);
+  }
+
+  if (!env.DB) {
+    return json({
+      success: false,
+      message: "Database connection is unavailable."
+    }, 503, headers);
+  }
 
   try {
     if (
-      path === "/api/wallet/admin/withdrawals" &&
+      (path === "/api/wallet" || path === "/api/wallet/") &&
       method === "GET"
     ) {
-      return await listWithdrawals(env, headers);
+      return await walletResponse(env, headers, auth.user.id);
     }
 
-    const detailsMatch = path.match(
-      /^\/api\/wallet\/admin\/withdrawals\/(\d+)\/payment-details$/
-    );
-
-    if (detailsMatch && method === "GET") {
-      return await paymentDetails(
-        env,
-        headers,
-        validId(detailsMatch[1])
-      );
+    if (
+      path === "/api/wallet/withdrawals" &&
+      method === "GET"
+    ) {
+      return await historyResponse(env, headers, auth.user.id);
     }
 
-    const actionMatch = path.match(
-      /^\/api\/wallet\/admin\/withdrawals\/(\d+)\/(approve|processing|paid|reject)$/
-    );
-
-    if (actionMatch && method === "POST") {
-      const id = validId(actionMatch[1]);
-      const action = actionMatch[2];
-
-      if (!id) {
-        return json({
-          success: false,
-          message: "Invalid withdrawal ID."
-        }, 400, headers);
-      }
-
-      if (action === "paid") {
-        return await markPaid(
-          request,
-          env,
-          headers,
-          adminUser,
-          id
-        );
-      }
-
-      if (action === "reject") {
-        return await rejectWithdrawal(
-          request,
-          env,
-          headers,
-          adminUser,
-          id
-        );
-      }
-
-      return await processSimpleStatus(
+    if (
+      path === "/api/wallet/withdraw" &&
+      method === "POST"
+    ) {
+      return await createWithdrawal(
+        request,
         env,
         headers,
-        adminUser,
-        id,
-        action
+        auth.user
       );
     }
 
     return json({
       success: false,
-      message: "Withdrawal API endpoint not found."
+      message: "Wallet endpoint not found."
     }, 404, headers);
 
   } catch (error) {
-    console.error("Admin withdrawal API error:", error);
+    console.error("Member wallet API error:", error);
 
     return json({
       success: false,
-      message: "Withdrawal operation failed."
+      message: "Wallet request failed."
     }, 500, headers);
   }
 }
