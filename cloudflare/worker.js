@@ -9,6 +9,7 @@ import { handleCommissionRoutes } from "./modules/commission.js";
 import { handlePublicPackages } from "./modules/public-packages.js";
 import { handlePushRoutes } from "./modules/push-notifications.js";
 import { logActivity } from "./modules/activity-logger.js";
+import { handleCloudinaryUpload } from "./modules/cloudinary-upload.js";
 
 /**
  * RUBALIA NETWORK
@@ -21,6 +22,7 @@ import { logActivity } from "./modules/activity-logger.js";
  * Public Packages API
  * Push Notification API
  * Activity Monitor
+ * Cloudinary Image Upload
  */
 
 const CONFIG = {
@@ -1649,6 +1651,22 @@ export default {
         status: 204,
         headers
       });
+    }
+
+    // =====================================================
+    // CLOUDINARY IMAGE UPLOAD ROUTE
+    // POST /api/upload/image
+    // =====================================================
+
+    const imageUploadResponse = await handleCloudinaryUpload(
+      request,
+      env,
+      headers,
+      authenticate
+    );
+
+    if (imageUploadResponse) {
+      return imageUploadResponse;
     }
 
     if (method === "GET" && path === "/api/health") {
