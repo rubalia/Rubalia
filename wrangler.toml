@@ -1,7 +1,12 @@
+
 name = "rubalia-network-api"
 main = "cloudflare/worker.js"
 compatibility_date = "2026-12-29"
 workers_dev = true
+
+[vars]
+GOOGLE_CLIENT_ID = "1051801348543-retvtoqdq1vhofg6n6t0fej60eusg3rd.apps.googleusercontent.com"
+ADMIN_GOOGLE_EMAIL = "dc71bd@gmail.com"
 
 [[d1_databases]]
 binding = "DB"
