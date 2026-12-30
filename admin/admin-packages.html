@@ -401,10 +401,10 @@ textarea{min-height:85px;resize:vertical}
     </div>
 
     <div class="cost-summary">
-     <div class="summary-row"><span>Product 1 Cost Price</span><strong id="sumProduct1">৳0.00</strong></div>
-     <div class="summary-row"><span>Product 2 Cost Price</span><strong id="sumProduct2">৳0.00</strong></div>
-     <div class="summary-row"><span>Product 3 Cost Price</span><strong id="sumProduct3">৳0.00</strong></div>
-     <div class="summary-row"><span>Total Product Cost</span><strong id="sumProducts">৳0.00</strong></div>
+     <div class="summary-row"><span>Product 1 Total Cost</span><strong id="sumProduct1">৳0.00</strong></div>
+     <div class="summary-row"><span>Product 2 Total Cost</span><strong id="sumProduct2">৳0.00</strong></div>
+     <div class="summary-row"><span>Product 3 Total Cost</span><strong id="sumProduct3">৳0.00</strong></div>
+     <div class="summary-row"><span>Total Selected Products Cost</span><strong id="sumProducts">৳0.00</strong></div>
      <div class="summary-row"><span>Package Delivery</span><strong id="sumDelivery">৳0.00</strong></div>
      <div class="summary-row"><span>Package Packaging</span><strong id="sumPackaging">৳0.00</strong></div>
      <div class="summary-row"><span>Package Other Cost</span><strong id="sumOther">৳0.00</strong></div>
@@ -414,8 +414,9 @@ textarea{min-height:85px;resize:vertical}
     </div>
 
     <p class="help" style="margin-top:10px">
-     Package Cost = Selected Products' Cost Price + Package Delivery
-     + Package Packaging + Package Other Cost.
+     Total Package Cost = Each Selected Product's Purchase + Delivery +
+     Packaging + Other Cost, plus Package Delivery + Package Packaging +
+     Package Other Cost.
     </p>
 
     <div class="actions">
@@ -644,17 +645,36 @@ async function verifyAdmin(){
  }
 }
 
-/* PRODUCT COST */
+/* PRODUCT COST CALCULATION */
 
 function productCostPrice(product){
  return Number(product?.cost_price||0);
 }
 
+function productDeliveryCost(product){
+ return Number(product?.delivery_cost||0);
+}
+
+function productPackagingCost(product){
+ return Number(product?.packaging_cost||0);
+}
+
+function productOtherCost(product){
+ return Number(product?.other_cost||0);
+}
+
+/*
+ Each selected product contributes all four cost fields:
+ purchase + delivery + packaging + other.
+*/
+
 function productActualCost(product){
+ if(!product)return 0;
+
  return productCostPrice(product)+
-  Number(product?.delivery_cost||0)+
-  Number(product?.packaging_cost||0)+
-  Number(product?.other_cost||0);
+  productDeliveryCost(product)+
+  productPackagingCost(product)+
+  productOtherCost(product);
 }
 
 /* PRODUCT SELECT OPTIONS */
@@ -708,6 +728,8 @@ function getSelectedProducts(){
  ];
 }
 
+/* PRODUCT COST DETAILS */
+
 function renderSelectedProduct(selectId,boxId){
  const product=getSelectedProduct(selectId);
  const box=$(boxId);
@@ -717,14 +739,20 @@ function renderSelectedProduct(selectId,boxId){
   return;
  }
 
+ const purchase=productCostPrice(product);
+ const delivery=productDeliveryCost(product);
+ const packaging=productPackagingCost(product);
+ const other=productOtherCost(product);
+ const total=productActualCost(product);
+
  box.innerHTML=`
   <div class="product-cost-card">
    <strong>${escapeHTML(product.name)}</strong>
-   <p>Product Cost Price: ${money(product.cost_price)}</p>
-   <p>Product Delivery Cost: ${money(product.delivery_cost)}</p>
-   <p>Product Packaging Cost: ${money(product.packaging_cost)}</p>
-   <p>Product Other Cost: ${money(product.other_cost)}</p>
-   <p><strong>Product Total Cost: ${money(productActualCost(product))}</strong></p>
+   <p>Purchase Cost: ${money(purchase)}</p>
+   <p>Product Delivery Cost: ${money(delivery)}</p>
+   <p>Product Packaging Cost: ${money(packaging)}</p>
+   <p>Product Other Cost: ${money(other)}</p>
+   <p><strong>Product Total Cost: ${money(total)}</strong></p>
   </div>
  `;
 }
@@ -736,9 +764,14 @@ function getPackageCalculation(){
  const p2=getSelectedProduct("product2");
  const p3=getSelectedProduct("product3");
 
- const c1=p1?productCostPrice(p1):0;
- const c2=p2?productCostPrice(p2):0;
- const c3=p3?productCostPrice(p3):0;
+ /*
+  Each product's displayed and calculated cost includes
+  purchase, delivery, packaging and other cost.
+ */
+
+ const c1=productActualCost(p1);
+ const c2=productActualCost(p2);
+ const c3=productActualCost(p3);
 
  const delivery=Number($("deliveryCost").value||0);
  const packaging=Number($("packagingCost").value||0);
@@ -749,8 +782,14 @@ function getPackageCalculation(){
  const total=productTotal+delivery+packaging+other;
 
  return {
-  c1,c2,c3,productTotal,delivery,packaging,other,
-  total,selling,profit:selling-total
+  c1,c2,c3,
+  productTotal,
+  delivery,
+  packaging,
+  other,
+  total,
+  selling,
+  profit:selling-total
  };
 }
 
@@ -932,7 +971,7 @@ function renderPackageCard(item){
     <span class="status ${["active","draft","inactive","archived"].includes(status)?status:""}">${escapeHTML(status)}</span>
 
     <div class="package-cost">
-     <div class="package-cost-row"><span>Selected Product Cost</span><strong>${money(productCost)}</strong></div>
+     <div class="package-cost-row"><span>Selected Products Total Cost</span><strong>${money(productCost)}</strong></div>
      <div class="package-cost-row"><span>Package Delivery</span><strong>${money(costs.deliveryCost)}</strong></div>
      <div class="package-cost-row"><span>Package Packaging</span><strong>${money(costs.packagingCost)}</strong></div>
      <div class="package-cost-row"><span>Package Other</span><strong>${money(costs.otherCost)}</strong></div>
