@@ -180,7 +180,7 @@ td{
  font-size:13px;vertical-align:middle;line-height:1.5
 }
 td strong{color:var(--navy);font-size:13px}
-.status,.payment-badge{
+.status,.payment-badge,.method-badge{
  display:inline-block;padding:6px 10px;border-radius:20px;
  font-size:11px;font-weight:bold;text-transform:capitalize;white-space:nowrap
 }
@@ -194,6 +194,8 @@ td strong{color:var(--navy);font-size:13px}
 .payment-badge.pending{background:#fff2dc;color:#895800}
 .payment-badge.failed,.payment-badge.refunded{background:#fceaea;color:#c34b4b}
 .payment-badge.unverified{background:#eef2f7;color:#526176}
+.method-badge.cod{background:#fff2dc;color:#895800}
+.method-badge.online{background:#e8efff;color:#315a9b}
 .view-btn{
  border:0;background:var(--navy);color:white;padding:10px 12px;
  border-radius:7px;font-size:12px;font-weight:bold;white-space:nowrap
@@ -239,6 +241,12 @@ td strong{color:var(--navy);font-size:13px}
  font-weight:bold;padding:0 17px;min-height:45px;font-size:13px
 }
 .update-btn:disabled{opacity:.5;cursor:not-allowed}
+.payment-confirm-btn{
+ width:100%;margin-top:10px;min-height:46px;padding:10px 15px;
+ border:0;border-radius:7px;background:var(--green);color:white;
+ font-size:13px;font-weight:bold
+}
+.payment-confirm-btn:disabled{opacity:.5;cursor:not-allowed}
 .modal-message{margin-top:10px;font-size:13px;line-height:1.7;color:var(--muted)}
 .location-box{background:#f7f9fc;border:1px solid var(--border);border-radius:9px;padding:15px}
 .location-status{
@@ -316,7 +324,6 @@ td strong{color:var(--navy);font-size:13px}
 </head>
 
 <body>
-
 <div class="loading-screen" id="loadingScreen">
  <div class="loading-box">
   <div class="spinner"></div>
@@ -379,7 +386,7 @@ td strong{color:var(--navy);font-size:13px}
  <div class="heading">
   <div>
    <h1>Orders Management</h1>
-   <p>Review customer orders and manage verified orders.</p>
+   <p>Review online and cash-on-delivery orders.</p>
   </div>
   <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
    <span class="connection" id="connection">
@@ -462,6 +469,7 @@ td strong{color:var(--navy);font-size:13px}
     <div class="detail"><small>Phone</small><strong id="dPhone">—</strong></div>
     <div class="detail"><small>Order Date</small><strong id="dDate">—</strong></div>
     <div class="detail"><small>Payment Method</small><strong id="dMethod">—</strong></div>
+    <div class="detail"><small>Payment Collection</small><strong id="dCollection">—</strong></div>
     <div class="detail"><small>Payment Status</small><strong id="dPayment">—</strong></div>
     <div class="detail"><small>Refund Status</small><strong id="dRefund">—</strong></div>
     <div class="detail"><small>Commission Status</small><strong id="dCommission">—</strong></div>
@@ -506,7 +514,11 @@ td strong{color:var(--navy);font-size:13px}
      </select>
      <button class="update-btn" id="updateStatusBtn" type="button">Update Status</button>
     </div>
-    <div class="modal-message" id="modalMessage">Payment verification is required before processing an order.</div>
+    <div class="modal-message" id="modalMessage"></div>
+    <button class="payment-confirm-btn" id="confirmCODPaymentBtn" type="button" hidden>
+     Confirm Cash Received
+    </button>
+    <div class="modal-message" id="paymentMessage"></div>
    </div>
   </div>
  </div>
@@ -515,7 +527,6 @@ td strong{color:var(--navy);font-size:13px}
 <script>
 "use strict";
 
-/* CLOUDFLARE WORKER API */
 const API_BASE="https://rubalia-network-api.rubalialml.workers.dev/api";
 const TOKEN_KEY="rubalia_token";
 const USER_KEY="rubalia_user";
@@ -525,6 +536,7 @@ let orders=[];
 let selectedOrder=null;
 let loadingOrders=false;
 let updatingOrder=false;
+let confirmingPayment=false;
 
 const $=id=>document.getElementById(id);
 
@@ -627,12 +639,17 @@ function paymentStatus(order){
  return normalize(order.payment_status||"unverified");
 }
 
+function isCOD(order){
+ return normalize(order.payment_collection)==="cash_on_delivery";
+}
+
 function paymentName(value){
  const names={
   wallet:"Rubalia Wallet",bkash:"bKash",nagad:"Nagad",
   rocket:"Rocket",upay:"Upay",usdt_bep20:"USDT BEP20",
   sslcommerz:"Payment Gateway",redotpay:"RedotPay",
-  binance:"Binance",bank_transfer:"Bank Transfer"
+  binance:"Binance",bank_transfer:"Bank Transfer",
+  cash_on_delivery:"Cash on Delivery",cod:"Cash on Delivery"
  };
  const key=normalize(value);
  return names[key]||text(value,"Unknown");
@@ -648,9 +665,9 @@ function safeStatus(value){
 }
 
 function canProcessOrder(order){
- const paid=paymentStatus(order)==="paid";
  const refundStatus=normalize(order.refund_status);
- return paid&&refundStatus!=="completed"&&paymentStatus(order)!=="refunded";
+ if(refundStatus==="completed"||paymentStatus(order)==="refunded")return false;
+ return isCOD(order)||paymentStatus(order)==="paid";
 }
 
 function customerName(order){
@@ -795,9 +812,15 @@ function renderOrders(){
     strong.textContent=text(value);
     cell.appendChild(strong);
    }else if(index===3){
+    const method=document.createElement("div");
+    method.className="method-badge "+(isCOD(order)?"cod":"online");
+    method.textContent=isCOD(order)?"Cash on Delivery":"Online Payment";
+    cell.appendChild(method);
+
     const badge=document.createElement("span");
+    badge.style.marginTop="5px";
     badge.className="payment-badge "+safeStatus(paymentStatus(order));
-    badge.textContent=text(value)+" · "+paymentStatus(order);
+    badge.textContent=paymentStatus(order);
     cell.appendChild(badge);
    }else if(index===4){
     const badge=document.createElement("span");
@@ -868,6 +891,7 @@ function openOrder(id){
  $("dPhone").textContent=customerPhone(order)||"—";
  $("dDate").textContent=dateText(orderDate(order));
  $("dMethod").textContent=paymentName(order.payment_method);
+ $("dCollection").textContent=isCOD(order)?"Cash on Delivery":"Online Payment";
  $("dPayment").textContent=paymentStatus(order);
  $("dRefund").textContent=text(order.refund_status);
  $("dCommission").textContent=text(order.commission_status);
@@ -886,10 +910,27 @@ function openOrder(id){
  $("updateStatusBtn").disabled=!eligible||terminal;
 
  $("modalMessage").textContent=!eligible
-  ?"Payment is not verified as PAID, or the order has been refunded. Status updates are blocked."
+  ?"Online payment must be verified as PAID before processing. Refunded orders cannot be processed."
   :terminal
-   ?"Cancelled orders cannot be reopened from this page."
-   :"Payment is verified as PAID. Select a new status and update the order.";
+   ?"Cancelled orders cannot be reopened."
+   :isCOD(order)
+    ?"COD order: Admin can process this order before collecting payment. Mark it delivered, then confirm cash received."
+    :"Online payment is verified. Select a new status and update the order.";
+
+ const canConfirmCOD=
+  isCOD(order)&&
+  currentStatus==="delivered"&&
+  paymentStatus(order)!=="paid"&&
+  paymentStatus(order)!=="refunded"&&
+  normalize(order.refund_status)!=="completed";
+
+ $("confirmCODPaymentBtn").hidden=!canConfirmCOD;
+ $("confirmCODPaymentBtn").disabled=false;
+ $("confirmCODPaymentBtn").textContent="Confirm Cash Received";
+ $("paymentMessage").textContent=
+  isCOD(order)
+   ?(paymentStatus(order)==="paid"?"Cash payment has been confirmed.":"Cash should be confirmed only after it has actually been received.")
+   :"";
 
  $("orderModal").classList.add("show");
 }
@@ -907,7 +948,7 @@ async function updateOrderStatus(){
  const currentStatus=normalize(order.status);
 
  if(!canProcessOrder(order)){
-  $("modalMessage").textContent="This order cannot be updated because payment is not verified.";
+  $("modalMessage").textContent="This order cannot be updated because payment is not verified or the order is refunded.";
   return;
  }
  if(currentStatus==="cancelled"){
@@ -935,17 +976,77 @@ async function updateOrderStatus(){
    method:"PATCH",body:{status:newStatus}
   });
 
-  closeModal();
   showNotice("success",result.message||"Order status updated successfully.");
   await loadOrders();
+
+  const refreshed=orders.find(item=>String(item.id)===String(order.id));
+  if(refreshed)openOrder(refreshed.id);
+  else closeModal();
 
  }catch(error){
   $("modalMessage").textContent=error.message;
   showNotice("error",error.message);
  }finally{
   updatingOrder=false;
-  button.disabled=false;
   button.textContent="Update Status";
+  if(selectedOrder){
+   const terminal=normalize(selectedOrder.status)==="cancelled";
+   button.disabled=!canProcessOrder(selectedOrder)||terminal;
+  }else{
+   button.disabled=false;
+  }
+ }
+}
+
+async function confirmCODPayment(){
+ if(!selectedOrder||confirmingPayment)return;
+
+ const order=selectedOrder;
+
+ if(
+  !isCOD(order)||
+  normalize(order.status)!=="delivered"||
+  paymentStatus(order)==="paid"
+ ){
+  $("paymentMessage").textContent="This COD payment cannot be confirmed.";
+  return;
+ }
+
+ if(!window.confirm(
+  "Confirm that ৳"+Number(orderAmount(order)).toLocaleString("en-BD")+
+  " cash has actually been received for order "+orderNumber(order)+"?"
+ ))return;
+
+ confirmingPayment=true;
+ const button=$("confirmCODPaymentBtn");
+ button.disabled=true;
+ button.textContent="Confirming...";
+
+ try{
+  const result=await apiRequest(
+   "/orders/"+encodeURIComponent(order.id)+"/payment-status",
+   {
+    method:"PATCH",
+    body:{payment_status:"paid"}
+   }
+  );
+
+  showNotice("success",result.message||"COD payment confirmed.");
+  await loadOrders();
+
+  const refreshed=orders.find(item=>String(item.id)===String(order.id));
+  if(refreshed)openOrder(refreshed.id);
+  else closeModal();
+
+ }catch(error){
+  $("paymentMessage").textContent=error.message;
+  showNotice("error",error.message);
+ }finally{
+  confirmingPayment=false;
+  if(selectedOrder){
+   $("confirmCODPaymentBtn").disabled=false;
+   $("confirmCODPaymentBtn").textContent="Confirm Cash Received";
+  }
  }
 }
 
@@ -1048,6 +1149,7 @@ $("resetFilters").addEventListener("click",()=>{
 });
 
 $("updateStatusBtn").addEventListener("click",updateOrderStatus);
+$("confirmCODPaymentBtn").addEventListener("click",confirmCODPayment);
 $("closeModal").addEventListener("click",closeModal);
 
 $("orderModal").addEventListener("click",event=>{
