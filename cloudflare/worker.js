@@ -1,5 +1,6 @@
-
 "use strict";
+
+import { handleAdminRoutes } from "./modules/admin/index.js";
 
 /**
  * RUBALIA NETWORK
@@ -903,7 +904,6 @@ async function googleAuth(request, env, headers, intent) {
   }
 
   try {
-    // First find the account by Google's stable subject ID.
     let user = await env.DB.prepare(`
       SELECT
         id,
@@ -919,8 +919,6 @@ async function googleAuth(request, env, headers, intent) {
       LIMIT 1
     `).bind(identity.sub).first();
 
-    // If this Google identity is not linked yet,
-    // find an existing account by verified email.
     if (!user) {
       const emailUser = await env.DB.prepare(`
         SELECT
@@ -969,7 +967,6 @@ async function googleAuth(request, env, headers, intent) {
           }, 403, headers);
         }
 
-        // Attach Google subject to an existing verified-email account.
         const linked = await env.DB.prepare(`
           UPDATE users
           SET google_sub = ?,
@@ -979,7 +976,6 @@ async function googleAuth(request, env, headers, intent) {
         `).bind(identity.sub, emailUser.id).run();
 
         if (!linked.success || linked.meta?.changes !== 1) {
-          // Another request may have linked the account concurrently.
           const check = await env.DB.prepare(`
             SELECT id, google_sub
             FROM users
@@ -1011,15 +1007,12 @@ async function googleAuth(request, env, headers, intent) {
       }
     }
 
-    // Create a new account for Google Sign Up.
     if (!user && intent === "signup") {
       const sponsorId = await findSponsor(
         env,
         body.referralCode || ""
       );
 
-      // Keep password_hash NOT NULL for compatibility with
-      // the existing D1 schema. This random secret is never shown.
       const passwordHash = await hashPassword(randomSecret());
       const isAdminEmail = identity.email === adminEmail;
 
@@ -1094,7 +1087,6 @@ async function googleAuth(request, env, headers, intent) {
       }, 403, headers);
     }
 
-    // Only the configured Google email can become the first Admin.
     if (
       identity.email === adminEmail &&
       user.role !== "admin"
@@ -1572,6 +1564,21 @@ export default {
 
     if (method === "POST" && path === "/api/auth/logout") {
       return logout(request, env, headers);
+    }
+
+    // =====================================================
+    // ADMIN MODULE ROUTES
+    // =====================================================
+
+    const adminResponse = await handleAdminRoutes(
+      request,
+      env,
+      headers,
+      authenticate
+    );
+
+    if (adminResponse) {
+      return adminResponse;
     }
 
     if (path === "/api/admin/setup") {
