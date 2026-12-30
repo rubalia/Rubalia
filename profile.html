@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -625,7 +626,8 @@ button:disabled{opacity:.55;cursor:wait}
 <script>
 "use strict";
 
-const API_BASE = "https://rubalia.onrender.com/api";
+/* CLOUDFLARE WORKER API */
+const API_BASE = "https://rubalia-network-api.rubalialml.workers.dev/api";
 const PHOTO_UPLOAD_ENDPOINT = "/upload/profile-image";
 const $ = id => document.getElementById(id);
 
@@ -960,7 +962,6 @@ async function loadReferral(){
 
     $("referralCode").textContent = code || "Not available";
 
-    /* Prefer the backend referral URL */
     const backendLink =
       me.referralLink ||
       me.referral_link ||
@@ -1100,13 +1101,11 @@ async function init(){
     const authUser = authData.user;
     let completeUser = {...authUser};
 
-    /* Read saved local user as photo fallback */
     let cachedUser = {};
     try{
       cachedUser = JSON.parse(localStorage.getItem("rubalia_user") || "{}");
     }catch(_){}
 
-    /* Load saved database profile */
     try{
       const profileData = await api("/profile");
 
@@ -1122,7 +1121,6 @@ async function init(){
       console.warn("Saved profile could not be loaded:",profileError);
     }
 
-    /* Keep the first available valid image URL */
     const photoURL = findPhotoURL(
       completeUser,
       authUser,
