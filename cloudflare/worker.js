@@ -7,6 +7,7 @@ import { handleMemberProfileRoutes } from "./modules/profile.js";
 import { handleTeamRoutes } from "./modules/team.js";
 import { handleCommissionRoutes } from "./modules/commission.js";
 import { handlePublicPackages } from "./modules/public-packages.js";
+import { handlePushRoutes } from "./modules/push-notifications.js";
 import { logActivity } from "./modules/activity-logger.js";
 
 /**
@@ -18,6 +19,7 @@ import { logActivity } from "./modules/activity-logger.js";
  * Team Management
  * Member Commission Summary
  * Public Packages API
+ * Push Notification API
  * Activity Monitor
  */
 
@@ -1763,6 +1765,22 @@ export default {
 
     if (commissionResponse) {
       return commissionResponse;
+    }
+
+    // =====================================================
+    // PUSH NOTIFICATION ROUTES
+    // =====================================================
+
+    const pushResponse =
+      await handlePushRoutes(
+        request,
+        env,
+        headers,
+        authenticate
+      );
+
+    if (pushResponse) {
+      return pushResponse;
     }
 
     // =====================================================
