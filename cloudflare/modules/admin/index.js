@@ -8,6 +8,8 @@ import { handleAdminPackages } from "./packages.js";
 import { handleAdminOrders } from "./orders.js";
 import { handleAdminPayments } from "./payments.js";
 import { handleAdminWithdrawals } from "./withdrawals.js";
+import { handleAdminActivityMonitor } from "./activity-monitor.js";
+import { logActivity } from "../activity-logger.js";
 
 /**
  * RUBALIA NETWORK
@@ -27,6 +29,65 @@ function json(data, status = 200, headers = {}) {
       ...headers
     }
   });
+}
+
+/**
+ * Run an admin handler and record mutation activity.
+ *
+ * Never records request bodies, passwords, tokens,
+ * payment credentials or other sensitive payloads.
+ */
+async function runAdminHandler(
+  request,
+  env,
+  headers,
+  adminUser,
+  handler
+) {
+  const method = request.method.toUpperCase();
+  const path = new URL(request.url).pathname;
+
+  let response;
+
+  try {
+    response = await handler();
+  } catch (error) {
+    if (method !== "GET" && method !== "HEAD") {
+      await logActivity(request, env, {
+        user: adminUser,
+        eventType: "admin_action",
+        action: `${method} ${path}`,
+        targetType: "admin_api",
+        targetId: path,
+        status: "failed",
+        metadata: {
+          http_status: 500
+        }
+      });
+    }
+
+    throw error;
+  }
+
+  if (
+    method !== "GET" &&
+    method !== "HEAD" &&
+    response instanceof Response
+  ) {
+    await logActivity(request, env, {
+      user: adminUser,
+      eventType: "admin_action",
+      action: `${method} ${path}`,
+      targetType: "admin_api",
+      targetId: path,
+      status: response.ok ? "success" : "failed",
+      metadata: {
+        http_status: response.status
+      }
+    });
+  }
+
+  return response;
 }
 
 export async function handleAdminRoutes(
@@ -122,15 +183,35 @@ export async function handleAdminRoutes(
   }
 
   // ==========================================
-  // ADMIN DASHBOARD
+  // ADMIN ACTIVITY MONITOR
+  // GET /api/admin/activity-monitor
   // ==========================================
 
-  if (path === "/api/admin/dashboard") {
-    return handleAdminDashboard(
+  if (path === "/api/admin/activity-monitor") {
+    return handleAdminActivityMonitor(
       request,
       env,
       headers,
       auth.user
+    );
+  }
+
+  // ==========================================
+  // ADMIN DASHBOARD
+  // ==========================================
+
+  if (path === "/api/admin/dashboard") {
+    return runAdminHandler(
+      request,
+      env,
+      headers,
+      auth.user,
+      () => handleAdminDashboard(
+        request,
+        env,
+        headers,
+        auth.user
+      )
     );
   }
 
@@ -143,11 +224,17 @@ export async function handleAdminRoutes(
     path === "/api/admin/users/stats" ||
     /^\/api\/admin\/users\/\d+$/.test(path)
   ) {
-    return handleAdminUsers(
+    return runAdminHandler(
       request,
       env,
       headers,
-      auth.user
+      auth.user,
+      () => handleAdminUsers(
+        request,
+        env,
+        headers,
+        auth.user
+      )
     );
   }
 
@@ -156,11 +243,17 @@ export async function handleAdminRoutes(
   // ==========================================
 
   if (isProductRoute) {
-    return handleAdminProducts(
+    return runAdminHandler(
       request,
       env,
       headers,
-      auth.user
+      auth.user,
+      () => handleAdminProducts(
+        request,
+        env,
+        headers,
+        auth.user
+      )
     );
   }
 
@@ -169,11 +262,17 @@ export async function handleAdminRoutes(
   // ==========================================
 
   if (isPackageRoute) {
-    return handleAdminPackages(
+    return runAdminHandler(
       request,
       env,
       headers,
-      auth.user
+      auth.user,
+      () => handleAdminPackages(
+        request,
+        env,
+        headers,
+        auth.user
+      )
     );
   }
 
@@ -182,11 +281,17 @@ export async function handleAdminRoutes(
   // ==========================================
 
   if (isOrderRoute) {
-    return handleAdminOrders(
+    return runAdminHandler(
       request,
       env,
       headers,
-      auth.user
+      auth.user,
+      () => handleAdminOrders(
+        request,
+        env,
+        headers,
+        auth.user
+      )
     );
   }
 
@@ -195,11 +300,17 @@ export async function handleAdminRoutes(
   // ==========================================
 
   if (isWithdrawalRoute) {
-    return handleAdminWithdrawals(
+    return runAdminHandler(
       request,
       env,
       headers,
-      auth.user
+      auth.user,
+      () => handleAdminWithdrawals(
+        request,
+        env,
+        headers,
+        auth.user
+      )
     );
   }
 
@@ -208,11 +319,17 @@ export async function handleAdminRoutes(
   // ==========================================
 
   if (isPaymentRoute || isWalletRoute) {
-    return handleAdminPayments(
+    return runAdminHandler(
       request,
       env,
       headers,
-      auth.user
+      auth.user,
+      () => handleAdminPayments(
+        request,
+        env,
+        headers,
+        auth.user
+      )
     );
   }
 
