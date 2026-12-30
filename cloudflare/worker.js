@@ -1,14 +1,15 @@
-
 "use strict";
 
 import { handleAdminRoutes } from "./modules/admin/index.js";
 import { handleMemberWalletRoutes } from "./modules/withdrawals.js";
+import { handleMemberProfileRoutes } from "./modules/profile.js";
 
 /**
  * RUBALIA NETWORK
  * Cloudflare Workers + D1
  * Google Identity Services + Email/Password
  * Member Wallet + Withdrawal
+ * Member Profile + Referral
  */
 
 const CONFIG = {
@@ -1596,6 +1597,22 @@ export default {
 
     if (memberWalletResponse) {
       return memberWalletResponse;
+    }
+
+    // =====================================================
+    // MEMBER PROFILE & REFERRAL ROUTES
+    // =====================================================
+
+    const memberProfileResponse =
+      await handleMemberProfileRoutes(
+        request,
+        env,
+        headers,
+        authenticate
+      );
+
+    if (memberProfileResponse) {
+      return memberProfileResponse;
     }
 
     // =====================================================
