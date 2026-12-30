@@ -4,6 +4,7 @@
 import { handleAdminDashboard } from "./dashboard.js";
 import { handleAdminUsers } from "./users.js";
 import { handleAdminProducts } from "./products.js";
+import { handleAdminPackages } from "./packages.js";
 
 /**
  * RUBALIA NETWORK
@@ -42,11 +43,22 @@ export async function handleAdminRoutes(
     path === "/api/products" ||
     path.startsWith("/api/products/");
 
-  if (!isAdminRoute && !isProductRoute) {
+  const isPackageRoute =
+    path === "/api/packages" ||
+    path.startsWith("/api/packages/");
+
+  if (
+    !isAdminRoute &&
+    !isProductRoute &&
+    !isPackageRoute
+  ) {
     return null;
   }
 
-  // Authenticate every admin and product management request.
+  // =====================================================
+  // AUTHENTICATION
+  // =====================================================
+
   let auth;
 
   try {
@@ -67,7 +79,10 @@ export async function handleAdminRoutes(
     }, auth?.status || 401, headers);
   }
 
-  // Admin-only authorization.
+  // =====================================================
+  // ADMIN AUTHORIZATION
+  // =====================================================
+
   if (
     String(auth.user.role || "").toLowerCase() !== "admin"
   ) {
@@ -112,10 +127,24 @@ export async function handleAdminRoutes(
   // =====================================================
 
   if (
-    path === "/api/products" ||
-    path.startsWith("/api/products/")
+    isProductRoute
   ) {
     return handleAdminProducts(
+      request,
+      env,
+      headers,
+      auth.user
+    );
+  }
+
+  // =====================================================
+  // ADMIN PACKAGES
+  // =====================================================
+
+  if (
+    isPackageRoute
+  ) {
+    return handleAdminPackages(
       request,
       env,
       headers,
