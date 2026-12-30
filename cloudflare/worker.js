@@ -7,6 +7,7 @@ import { handleMemberProfileRoutes } from "./modules/profile.js";
 import { handleTeamRoutes } from "./modules/team.js";
 import { handleCommissionRoutes } from "./modules/commission.js";
 import { handlePublicPackages } from "./modules/public-packages.js";
+import { logActivity } from "./modules/activity-logger.js";
 
 /**
  * RUBALIA NETWORK
@@ -17,6 +18,7 @@ import { handlePublicPackages } from "./modules/public-packages.js";
  * Team Management
  * Member Commission Summary
  * Public Packages API
+ * Activity Monitor
  */
 
 const CONFIG = {
@@ -774,6 +776,18 @@ async function registerEmail(request, env, headers) {
 
     const token = await createSession(user, request, env);
 
+    await logActivity(request, env, {
+      user,
+      eventType: "registration",
+      action: "Email registration successful",
+      targetType: "user",
+      targetId: user.id,
+      status: "success",
+      metadata: {
+        method: "email"
+      }
+    });
+
     return json({
       success: true,
       message: "Registration successful.",
@@ -847,6 +861,17 @@ async function loginEmail(request, env, headers) {
       !user ||
       !await verifyPassword(password, user.password_hash)
     ) {
+      await logActivity(request, env, {
+        eventType: "login_failed",
+        action: "Email login failed",
+        targetType: "authentication",
+        status: "failed",
+        metadata: {
+          method: "email",
+          reason: "invalid_credentials"
+        }
+      });
+
       return json({
         success: false,
         message: "Invalid email or password."
@@ -854,6 +879,19 @@ async function loginEmail(request, env, headers) {
     }
 
     if (user.status !== "active") {
+      await logActivity(request, env, {
+        user,
+        eventType: "login_failed",
+        action: "Email login blocked",
+        targetType: "user",
+        targetId: user.id,
+        status: "warning",
+        metadata: {
+          method: "email",
+          reason: "inactive_account"
+        }
+      });
+
       return json({
         success: false,
         message: "Account is not active."
@@ -861,6 +899,18 @@ async function loginEmail(request, env, headers) {
     }
 
     const token = await createSession(user, request, env);
+
+    await logActivity(request, env, {
+      user,
+      eventType: "login",
+      action: "Email login successful",
+      targetType: "user",
+      targetId: user.id,
+      status: "success",
+      metadata: {
+        method: "email"
+      }
+    });
 
     return json({
       success: true,
@@ -906,6 +956,17 @@ async function googleAuth(request, env, headers, intent) {
     identity = await verifyGoogleToken(body.idToken, env);
   } catch (error) {
     console.error("Google verification failed:", error.message);
+
+    await logActivity(request, env, {
+      eventType: "login_failed",
+      action: "Google identity verification failed",
+      targetType: "authentication",
+      status: "failed",
+      metadata: {
+        method: "google",
+        intent
+      }
+    });
 
     return json({
       success: false,
@@ -1139,6 +1200,23 @@ async function googleAuth(request, env, headers, intent) {
     }
 
     const token = await createSession(user, request, env);
+
+    await logActivity(request, env, {
+      user,
+      eventType: intent === "signup"
+        ? "registration"
+        : "login",
+      action: intent === "signup"
+        ? "Google registration successful"
+        : "Google login successful",
+      targetType: "user",
+      targetId: user.id,
+      status: "success",
+      metadata: {
+        method: "google",
+        intent
+      }
+    });
 
     return json({
       success: true,
@@ -1422,6 +1500,17 @@ async function resetPassword(request, env, headers) {
       throw new Error("PASSWORD_RESET_FAILED");
     }
 
+    await logActivity(request, env, {
+      eventType: "security_event",
+      action: "Password reset successful",
+      targetType: "user",
+      targetId: record.user_id,
+      status: "success",
+      metadata: {
+        method: "password_reset"
+      }
+    });
+
     return json({
       success: true,
       message: "Password changed successfully. Please sign in again."
@@ -1492,6 +1581,15 @@ async function logout(request, env, headers) {
       auth.sessionId
     ).run();
 
+    await logActivity(request, env, {
+      user: auth.user,
+      eventType: "logout",
+      action: "User logged out",
+      targetType: "user",
+      targetId: auth.user.id,
+      status: "success"
+    });
+
     return json({
       success: true,
       message: "Logged out successfully."
@@ -1558,9 +1656,6 @@ export default {
     // =====================================================
     // PUBLIC PACKAGES ROUTE
     // GET /api/packages
-    //
-    // Public endpoint. No login required.
-    // Returns active packages only.
     // =====================================================
 
     const publicPackagesResponse =
@@ -1640,7 +1735,6 @@ export default {
 
     // =====================================================
     // MEMBER TEAM ROUTES
-    // GET /api/team
     // =====================================================
 
     const teamResponse =
@@ -1657,10 +1751,6 @@ export default {
 
     // =====================================================
     // MEMBER COMMISSION ROUTES
-    // GET /api/commission/me
-    //
-    // Commission processing POST is disabled inside
-    // commission.js until order cost_snapshot is verified.
     // =====================================================
 
     const commissionResponse =
