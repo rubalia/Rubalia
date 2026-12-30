@@ -1,13 +1,9 @@
-
 "use strict";
 
 /**
  * RUBALIA NETWORK
- * Admin Dashboard Module
+ * Admin Dashboard API
  * Cloudflare Workers + D1
- *
- * Requires an authenticated user object from the main Worker.
- * Only users with role "admin" can access this module.
  */
 
 function json(data, status = 200, headers = {}) {
@@ -35,7 +31,10 @@ export async function handleAdminDashboard(
     }, 405, headers);
   }
 
-  if (!adminUser || String(adminUser.role).toLowerCase() !== "admin") {
+  if (
+    !adminUser ||
+    String(adminUser.role || "").toLowerCase() !== "admin"
+  ) {
     return json({
       success: false,
       message: "Administrator permission required."
@@ -50,40 +49,86 @@ export async function handleAdminDashboard(
   }
 
   try {
-    // These are the only dashboard statistics currently
-    // supported by the existing D1 database schema.
-    const [totalUsers, activeUsers] = await Promise.all([
+    const [
+      totalUsers,
+      activeUsers,
+      totalProducts,
+      activeProducts,
+      totalOrders,
+      pendingOrders,
+      deliveredOrders
+    ] = await Promise.all([
+
+      // TOTAL USERS
       env.DB.prepare(`
         SELECT COUNT(*) AS total
         FROM users
       `).first(),
 
+      // ACTIVE USERS
       env.DB.prepare(`
         SELECT COUNT(*) AS total
         FROM users
         WHERE status = 'active'
+      `).first(),
+
+      // TOTAL PRODUCTS
+      env.DB.prepare(`
+        SELECT COUNT(*) AS total
+        FROM products
+      `).first(),
+
+      // ACTIVE PRODUCTS
+      env.DB.prepare(`
+        SELECT COUNT(*) AS total
+        FROM products
+        WHERE status = 'active'
+      `).first(),
+
+      // TOTAL ORDERS
+      env.DB.prepare(`
+        SELECT COUNT(*) AS total
+        FROM orders
+      `).first(),
+
+      // PENDING ORDERS
+      env.DB.prepare(`
+        SELECT COUNT(*) AS total
+        FROM orders
+        WHERE status = 'pending'
+      `).first(),
+
+      // DELIVERED ORDERS
+      env.DB.prepare(`
+        SELECT COUNT(*) AS total
+        FROM orders
+        WHERE status = 'delivered'
       `).first()
+
     ]);
 
     return json({
       success: true,
+
       dashboard: {
         total_users: Number(totalUsers?.total ?? 0),
         active_users: Number(activeUsers?.total ?? 0),
 
-        // These statistics remain unavailable until
-        // their respective D1 tables and APIs exist.
-        total_products: null,
-        active_products: null,
+        total_products: Number(totalProducts?.total ?? 0),
+        active_products: Number(activeProducts?.total ?? 0),
 
-        total_orders: null,
-        pending_orders: null,
-        delivered_orders: null
+        total_orders: Number(totalOrders?.total ?? 0),
+        pending_orders: Number(pendingOrders?.total ?? 0),
+        delivered_orders: Number(deliveredOrders?.total ?? 0)
       }
+
     }, 200, headers);
 
   } catch (error) {
-    console.error("Admin dashboard module error:", error);
+    console.error(
+      "Admin Dashboard API Error:",
+      error
+    );
 
     return json({
       success: false,
