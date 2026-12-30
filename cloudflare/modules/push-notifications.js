@@ -522,7 +522,6 @@ async function sendToDevices(env, devices, notification) {
     }
   }
 
-  // Remove invalid or unregistered FCM tokens.
   for (const token of invalidTokens) {
     try {
       await env.DB.prepare(`
@@ -1090,7 +1089,6 @@ async function sendMessage(env, headers, id) {
   }
 
   try {
-    // Verify Firebase credentials before changing status.
     getFirebaseServiceAccount(env);
 
     const account = getFirebaseServiceAccount(env);
@@ -1242,7 +1240,6 @@ async function broadcast(request, env, headers, admin) {
 
   const item = validation.value;
 
-  // Check credentials before saving a send request.
   try {
     getFirebaseServiceAccount(env);
   } catch (error) {
@@ -1342,8 +1339,6 @@ export async function handlePushRoutes(
 
   const user = auth.user;
 
-  // Android device registration.
-
   if (
     path === "/api/push/device-token" &&
     method === "POST"
@@ -1367,9 +1362,6 @@ export async function handlePushRoutes(
       user
     );
   }
-
-  // Web subscription storage.
-  // Actual Web Push delivery is not implemented here.
 
   if (
     path === "/api/push/subscription" &&
@@ -1395,8 +1387,6 @@ export async function handlePushRoutes(
     );
   }
 
-  // Admin-only routes.
-
   if (!isAdmin(user)) {
     return json({
       success: false,
@@ -1411,9 +1401,10 @@ export async function handlePushRoutes(
     return listMessages(env, headers);
   }
 
+  // FIXED: Correct POST string literal.
   if (
     path === "/api/push/messages" &&
-    method === "POST''
+    method === "POST"
   ) {
     return createDraft(
       request,
@@ -1473,11 +1464,7 @@ export async function handlePushRoutes(
       !action &&
       method === "DELETE"
     ) {
-      return deleteDraft(
-        env,
-        headers,
-        id
-      );
+      return deleteDraft(env, headers, id);
     }
   }
 
