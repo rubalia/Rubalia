@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,7 +8,7 @@
 <meta name="description" content="Rubalia Network Admin User Management">
 <title>User Management | Rubalia Network</title>
 <style>
-:root{--navy:#071a35;--navy2:#102b50;--gold:#d6ad55;--gold-light:#f3dfa9;--bg:#f3f6fb;--white:#fff;--text:#18263c;--muted:#78869a;--border:#e5eaf1;--green:#16845b;--red:#c34b4b;--blue:#2875c7}
+:root{--navy:#071a35;--navy2:#102b50;--gold:#d6ad55;--gold-light:#f3dfa9;--bg:#f3f6fb;--white:#fff;--text:#18263c;--muted:#78869a;--border:#e5eaf1;--green:#16845b;--red:#c34b4b}
 *{box-sizing:border-box}html{scroll-behavior:auto}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text)}
 a{text-decoration:none;color:inherit}button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}[hidden]{display:none!important}
 .loading-screen,.error-screen{position:fixed;inset:0;z-index:1000;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:18px}
@@ -46,11 +47,10 @@ a{text-decoration:none;color:inherit}button,input,select{font:inherit}button{cur
 .panel-head h3{margin:0;color:var(--navy);font-size:13px}
 .tools{display:grid;grid-template-columns:minmax(160px,1fr) 160px 145px auto;gap:8px;margin-bottom:13px}
 .field{width:100%;height:39px;padding:0 10px;border:1px solid var(--border);background:white;border-radius:7px;color:var(--text);outline:none;font-size:11px;min-width:0}
-.field:focus{border-color:var(--gold)}.field:disabled{background:#f3f5f8}
+.field:focus{border-color:var(--gold)}
 .refresh-btn,.page-btn{border:1px solid var(--border);background:white;color:var(--navy);padding:9px 11px;border-radius:7px;font-size:10px;font-weight:bold}
-.refresh-btn:disabled,.page-btn:disabled{opacity:.4;cursor:not-allowed}
 .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-table{width:100%;min-width:850px;border-collapse:collapse}
+table{width:100%;min-width:700px;border-collapse:collapse}
 th{text-align:left;background:#f6f8fb;color:var(--muted);font-size:9px;padding:12px 9px;white-space:nowrap}
 td{padding:11px 9px;border-bottom:1px solid #edf0f5;font-size:10px;white-space:nowrap}
 .user-cell{display:flex;align-items:center;gap:8px}.user-avatar{width:30px;height:30px;border-radius:50%;background:#eaf0f8;color:var(--navy);display:grid;place-items:center;font-weight:bold;flex-shrink:0;font-size:10px}
@@ -59,8 +59,7 @@ td{padding:11px 9px;border-bottom:1px solid #edf0f5;font-size:10px;white-space:n
 .role.partner{background:#fff4df;color:#926619}.role.customer{background:#eaf7ef;color:#16845b}.role.admin{background:#f0eafa;color:#7046a0}
 .status{display:inline-block;padding:5px 8px;border-radius:20px;font-size:9px;font-weight:bold}
 .status.active{background:#e7f7ef;color:#16845b}.status.inactive{background:#f0f1f4;color:#687487}.status.suspended{background:#fff0ed;color:#b94b3e}.status.pending{background:#fff2dc;color:#a16b14}.status.unknown{background:#eef2f7;color:#526176}
-.balance-cell{font-weight:bold;color:#16845b;font-variant-numeric:tabular-nums}.balance-missing{color:var(--muted);font-weight:normal}
-.action-btn{background:white;border:1px solid var(--border);color:var(--navy);border-radius:6px;padding:7px 9px;font-size:9px;font-weight:bold}.action-btn:active{background:#f4f6f9}
+.action-btn{background:white;border:1px solid var(--border);color:var(--navy);border-radius:6px;padding:7px 9px;font-size:9px;font-weight:bold}
 .empty{display:none;text-align:center;padding:25px 12px;color:var(--muted);font-size:11px;line-height:1.7}
 .loading-row{text-align:center;padding:24px;color:var(--muted);font-size:11px}
 .pagination{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:9px;margin-top:13px}
@@ -72,7 +71,6 @@ td{padding:11px 9px;border-bottom:1px solid #edf0f5;font-size:10px;white-space:n
 .close{position:absolute;right:12px;top:11px;width:29px;height:29px;border:0;border-radius:50%;background:#f0f2f6;font-size:17px;color:var(--navy)}
 .detail-row{padding:10px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:12px;font-size:10px}
 .detail-row span:first-child{color:var(--muted)}.detail-row strong{color:var(--navy);text-align:right;overflow-wrap:anywhere;max-width:65%}
-.detail-row.balance-detail strong{color:var(--green);font-size:12px}
 .modal-loading{text-align:center;padding:22px;color:var(--muted);font-size:11px}
 .footer{text-align:center;color:#9aa5b5;font-size:9px;padding:17px}
 @media(max-width:1000px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -82,18 +80,35 @@ td{padding:11px 9px;border-bottom:1px solid #edf0f5;font-size:10px;white-space:n
 </style>
 </head>
 <body>
-<div class="loading-screen" id="loadingScreen"><div class="loading-box"><div class="spinner"></div><strong>RUBALIA NETWORK</strong><p>Verifying administrator access...</p></div></div>
-<div class="error-screen" id="errorScreen"><div class="error-card"><h2 id="errorTitle">Access Error</h2><p id="errorMessage">Unable to verify administrator access.</p><a href="../login.html">Login</a><button type="button" id="retryBtn">Try Again</button></div></div>
+
+<div class="loading-screen" id="loadingScreen">
+ <div class="loading-box"><div class="spinner"></div><strong>RUBALIA NETWORK</strong><p>Verifying administrator access...</p></div>
+</div>
+
+<div class="error-screen" id="errorScreen">
+ <div class="error-card">
+  <h2 id="errorTitle">Access Error</h2>
+  <p id="errorMessage">Unable to verify administrator access.</p>
+  <a href="../login.html">Login</a>
+  <button type="button" id="retryBtn">Try Again</button>
+ </div>
+</div>
 
 <div id="adminApp" hidden>
 <header class="topbar">
- <div class="top-left"><button class="mobile-menu" id="menuBtn" type="button" aria-label="Open menu">☰</button><div class="brand">RUBALIA <span>NETWORK</span></div></div>
+ <div class="top-left">
+  <button class="mobile-menu" id="menuBtn" type="button" aria-label="Open menu">☰</button>
+  <div class="brand">RUBALIA <span>NETWORK</span></div>
+ </div>
  <div class="top-right"><span class="admin-label">ADMIN PANEL</span><div class="avatar" id="adminAvatar">A</div></div>
 </header>
+
 <div class="layout">
 <aside class="sidebar" id="sidebar">
  <div class="admin-profile"><strong id="adminName">Administrator</strong><small id="adminEmail">Loading...</small></div>
- <div class="side-heading">Main Menu</div><a href="../admin-dashboard.html" class="nav-link"><span class="nav-icon">▦</span> Dashboard</a>
+ <div class="side-heading">Main Menu</div>
+ <a href="../admin-dashboard.html" class="nav-link"><span class="nav-icon">▦</span> Dashboard</a>
+
  <div class="side-heading">Management</div>
  <a href="admin-users.html" class="nav-link active"><span class="nav-icon">👥</span> Users Management</a>
  <a href="admin-partners.html" class="nav-link"><span class="nav-icon">🤝</span> Partners Management</a>
@@ -101,216 +116,712 @@ td{padding:11px 9px;border-bottom:1px solid #edf0f5;font-size:10px;white-space:n
  <a href="admin-products.html" class="nav-link"><span class="nav-icon">📦</span> Products Management</a>
  <a href="admin-packages.html" class="nav-link"><span class="nav-icon">🎁</span> Packages Management</a>
  <a href="admin-orders.html" class="nav-link"><span class="nav-icon">🛒</span> Orders Management</a>
- <div class="side-heading">Finance</div><a href="admin-payments.html" class="nav-link">💳 Payment Records</a><a href="admin-withdrawals.html" class="nav-link">💸 Withdraw Requests</a><a href="admin-commissions.html" class="nav-link">📊 Commission Management</a><a href="admin-reports.html" class="nav-link">📈 Financial Reports</a>
- <div class="side-heading">Communication</div><a href="admin-announcements.html" class="nav-link">📢 Announcements</a><a href="admin-support.html" class="nav-link">🎧 Support Tickets</a><a href="admin-email-management.html" class="nav-link">✉️ Email Management</a><a href="admin-sms-management.html" class="nav-link">📱 SMS Management</a>
- <div class="side-heading">System</div><a href="admin-settings.html" class="nav-link">⚙️ Admin Settings</a><a href="admin-audit-logs.html" class="nav-link">📜 Audit Logs</a><a href="admin-system-health.html" class="nav-link">❤️ System Health</a><a href="admin-api-management.html" class="nav-link">🔌 API Management</a><a href="admin-error-logs.html" class="nav-link">⚠️ Error Logs</a><a href="admin-backup.html" class="nav-link">💾 Database Backup</a><a href="admin-database.html" class="nav-link">🗄️ Database Management</a>
- <div class="side-heading">Website</div><a href="../index.html" class="nav-link">🌐 Visit Website</a>
+
+ <div class="side-heading">Finance</div>
+ <a href="admin-payments.html" class="nav-link">💳 Payment Records</a>
+ <a href="admin-withdrawals.html" class="nav-link">💸 Withdraw Requests</a>
+ <a href="admin-commissions.html" class="nav-link">📊 Commission Management</a>
+ <a href="admin-reports.html" class="nav-link">📈 Financial Reports</a>
+
+ <div class="side-heading">Communication</div>
+ <a href="admin-announcements.html" class="nav-link">📢 Announcements</a>
+ <a href="admin-support.html" class="nav-link">🎧 Support Tickets</a>
+ <a href="admin-email-management.html" class="nav-link">✉️ Email Management</a>
+ <a href="admin-sms-management.html" class="nav-link">📱 SMS Management</a>
+
+ <div class="side-heading">System</div>
+ <a href="admin-settings.html" class="nav-link">⚙️ Admin Settings</a>
+ <a href="admin-audit-logs.html" class="nav-link">📜 Audit Logs</a>
+ <a href="admin-system-health.html" class="nav-link">❤️ System Health</a>
+ <a href="admin-api-management.html" class="nav-link">🔌 API Management</a>
+ <a href="admin-error-logs.html" class="nav-link">⚠️ Error Logs</a>
+ <a href="admin-backup.html" class="nav-link">💾 Database Backup</a>
+ <a href="admin-database.html" class="nav-link">🗄️ Database Management</a>
+
+ <div class="side-heading">Website</div>
+ <a href="../index.html" class="nav-link">🌐 Visit Website</a>
  <button class="logout-btn" id="logoutBtn" type="button"><span class="nav-icon">↪</span> Logout</button>
 </aside>
-<main class="main"><section class="content">
- <div class="heading"><div><h1>User Management</h1><p>View and manage registered Rubalia Network accounts.</p></div><span class="server-badge" id="serverBadge">● CONNECTING TO SERVER</span></div>
+
+<main class="main">
+<section class="content">
+ <div class="heading">
+  <div><h1>User Management</h1><p>View registered Rubalia Network accounts.</p></div>
+  <span class="server-badge" id="serverBadge">● CONNECTING TO SERVER</span>
+ </div>
+
  <div class="alert" id="pageAlert" role="alert"></div>
+
  <section class="stats">
   <div class="stat"><div class="stat-top"><small>Total Users</small><span class="stat-icon">👥</span></div><strong id="totalUsers">—</strong><span class="note">Registered accounts</span></div>
   <div class="stat"><div class="stat-top"><small>Active Users</small><span class="stat-icon">✓</span></div><strong id="activeUsers">—</strong><span class="note">Active accounts</span></div>
   <div class="stat"><div class="stat-top"><small>Inactive Users</small><span class="stat-icon">Ⅱ</span></div><strong id="inactiveUsers">—</strong><span class="note">Inactive accounts</span></div>
   <div class="stat"><div class="stat-top"><small>Partners</small><span class="stat-icon">🤝</span></div><strong id="partnerUsers">—</strong><span class="note">Registered partners</span></div>
  </section>
+
  <section class="panel">
-  <div class="panel-head"><h3>Registered Users</h3><button class="refresh-btn" id="refreshBtn" type="button">↻ Refresh</button></div>
+  <div class="panel-head">
+   <h3>Registered Users</h3>
+   <button class="refresh-btn" id="refreshBtn" type="button">↻ Refresh</button>
+  </div>
+
   <div class="tools">
    <input type="search" class="field" id="searchInput" placeholder="Search name, email or user ID..." autocomplete="off">
-   <select class="field" id="roleFilter"><option value="all">All User Roles</option><option value="customer">Customer</option><option value="partner">Partner</option><option value="admin">Admin</option></select>
-   <select class="field" id="statusFilter"><option value="all">All Statuses</option><option value="active">Active</option><option value="inactive">Inactive</option><option value="suspended">Suspended</option></select>
+   <select class="field" id="roleFilter">
+    <option value="all">All User Roles</option>
+    <option value="customer">Customer</option>
+    <option value="partner">Partner</option>
+    <option value="admin">Admin</option>
+   </select>
+   <select class="field" id="statusFilter">
+    <option value="all">All Statuses</option>
+    <option value="active">Active</option>
+    <option value="inactive">Inactive</option>
+    <option value="suspended">Suspended</option>
+   </select>
    <button class="refresh-btn" id="searchBtn" type="button">Search</button>
   </div>
-  <div class="table-wrap"><table><thead><tr><th>USER</th><th>USER ID</th><th>ROLE</th><th>WALLET BALANCE</th><th>REGISTRATION</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody id="userTable"><tr><td colspan="7" class="loading-row">Loading users from server...</td></tr></tbody></table></div>
+
+  <div class="table-wrap">
+   <table>
+    <thead><tr><th>USER</th><th>USER ID</th><th>ROLE</th><th>REGISTRATION</th><th>STATUS</th><th>ACTION</th></tr></thead>
+    <tbody id="userTable"><tr><td colspan="6" class="loading-row">Loading users from server...</td></tr></tbody>
+   </table>
+  </div>
+
   <div class="empty" id="emptyState">No matching users found.</div>
-  <div class="pagination"><small id="resultCount">Loading...</small><div class="page-controls"><button class="page-btn" id="prevBtn" type="button" disabled>Previous</button><button class="page-btn" id="nextBtn" type="button" disabled>Next</button></div></div>
+
+  <div class="pagination">
+   <small id="resultCount">Loading...</small>
+   <div class="page-controls">
+    <button class="page-btn" id="prevBtn" type="button" disabled>Previous</button>
+    <button class="page-btn" id="nextBtn" type="button" disabled>Next</button>
+   </div>
+  </div>
  </section>
- <div class="notice"><strong>Admin Security Notice:</strong><br>User passwords, OTPs, PINs and authentication secrets are never displayed. User account and wallet information is retrieved through protected Admin APIs. Wallet balances are read-only on this page; balance changes must be authorized and recorded by the backend.</div>
-</section></main>
+
+ <div class="notice">
+  <strong>Admin Security Notice:</strong><br>
+  User passwords, OTPs, PINs and authentication secrets are never displayed.
+  This page only displays account information returned by the protected Admin API.
+  User records are read-only on this page.
+ </div>
+</section>
+</main>
 </div>
-<footer class="footer">© <span id="year"></span> Rubalia Network. All Rights Reserved.<br>User Management</footer>
-<div class="modal" id="userModal"><div class="modal-box"><button class="close" id="closeModal" type="button" aria-label="Close">×</button><h2>User Details</h2><div id="userDetails"><div class="modal-loading">Loading user information...</div></div></div></div>
+
+<footer class="footer">
+ © <span id="year"></span> Rubalia Network. All Rights Reserved.<br>User Management
+</footer>
+
+<div class="modal" id="userModal">
+ <div class="modal-box">
+  <button class="close" id="closeModal" type="button" aria-label="Close">×</button>
+  <h2>User Details</h2>
+  <div id="userDetails"><div class="modal-loading">Loading user information...</div></div>
+ </div>
+</div>
 </div>
 
 <script>
 "use strict";
-const API_BASE="https://rubalia.onrender.com/api";
-const PAGE_SIZE=20,TOKEN_KEY="rubalia_token",USER_KEY="rubalia_user",REQUEST_TIMEOUT=20000;
-let adminToken="",currentPage=1,totalPages=1,totalRecords=0,searchTimer=null,usersRequestId=0,statisticsRequestId=0,detailsRequestId=0,loadingUsers=false;
+
+const API_BASE="https://rubalia-network-api.rubalialml.workers.dev/api";
+const PAGE_SIZE=20;
+const TOKEN_KEY="rubalia_token";
+const USER_KEY="rubalia_user";
+const REQUEST_TIMEOUT=20000;
+
+let adminToken="";
+let currentPage=1;
+let totalPages=1;
+let totalRecords=0;
+let searchTimer=null;
+let usersRequestId=0;
+let statisticsRequestId=0;
+let detailsRequestId=0;
+let loadingUsers=false;
+let pendingUsersReload=false;
+
 const $=id=>document.getElementById(id);
 
-function formatNumber(value){if(value===null||value===undefined||value==="")return "—";const n=Number(value);return Number.isFinite(n)?n.toLocaleString("en-US"):"—"}
-function formatDate(value){if(!value)return "—";const d=new Date(value);return Number.isNaN(d.getTime())?"—":d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"})}
-function getInitials(name){return String(name||"U").trim().split(/\s+/).filter(Boolean).map(p=>p.charAt(0)).join("").slice(0,2).toUpperCase()||"U"}
-function normalize(value){return String(value||"").trim().toLowerCase()}
-function userName(user){return user.full_name||user.fullName||user.name||"Unknown User"}
-function userId(user){return user.user_id||user.member_id||user.id||""}
-function userStatus(user){return user.status||user.account_status||"unknown"}
-function normalizeStatus(value){const s=normalize(value);if(["active","approved"].includes(s))return "Active";if(s==="inactive")return "Inactive";if(["suspended","blocked"].includes(s))return "Suspended";if(s==="pending")return "Pending";return value?String(value):"Unknown"}
-function roleClass(role){const r=normalize(role);if(r==="partner")return "role partner";if(r==="customer"||r==="user")return "role customer";if(r==="admin")return "role admin";return "role"}
-function statusClass(value){const s=normalizeStatus(value).toLowerCase();return ["active","inactive","suspended","pending"].includes(s)?"status "+s:"status unknown"}
+function formatNumber(value){
+ if(value===null||value===undefined||value==="")return "—";
+ const n=Number(value);
+ return Number.isFinite(n)?n.toLocaleString("en-US"):"—";
+}
 
-/* Wallet balance is read only from the protected server response.
-   Supported response formats:
-   user.wallet.balance, user.wallet_balance, user.available_balance,
-   or user.balance. Missing values remain "—" and are never shown as zero. */
-function getWalletInfo(user){
- const wallet=user&&user.wallet&&typeof user.wallet==="object"?user.wallet:{};
- let raw;
- if(wallet.balance!==undefined&&wallet.balance!==null&&wallet.balance!=="")raw=wallet.balance;
- else if(user.wallet_balance!==undefined&&user.wallet_balance!==null&&user.wallet_balance!=="")raw=user.wallet_balance;
- else if(user.available_balance!==undefined&&user.available_balance!==null&&user.available_balance!=="")raw=user.available_balance;
- else if(user.balance!==undefined&&user.balance!==null&&user.balance!=="")raw=user.balance;
- else return {available:false,amount:null,currency:"BDT"};
- const amount=Number(raw);
- if(!Number.isFinite(amount))return {available:false,amount:null,currency:"BDT"};
- return {available:true,amount,currency:wallet.currency||user.wallet_currency||user.currency||"BDT"};
+function formatDate(value){
+ if(!value)return "—";
+ const d=new Date(value);
+ return Number.isNaN(d.getTime())?"—":d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"});
 }
-function formatMoney(amount,currency="BDT"){
- const n=Number(amount);if(!Number.isFinite(n))return "—";
- const formatted=n.toLocaleString("en-BD",{minimumFractionDigits:2,maximumFractionDigits:2});
- const code=String(currency||"BDT").toUpperCase();
- return code==="BDT"?"৳ "+formatted:code+" "+formatted;
+
+function getInitials(name){
+ return String(name||"U").trim().split(/\s+/).filter(Boolean).map(p=>p.charAt(0)).join("").slice(0,2).toUpperCase()||"U";
 }
-function showAlert(message,type="error"){const a=$("pageAlert");a.className="alert "+type;a.textContent=message;a.style.display="block"}
-function hideAlert(){const a=$("pageAlert");a.className="alert";a.textContent="";a.style.display="none"}
-function showFatalError(title,message){$("loadingScreen").style.display="none";$("adminApp").hidden=true;$("errorTitle").textContent=title;$("errorMessage").textContent=message;$("errorScreen").style.display="flex"}
-async function fetchWithTimeout(url,options={},timeout=REQUEST_TIMEOUT){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),timeout);try{return await fetch(url,{...options,signal:controller.signal})}finally{clearTimeout(timer)}}
-async function apiRequest(path,options={}){
- const headers={"Authorization":"Bearer "+adminToken,"Accept":"application/json",...(options.headers||{})};
- const response=await fetchWithTimeout(API_BASE+path,{method:options.method||"GET",headers,body:options.body,cache:"no-store"});
- const data=await response.json().catch(()=>({}));
- if(response.status===401){sessionStorage.removeItem(TOKEN_KEY);sessionStorage.removeItem(USER_KEY);window.location.replace("../login.html");throw new Error("Your session has expired.")}
- if(response.status===403)throw new Error("Administrator permission required.");
- if(!response.ok||data.success===false)throw new Error(data.message||("Server request failed. HTTP "+response.status));
- return data;
+
+function normalize(value){
+ return String(value||"").trim().toLowerCase();
 }
-async function initializeAdmin(){
- adminToken=sessionStorage.getItem(TOKEN_KEY)||"";
- if(!adminToken){window.location.replace("../login.html");return}
+
+function userName(user){
+ return user.full_name||user.fullName||user.name||"Unknown User";
+}
+
+function userId(user){
+ return user.user_id||user.member_id||user.id||"";
+}
+
+function userStatus(user){
+ return user.status||user.account_status||"unknown";
+}
+
+function normalizeStatus(value){
+ const s=normalize(value);
+ if(["active","approved"].includes(s))return "Active";
+ if(s==="inactive")return "Inactive";
+ if(["suspended","blocked"].includes(s))return "Suspended";
+ if(s==="pending")return "Pending";
+ return value?String(value):"Unknown";
+}
+
+function roleClass(role){
+ const r=normalize(role);
+ if(r==="partner")return "role partner";
+ if(r==="customer"||r==="user")return "role customer";
+ if(r==="admin")return "role admin";
+ return "role";
+}
+
+function statusClass(value){
+ const s=normalizeStatus(value).toLowerCase();
+ return ["active","inactive","suspended","pending"].includes(s)?"status "+s:"status unknown";
+}
+
+function showAlert(message,type="error"){
+ const a=$("pageAlert");
+ a.className="alert "+type;
+ a.textContent=message;
+ a.style.display="block";
+}
+
+function hideAlert(){
+ const a=$("pageAlert");
+ a.className="alert";
+ a.textContent="";
+ a.style.display="none";
+}
+
+function showFatalError(title,message){
+ $("loadingScreen").style.display="none";
+ $("adminApp").hidden=true;
+ $("errorTitle").textContent=title;
+ $("errorMessage").textContent=message;
+ $("errorScreen").style.display="flex";
+}
+
+async function fetchWithTimeout(url,options={},timeout=REQUEST_TIMEOUT){
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),timeout);
  try{
-  const data=await apiRequest("/auth/me"),user=data.user||data.profile;
-  if(!user)throw new Error("Administrator information was not returned.");
-  if(normalize(user.role)!=="admin"){window.location.replace("../dashboard.html");return}
-  const name=userName(user);$("adminName").textContent=name;$("adminEmail").textContent=user.email||"";$("adminAvatar").textContent=getInitials(name);$("year").textContent=new Date().getFullYear();
-  $("loadingScreen").style.display="none";$("adminApp").hidden=false;
-  await Promise.all([loadStatistics(),loadUsers()]);
- }catch(error){
-  if(error.message.includes("session has expired"))return;
-  if(error.message.includes("Administrator permission")){showFatalError("Access Denied",error.message);return}
-  showFatalError("Unable to Verify Administrator",error.name==="AbortError"?"Server verification timed out. Please try again.":error.message);
+  return await fetch(url,{...options,signal:controller.signal});
+ }finally{
+  clearTimeout(timer);
  }
 }
+
+async function apiRequest(path,options={}){
+ const headers={
+  "Authorization":"Bearer "+adminToken,
+  "Accept":"application/json",
+  ...(options.headers||{})
+ };
+
+ const response=await fetchWithTimeout(API_BASE+path,{
+  method:options.method||"GET",
+  headers,
+  body:options.body,
+  cache:"no-store"
+ });
+
+ const data=await response.json().catch(()=>({}));
+
+ if(response.status===401){
+  sessionStorage.removeItem(TOKEN_KEY);
+  sessionStorage.removeItem(USER_KEY);
+  window.location.replace("../login.html");
+  throw new Error("Your session has expired.");
+ }
+
+ if(response.status===403){
+  throw new Error("Administrator permission required.");
+ }
+
+ if(!response.ok||data.success===false){
+  throw new Error(data.message||("Server request failed. HTTP "+response.status));
+ }
+
+ return data;
+}
+
+async function initializeAdmin(){
+ adminToken=sessionStorage.getItem(TOKEN_KEY)||"";
+
+ if(!adminToken){
+  window.location.replace("../login.html");
+  return;
+ }
+
+ try{
+  const data=await apiRequest("/auth/me");
+  const user=data.user||data.profile;
+
+  if(!user)throw new Error("Administrator information was not returned.");
+
+  if(normalize(user.role)!=="admin"){
+   window.location.replace("../dashboard.html");
+   return;
+  }
+
+  const name=userName(user);
+
+  $("adminName").textContent=name;
+  $("adminEmail").textContent=user.email||"";
+  $("adminAvatar").textContent=getInitials(name);
+  $("year").textContent=new Date().getFullYear();
+
+  $("loadingScreen").style.display="none";
+  $("adminApp").hidden=false;
+
+  await Promise.all([loadStatistics(),loadUsers()]);
+
+ }catch(error){
+  if(error.message.includes("session has expired"))return;
+
+  if(error.message.includes("Administrator permission")){
+   showFatalError("Access Denied",error.message);
+   return;
+  }
+
+  showFatalError(
+   "Unable to Verify Administrator",
+   error.name==="AbortError"?"Server verification timed out. Please try again.":error.message
+  );
+ }
+}
+
 async function loadStatistics(){
  const requestId=++statisticsRequestId;
+
  try{
-  const data=await apiRequest("/admin/users/stats");if(requestId!==statisticsRequestId)return;
+  const data=await apiRequest("/admin/users/stats");
+  if(requestId!==statisticsRequestId)return;
+
   const s=data.stats||data;
+
   $("totalUsers").textContent=formatNumber(s.total_users??s.totalUsers);
   $("activeUsers").textContent=formatNumber(s.active_users??s.activeUsers);
   $("inactiveUsers").textContent=formatNumber(s.inactive_users??s.inactiveUsers);
   $("partnerUsers").textContent=formatNumber(s.total_partners??s.totalPartners);
+
  }catch(error){
   if(error.message.includes("session has expired"))return;
-  if(error.message.includes("Administrator permission")){showFatalError("Access Denied",error.message);return}
+
+  if(error.message.includes("Administrator permission")){
+   showFatalError("Access Denied",error.message);
+   return;
+  }
+
   ["totalUsers","activeUsers","inactiveUsers","partnerUsers"].forEach(id=>$(id).textContent="—");
-  showAlert("User statistics could not be loaded: "+(error.name==="AbortError"?"Request timed out.":error.message));
+
+  showAlert("User statistics could not be loaded: "+(
+   error.name==="AbortError"?"Request timed out.":error.message
+  ));
  }
 }
+
 function buildUsersQuery(){
- const p=new URLSearchParams();p.set("page",String(currentPage));p.set("limit",String(PAGE_SIZE));
- const search=$("searchInput").value.trim(),role=$("roleFilter").value,status=$("statusFilter").value;
- if(search)p.set("search",search);if(role!=="all")p.set("role",role);if(status!=="all")p.set("status",status);return p.toString();
+ const p=new URLSearchParams();
+
+ p.set("page",String(currentPage));
+ p.set("limit",String(PAGE_SIZE));
+
+ const search=$("searchInput").value.trim();
+ const role=$("roleFilter").value;
+ const status=$("statusFilter").value;
+
+ if(search)p.set("search",search);
+ if(role!=="all")p.set("role",role);
+ if(status!=="all")p.set("status",status);
+
+ return p.toString();
 }
+
 async function loadUsers(){
- if(loadingUsers)return;loadingUsers=true;
- const requestId=++usersRequestId,button=$("refreshBtn");button.disabled=true;button.textContent="Loading...";
- $("userTable").replaceChildren();const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=7;td.className="loading-row";td.textContent="Loading users from server...";tr.appendChild(td);$("userTable").appendChild(tr);
- $("emptyState").style.display="none";$("prevBtn").disabled=true;$("nextBtn").disabled=true;
+ if(loadingUsers){
+  pendingUsersReload=true;
+  return;
+ }
+
+ loadingUsers=true;
+
+ const requestId=++usersRequestId;
+ const button=$("refreshBtn");
+
+ button.disabled=true;
+ button.textContent="Loading...";
+
+ $("userTable").replaceChildren();
+
+ const tr=document.createElement("tr");
+ const td=document.createElement("td");
+ td.colSpan=6;
+ td.className="loading-row";
+ td.textContent="Loading users from server...";
+ tr.appendChild(td);
+ $("userTable").appendChild(tr);
+
+ $("emptyState").style.display="none";
+ $("prevBtn").disabled=true;
+ $("nextBtn").disabled=true;
+
  try{
-  const data=await apiRequest("/admin/users?"+buildUsersQuery());if(requestId!==usersRequestId)return;
-  const users=data.users||data.data||[];if(!Array.isArray(users))throw new Error("Invalid users response from server.");
-  const p=data.pagination||{};totalRecords=Number(p.total??data.total??users.length);totalPages=Number(p.totalPages||p.total_pages||Math.max(1,Math.ceil(totalRecords/PAGE_SIZE)));currentPage=Number(p.page||currentPage);
-  if(!Number.isFinite(totalRecords)||totalRecords<0)totalRecords=users.length;if(!Number.isFinite(totalPages)||totalPages<1)totalPages=Math.max(1,Math.ceil(totalRecords/PAGE_SIZE));
+  const data=await apiRequest("/admin/users?"+buildUsersQuery());
+
+  if(requestId!==usersRequestId)return;
+
+  const users=data.users||data.data||[];
+
+  if(!Array.isArray(users)){
+   throw new Error("Invalid users response from server.");
+  }
+
+  const p=data.pagination||{};
+
+  totalRecords=Number(p.total??data.total??users.length);
+  totalPages=Number(
+   p.totalPages||p.total_pages||Math.max(1,Math.ceil(totalRecords/PAGE_SIZE))
+  );
+
+  currentPage=Number(p.page||currentPage);
+
+  if(!Number.isFinite(totalRecords)||totalRecords<0)totalRecords=users.length;
+  if(!Number.isFinite(totalPages)||totalPages<1)totalPages=Math.max(1,Math.ceil(totalRecords/PAGE_SIZE));
+
   renderUsers(users);
-  const start=totalRecords===0?0:(currentPage-1)*PAGE_SIZE+1,end=Math.min(currentPage*PAGE_SIZE,totalRecords);
+
+  const start=totalRecords===0?0:(currentPage-1)*PAGE_SIZE+1;
+  const end=Math.min(currentPage*PAGE_SIZE,totalRecords);
+
   $("resultCount").textContent="Showing "+start+"–"+end+" of "+formatNumber(totalRecords)+" users";
-  $("prevBtn").disabled=currentPage<=1;$("nextBtn").disabled=currentPage>=totalPages||users.length===0;
-  $("serverBadge").textContent="● LIVE SERVER DATA";$("serverBadge").classList.remove("offline");
+
+  $("prevBtn").disabled=currentPage<=1;
+  $("nextBtn").disabled=currentPage>=totalPages||users.length===0;
+
+  $("serverBadge").textContent="● LIVE SERVER DATA";
+  $("serverBadge").classList.remove("offline");
+
  }catch(error){
-  if(requestId!==usersRequestId)return;if(error.message.includes("session has expired"))return;
-  if(error.message.includes("Administrator permission")){showFatalError("Access Denied",error.message);return}
-  $("serverBadge").textContent="● SERVER DATA UNAVAILABLE";$("serverBadge").classList.add("offline");
-  $("userTable").replaceChildren();const row=document.createElement("tr"),cell=document.createElement("td");cell.colSpan=7;cell.className="loading-row";cell.textContent="Unable to load users. Please refresh and try again.";row.appendChild(cell);$("userTable").appendChild(row);
+  if(requestId!==usersRequestId)return;
+  if(error.message.includes("session has expired"))return;
+
+  if(error.message.includes("Administrator permission")){
+   showFatalError("Access Denied",error.message);
+   return;
+  }
+
+  $("serverBadge").textContent="● SERVER DATA UNAVAILABLE";
+  $("serverBadge").classList.add("offline");
+
+  $("userTable").replaceChildren();
+
+  const row=document.createElement("tr");
+  const cell=document.createElement("td");
+
+  cell.colSpan=6;
+  cell.className="loading-row";
+  cell.textContent="Unable to load users. Please refresh and try again.";
+
+  row.appendChild(cell);
+  $("userTable").appendChild(row);
+
   $("resultCount").textContent="User data unavailable";
-  showAlert(error.name==="AbortError"?"The server took too long to respond. Please refresh and try again.":error.message);console.error("Users API error:",error);
- }finally{if(requestId===usersRequestId){loadingUsers=false;button.disabled=false;button.textContent="↻ Refresh"}}
+
+  showAlert(
+   error.name==="AbortError"
+    ?"The server took too long to respond. Please refresh and try again."
+    :error.message
+  );
+
+  console.error("Users API error:",error);
+
+ }finally{
+  if(requestId===usersRequestId){
+   loadingUsers=false;
+   button.disabled=false;
+   button.textContent="↻ Refresh";
+
+   if(pendingUsersReload){
+    pendingUsersReload=false;
+    loadUsers();
+   }
+  }
+ }
 }
-function addCell(row,text){const td=document.createElement("td");td.textContent=text;row.appendChild(td);return td}
+
+function addCell(row,text){
+ const td=document.createElement("td");
+ td.textContent=text;
+ row.appendChild(td);
+ return td;
+}
+
 function renderUsers(users){
- const table=$("userTable");table.replaceChildren();if(!users.length){$("emptyState").style.display="block";return}$("emptyState").style.display="none";
+ const table=$("userTable");
+ table.replaceChildren();
+
+ if(!users.length){
+  $("emptyState").style.display="block";
+  return;
+ }
+
+ $("emptyState").style.display="none";
+
  users.forEach(user=>{
-  const row=document.createElement("tr"),name=userName(user),id=userId(user),role=user.role||"Customer",status=userStatus(user),wallet=getWalletInfo(user);
-  const userCell=document.createElement("td"),wrap=document.createElement("div");wrap.className="user-cell";
-  const avatar=document.createElement("div");avatar.className="user-avatar";avatar.textContent=getInitials(name);
-  const nameWrap=document.createElement("div"),nameEl=document.createElement("span");nameEl.className="user-name";nameEl.textContent=name;
-  const email=document.createElement("span");email.className="user-email";email.textContent=user.email||"—";nameWrap.append(nameEl,email);wrap.append(avatar,nameWrap);userCell.appendChild(wrap);row.appendChild(userCell);
+  const row=document.createElement("tr");
+  const name=userName(user);
+  const id=userId(user);
+  const role=user.role||"Customer";
+  const status=userStatus(user);
+
+  const userCell=document.createElement("td");
+  const wrap=document.createElement("div");
+  wrap.className="user-cell";
+
+  const avatar=document.createElement("div");
+  avatar.className="user-avatar";
+  avatar.textContent=getInitials(name);
+
+  const nameWrap=document.createElement("div");
+
+  const nameEl=document.createElement("span");
+  nameEl.className="user-name";
+  nameEl.textContent=name;
+
+  const email=document.createElement("span");
+  email.className="user-email";
+  email.textContent=user.email||"—";
+
+  nameWrap.append(nameEl,email);
+  wrap.append(avatar,nameWrap);
+  userCell.appendChild(wrap);
+  row.appendChild(userCell);
+
   addCell(row,String(id||"—"));
-  const roleCell=addCell(row,""),roleBadge=document.createElement("span");roleBadge.className=roleClass(role);roleBadge.textContent=String(role);roleCell.appendChild(roleBadge);
-  const balanceCell=addCell(row,wallet.available?formatMoney(wallet.amount,wallet.currency):"—");balanceCell.className="balance-cell"+(wallet.available?"":" balance-missing");balanceCell.title=wallet.available?"Server-provided wallet balance":"Wallet balance was not included in the API response";
-  addCell(row,formatDate(user.created_at||user.registered_at||user.createdAt));
-  const statusCell=addCell(row,""),statusBadge=document.createElement("span");statusBadge.className=statusClass(status);statusBadge.textContent=normalizeStatus(status);statusCell.appendChild(statusBadge);
-  const actionCell=addCell(row,""),view=document.createElement("button");view.type="button";view.className="action-btn";view.textContent="View Details";view.disabled=!id;view.addEventListener("click",()=>showDetails(id));actionCell.appendChild(view);
+
+  const roleCell=addCell(row,"");
+  const roleBadge=document.createElement("span");
+  roleBadge.className=roleClass(role);
+  roleBadge.textContent=String(role);
+  roleCell.appendChild(roleBadge);
+
+  addCell(row,formatDate(user.created_at));
+
+  const statusCell=addCell(row,"");
+  const statusBadge=document.createElement("span");
+  statusBadge.className=statusClass(status);
+  statusBadge.textContent=normalizeStatus(status);
+  statusCell.appendChild(statusBadge);
+
+  const actionCell=addCell(row,"");
+  const view=document.createElement("button");
+
+  view.type="button";
+  view.className="action-btn";
+  view.textContent="View Details";
+  view.disabled=!id;
+  view.addEventListener("click",()=>showDetails(id));
+
+  actionCell.appendChild(view);
   table.appendChild(row);
  });
 }
-function appendDetail(details,label,value,extraClass=""){
+
+function appendDetail(details,label,value){
  if(value===null||value===undefined||value==="")return;
- const row=document.createElement("div");row.className="detail-row "+extraClass;
- const l=document.createElement("span"),v=document.createElement("strong");l.textContent=label;v.textContent=String(value);row.append(l,v);details.appendChild(row);
+
+ const row=document.createElement("div");
+ row.className="detail-row";
+
+ const l=document.createElement("span");
+ const v=document.createElement("strong");
+
+ l.textContent=label;
+ v.textContent=String(value);
+
+ row.append(l,v);
+ details.appendChild(row);
 }
+
 async function showDetails(id){
- if(!id)return;const requestId=++detailsRequestId,modal=$("userModal"),details=$("userDetails");modal.classList.add("show");details.replaceChildren();
- const loading=document.createElement("div");loading.className="modal-loading";loading.textContent="Loading user information...";details.appendChild(loading);
+ if(!id)return;
+
+ const requestId=++detailsRequestId;
+ const modal=$("userModal");
+ const details=$("userDetails");
+
+ modal.classList.add("show");
+ details.replaceChildren();
+
+ const loading=document.createElement("div");
+ loading.className="modal-loading";
+ loading.textContent="Loading user information...";
+ details.appendChild(loading);
+
  try{
-  const data=await apiRequest("/admin/users/"+encodeURIComponent(id));if(requestId!==detailsRequestId)return;
-  const user=data.user||data.profile||data;if(!user||typeof user!=="object")throw new Error("User information not found.");
+  const data=await apiRequest("/admin/users/"+encodeURIComponent(id));
+
+  if(requestId!==detailsRequestId)return;
+
+  const user=data.user||data.profile||data;
+
+  if(!user||typeof user!=="object"){
+   throw new Error("User information not found.");
+  }
+
   details.replaceChildren();
-  const wallet=getWalletInfo(user);
+
   const fields=[
-   ["Full Name",user.full_name||user.fullName||user.name],["User ID",user.user_id||user.member_id||user.id],
-   ["Email",user.email],["Phone",user.phone||user.phone_number],["Role",user.role],
-   ["Account Status",normalizeStatus(user.status||user.account_status)],["Registration Date",formatDate(user.created_at||user.registered_at)],
-   ["Updated Date",formatDate(user.updated_at)],["Referral Code",user.referral_code],["Sponsor ID",user.sponsor_id],
-   ["Country",user.country],["Address",user.address]
+   ["Full Name",user.full_name],
+   ["User ID",user.user_id||user.id],
+   ["Email",user.email],
+   ["Role",user.role],
+   ["Account Status",normalizeStatus(user.status)],
+   ["Sponsor ID",user.sponsor_id],
+   ["Partner Activated At",formatDate(user.partner_activated_at)],
+   ["Registration Date",formatDate(user.created_at)],
+   ["Updated Date",formatDate(user.updated_at)]
   ];
+
   fields.forEach(([label,value])=>appendDetail(details,label,value));
-  appendDetail(details,"Wallet Balance",wallet.available?formatMoney(wallet.amount,wallet.currency):"—","balance-detail");
-  if(!details.children.length){const empty=document.createElement("div");empty.className="modal-loading";empty.textContent="No additional user details available.";details.appendChild(empty)}
+
+  if(!details.children.length){
+   const empty=document.createElement("div");
+   empty.className="modal-loading";
+   empty.textContent="No additional user details available.";
+   details.appendChild(empty);
+  }
+
  }catch(error){
-  if(requestId!==detailsRequestId)return;details.replaceChildren();const message=document.createElement("div");message.className="modal-loading";message.textContent=error.name==="AbortError"?"User details request timed out.":error.message;details.appendChild(message);
+  if(requestId!==detailsRequestId)return;
+
+  details.replaceChildren();
+
+  const message=document.createElement("div");
+  message.className="modal-loading";
+  message.textContent=error.name==="AbortError"
+   ?"User details request timed out."
+   :error.message;
+
+  details.appendChild(message);
  }
 }
-function applyFilters(){currentPage=1;loadUsers()}
-$("searchBtn").addEventListener("click",()=>{clearTimeout(searchTimer);applyFilters()});
-$("searchInput").addEventListener("keydown",e=>{if(e.key==="Enter"){clearTimeout(searchTimer);applyFilters()}});
-$("searchInput").addEventListener("input",()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>{currentPage=1;loadUsers()},500)});
-$("roleFilter").addEventListener("change",applyFilters);$("statusFilter").addEventListener("change",applyFilters);
-$("prevBtn").addEventListener("click",()=>{if(currentPage>1){currentPage--;loadUsers()}});
-$("nextBtn").addEventListener("click",()=>{if(currentPage<totalPages){currentPage++;loadUsers()}});
-$("refreshBtn").addEventListener("click",async()=>{hideAlert();await Promise.all([loadStatistics(),loadUsers()])});
-function closeModal(){$("userModal").classList.remove("show");detailsRequestId++}
+
+function applyFilters(){
+ currentPage=1;
+ hideAlert();
+ loadUsers();
+}
+
+$("searchBtn").addEventListener("click",()=>{
+ clearTimeout(searchTimer);
+ applyFilters();
+});
+
+$("searchInput").addEventListener("keydown",e=>{
+ if(e.key==="Enter"){
+  clearTimeout(searchTimer);
+  applyFilters();
+ }
+});
+
+$("searchInput").addEventListener("input",()=>{
+ clearTimeout(searchTimer);
+ searchTimer=setTimeout(()=>{
+  currentPage=1;
+  loadUsers();
+ },500);
+});
+
+$("roleFilter").addEventListener("change",applyFilters);
+$("statusFilter").addEventListener("change",applyFilters);
+
+$("prevBtn").addEventListener("click",()=>{
+ if(currentPage>1){
+  currentPage--;
+  loadUsers();
+ }
+});
+
+$("nextBtn").addEventListener("click",()=>{
+ if(currentPage<totalPages){
+  currentPage++;
+  loadUsers();
+ }
+});
+
+$("refreshBtn").addEventListener("click",async()=>{
+ hideAlert();
+ await Promise.all([loadStatistics(),loadUsers()]);
+});
+
+function closeModal(){
+ $("userModal").classList.remove("show");
+ detailsRequestId++;
+}
+
 $("closeModal").addEventListener("click",closeModal);
-$("userModal").addEventListener("click",e=>{if(e.target===$("userModal"))closeModal()});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
-$("menuBtn").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
-document.querySelectorAll(".sidebar a").forEach(link=>link.addEventListener("click",()=>$("sidebar").classList.remove("open")));
-document.addEventListener("click",e=>{if(window.innerWidth<=850&&$("sidebar").classList.contains("open")&&!$("sidebar").contains(e.target)&&!$("menuBtn").contains(e.target))$("sidebar").classList.remove("open")});
-$("logoutBtn").addEventListener("click",()=>{sessionStorage.removeItem(TOKEN_KEY);sessionStorage.removeItem(USER_KEY);window.location.replace("../login.html")});
-$("retryBtn").addEventListener("click",()=>location.reload());
+
+$("userModal").addEventListener("click",e=>{
+ if(e.target===$("userModal"))closeModal();
+});
+
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape")closeModal();
+});
+
+$("menuBtn").addEventListener("click",()=>{
+ $("sidebar").classList.toggle("open");
+});
+
+document.querySelectorAll(".sidebar a").forEach(link=>{
+ link.addEventListener("click",()=>{
+  $("sidebar").classList.remove("open");
+ });
+});
+
+document.addEventListener("click",e=>{
+ if(
+  window.innerWidth<=850&&
+  $("sidebar").classList.contains("open")&&
+  !$("sidebar").contains(e.target)&&
+  !$("menuBtn").contains(e.target)
+ ){
+  $("sidebar").classList.remove("open");
+ }
+});
+
+$("logoutBtn").addEventListener("click",()=>{
+ sessionStorage.removeItem(TOKEN_KEY);
+ sessionStorage.removeItem(USER_KEY);
+ window.location.replace("../login.html");
+});
+
+$("retryBtn").addEventListener("click",()=>{
+ location.reload();
+});
+
 initializeAdmin();
 </script>
 </body>
