@@ -1413,7 +1413,7 @@ export async function handlePushRoutes(
 
   if (
     path === "/api/push/messages" &&
-    method === "POST'
+    method === "POST''
   ) {
     return createDraft(
       request,
