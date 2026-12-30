@@ -4,449 +4,521 @@
 /*
 =====================================================
  RUBALIA NETWORK
- ADMIN LIVE PUSH NOTIFICATION POPUP
+ FIREBASE PUSH NOTIFICATION CLIENT
 =====================================================
- Listens for:
- rubalia:push-received
 
- Displays notifications while the Admin Dashboard
- is open in the foreground.
+Android:
+- Receives Firebase Cloud Messaging notifications.
+- Registers device token with Cloudflare Worker.
+- Dispatches rubalia:push-received event.
+- Connects with admin/admin-live-notifications.js.
+
+Backend:
+Cloudflare Workers + D1
+
 =====================================================
 */
 
-(function RubaliaAdminLiveNotifications() {
+(async function RubaliaPushNotifications() {
 
-  const STYLE_ID = "rubalia-admin-live-notification-style";
-  const ROOT_ID = "rubalia-admin-live-notification-root";
+  const API_BASE =
+    "https://rubalia-network-api.rubalialml.workers.dev/api";
 
-  let notificationCount = 0;
-  let audioContext = null;
+  const WEBSITE_URL =
+    "https://rubalia.github.io/Rubalia/";
 
-  /* -----------------------------------------------
-     CREATE STYLES
-  ----------------------------------------------- */
+  const TOKEN_KEY = "rubalia_token";
 
-  function addStyles() {
-
-    if (document.getElementById(STYLE_ID)) return;
-
-    const style = document.createElement("style");
-    style.id = STYLE_ID;
-
-    style.textContent = `
-      #${ROOT_ID}{
-        position:fixed;
-        top:76px;
-        right:16px;
-        z-index:99999;
-        width:min(370px,calc(100vw - 24px));
-        pointer-events:none;
-      }
-
-      .rubalia-live-popup{
-        pointer-events:auto;
-        background:#ffffff;
-        border:1px solid #e4e9f0;
-        border-left:4px solid #d6ad55;
-        border-radius:12px;
-        box-shadow:0 12px 35px rgba(7,26,53,.18);
-        margin-bottom:10px;
-        overflow:hidden;
-        animation:rubaliaPopupIn .25s ease;
-      }
-
-      .rubalia-live-popup-head{
-        display:flex;
-        align-items:center;
-        gap:10px;
-        padding:12px 13px 9px;
-      }
-
-      .rubalia-live-popup-icon{
-        width:37px;
-        height:37px;
-        flex-shrink:0;
-        display:grid;
-        place-items:center;
-        border-radius:10px;
-        background:#071a35;
-        color:#d6ad55;
-        font-size:19px;
-      }
-
-      .rubalia-live-popup-heading{
-        min-width:0;
-        flex:1;
-      }
-
-      .rubalia-live-popup-heading strong{
-        display:block;
-        color:#071a35;
-        font-size:12px;
-        line-height:1.4;
-        overflow-wrap:anywhere;
-      }
-
-      .rubalia-live-popup-heading small{
-        display:block;
-        color:#8793a5;
-        font-size:9px;
-        margin-top:3px;
-      }
-
-      .rubalia-live-popup-close{
-        width:27px;
-        height:27px;
-        border:0;
-        border-radius:7px;
-        background:#f1f4f8;
-        color:#68768a;
-        font-size:17px;
-        cursor:pointer;
-        flex-shrink:0;
-      }
-
-      .rubalia-live-popup-message{
-        padding:0 13px 12px 60px;
-        color:#526176;
-        font-size:11px;
-        line-height:1.6;
-        overflow-wrap:anywhere;
-        white-space:pre-wrap;
-      }
-
-      .rubalia-live-popup-actions{
-        display:flex;
-        justify-content:flex-end;
-        gap:7px;
-        padding:9px 12px;
-        border-top:1px solid #edf0f5;
-        background:#fafbfd;
-      }
-
-      .rubalia-live-popup-action{
-        border:0;
-        border-radius:7px;
-        padding:8px 11px;
-        font-size:10px;
-        font-weight:bold;
-        cursor:pointer;
-      }
-
-      .rubalia-live-popup-open{
-        background:#071a35;
-        color:#ffffff;
-      }
-
-      .rubalia-live-popup-dismiss{
-        background:#edf1f6;
-        color:#526176;
-      }
-
-      @keyframes rubaliaPopupIn{
-        from{
-          opacity:0;
-          transform:translateY(-10px);
-        }
-        to{
-          opacity:1;
-          transform:translateY(0);
-        }
-      }
-
-      @media(max-width:480px){
-        #${ROOT_ID}{
-          top:65px;
-          right:8px;
-          width:calc(100vw - 16px);
-        }
-      }
-
-      @media(prefers-reduced-motion:reduce){
-        .rubalia-live-popup{
-          animation:none;
-        }
-      }
-    `;
-
-    document.head.appendChild(style);
-  }
+  let PushNotifications = null;
+  let currentFCMToken = null;
+  let initialized = false;
+  let listenersRegistered = false;
+  let initializing = false;
 
   /* -----------------------------------------------
-     CREATE POPUP ROOT
+     AUTH TOKEN
   ----------------------------------------------- */
 
-  function getRoot() {
-
-    let root = document.getElementById(ROOT_ID);
-
-    if (!root) {
-      root = document.createElement("div");
-      root.id = ROOT_ID;
-      root.setAttribute("aria-live", "polite");
-      root.setAttribute("aria-relevant", "additions");
-      document.body.appendChild(root);
-    }
-
-    return root;
-  }
-
-  /* -----------------------------------------------
-     SAFE URL
-  ----------------------------------------------- */
-
-  function getSafeLink(notification) {
-
-    const raw =
-      notification?.data?.url ||
-      notification?.data?.link ||
-      notification?.notification?.data?.url ||
-      notification?.link ||
-      "";
-
-    if (typeof raw !== "string" || !raw.trim()) {
-      return "";
-    }
-
+  function getAuthToken() {
     try {
-
-      const url = new URL(raw, location.origin);
-
-      if (url.protocol !== "https:" && url.origin !== location.origin) {
-        return "";
-      }
-
-      return url.href;
-
+      return (
+        localStorage.getItem(TOKEN_KEY) ||
+        sessionStorage.getItem(TOKEN_KEY) ||
+        ""
+      );
     } catch (error) {
+      console.error(
+        "[Rubalia Push] Token access failed:",
+        error
+      );
+
       return "";
     }
   }
 
   /* -----------------------------------------------
-     EXTRACT NOTIFICATION CONTENT
+     API REQUEST
   ----------------------------------------------- */
 
-  function extractNotification(notification) {
+  async function apiRequest(endpoint, options = {}) {
 
-    const data =
-      notification?.notification ||
-      notification?.data ||
-      notification ||
-      {};
+    const authToken = getAuthToken();
 
-    const title =
-      data.title ||
-      notification?.title ||
-      "RUBALIA NETWORK";
+    if (!authToken) {
+      throw new Error(
+        "Login required to register this device."
+      );
+    }
 
-    const message =
-      data.body ||
-      data.message ||
-      notification?.body ||
-      notification?.message ||
-      "You have received a new notification.";
+    const response = await fetch(
+      API_BASE + endpoint,
+      {
+        ...options,
 
-    return {
-      title: String(title).slice(0, 200),
-      message: String(message).slice(0, 1000),
-      link: getSafeLink(notification)
-    };
+        headers: {
+          "Authorization": "Bearer " + authToken,
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          ...(options.headers || {})
+        },
+
+        cache: "no-store"
+      }
+    );
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok || data.success === false) {
+      throw new Error(
+        data.message ||
+        "Push registration request failed."
+      );
+    }
+
+    return data;
   }
 
   /* -----------------------------------------------
-     OPTIONAL NOTIFICATION SOUND
+     REGISTER ANDROID DEVICE TOKEN
   ----------------------------------------------- */
 
-  function playNotificationSound() {
+  async function registerDeviceToken(token) {
+
+    if (
+      typeof token !== "string" ||
+      token.length < 50 ||
+      token.length > 4096
+    ) {
+      throw new Error("Invalid Firebase device token.");
+    }
+
+    const result = await apiRequest(
+      "/push/device-token",
+      {
+        method: "POST",
+
+        body: JSON.stringify({
+          token: token,
+          platform: "android",
+          deviceInfo: "RUBALIA NETWORK Android App"
+        })
+      }
+    );
+
+    currentFCMToken = token;
 
     try {
-
-      const AudioContextClass =
-        window.AudioContext || window.webkitAudioContext;
-
-      if (!AudioContextClass) return;
-
-      if (!audioContext) {
-        audioContext = new AudioContextClass();
-      }
-
-      if (audioContext.state === "suspended") {
-        audioContext.resume().catch(() => {});
-      }
-
-      const oscillator = audioContext.createOscillator();
-      const gain = audioContext.createGain();
-
-      oscillator.type = "sine";
-      oscillator.frequency.value = 880;
-
-      gain.gain.setValueAtTime(
-        0.0001,
-        audioContext.currentTime
+      localStorage.setItem(
+        "rubalia_fcm_registered",
+        "true"
       );
 
-      gain.gain.exponentialRampToValueAtTime(
-        0.08,
-        audioContext.currentTime + 0.02
+      localStorage.setItem(
+        "rubalia_fcm_registered_at",
+        new Date().toISOString()
       );
+    } catch (_) {}
 
-      gain.gain.exponentialRampToValueAtTime(
-        0.0001,
-        audioContext.currentTime + 0.22
-      );
-
-      oscillator.connect(gain);
-      gain.connect(audioContext.destination);
-
-      oscillator.start();
-      oscillator.stop(audioContext.currentTime + 0.23);
-
-    } catch (error) {
-      // Sound is optional. Popup still works.
-    }
-  }
-
-  /* -----------------------------------------------
-     CREATE ONE POPUP
-  ----------------------------------------------- */
-
-  function showPopup(notification) {
-
-    addStyles();
-
-    const root = getRoot();
-    const content = extractNotification(notification);
-
-    notificationCount++;
-
-    const card = document.createElement("section");
-    card.className = "rubalia-live-popup";
-
-    const header = document.createElement("div");
-    header.className = "rubalia-live-popup-head";
-
-    const icon = document.createElement("div");
-    icon.className = "rubalia-live-popup-icon";
-    icon.textContent = "R";
-
-    const heading = document.createElement("div");
-    heading.className = "rubalia-live-popup-heading";
-
-    const title = document.createElement("strong");
-    title.textContent = content.title;
-
-    const time = document.createElement("small");
-    time.textContent = "RUBALIA NETWORK · Just now";
-
-    heading.append(title, time);
-
-    const close = document.createElement("button");
-    close.type = "button";
-    close.className = "rubalia-live-popup-close";
-    close.textContent = "×";
-    close.setAttribute("aria-label", "Close notification");
-
-    close.addEventListener("click", () => {
-      card.remove();
-    });
-
-    header.append(icon, heading, close);
-
-    const message = document.createElement("div");
-    message.className = "rubalia-live-popup-message";
-    message.textContent = content.message;
-
-    const actions = document.createElement("div");
-    actions.className = "rubalia-live-popup-actions";
-
-    const dismiss = document.createElement("button");
-    dismiss.type = "button";
-    dismiss.className =
-      "rubalia-live-popup-action rubalia-live-popup-dismiss";
-    dismiss.textContent = "Dismiss";
-
-    dismiss.addEventListener("click", () => {
-      card.remove();
-    });
-
-    actions.appendChild(dismiss);
-
-    if (content.link) {
-
-      const open = document.createElement("button");
-
-      open.type = "button";
-      open.className =
-        "rubalia-live-popup-action rubalia-live-popup-open";
-
-      open.textContent = "Open";
-
-      open.addEventListener("click", () => {
-        window.location.href = content.link;
-      });
-
-      actions.appendChild(open);
-    }
-
-    card.append(header, message, actions);
-
-    root.prepend(card);
-
-    // Keep only the latest 5 visible popups.
-    while (root.children.length > 5) {
-      root.lastElementChild.remove();
-    }
-
-    playNotificationSound();
-
-    // Automatically close after 12 seconds.
-    window.setTimeout(() => {
-      if (card.isConnected) {
-        card.remove();
-      }
-    }, 12000);
+    console.log(
+      "[Rubalia Push] Device registered with Cloudflare Worker."
+    );
 
     window.dispatchEvent(
-      new CustomEvent("rubalia:admin-popup-shown", {
+      new CustomEvent("rubalia:push-registered", {
         detail: {
-          count: notificationCount,
-          title: content.title
+          success: true,
+          platform: "android"
         }
+      })
+    );
+
+    return result;
+  }
+
+  /* -----------------------------------------------
+     REMOVE ANDROID DEVICE TOKEN
+  ----------------------------------------------- */
+
+  async function removeDeviceToken() {
+
+    if (!currentFCMToken) {
+      console.warn(
+        "[Rubalia Push] No current FCM token available."
+      );
+
+      return;
+    }
+
+    try {
+
+      await apiRequest(
+        "/push/device-token",
+        {
+          method: "DELETE",
+
+          body: JSON.stringify({
+            token: currentFCMToken
+          })
+        }
+      );
+
+      currentFCMToken = null;
+
+      try {
+        localStorage.removeItem(
+          "rubalia_fcm_registered"
+        );
+
+        localStorage.removeItem(
+          "rubalia_fcm_registered_at"
+        );
+      } catch (_) {}
+
+      console.log(
+        "[Rubalia Push] Device token removed."
+      );
+
+    } catch (error) {
+
+      console.error(
+        "[Rubalia Push] Device removal failed:",
+        error.message
+      );
+
+      throw error;
+    }
+  }
+
+  /* -----------------------------------------------
+     RECEIVE FOREGROUND NOTIFICATION
+  ----------------------------------------------- */
+
+  function handleNotificationReceived(notification) {
+
+    if (!notification) return;
+
+    console.log(
+      "[Rubalia Push] Notification received:",
+      notification
+    );
+
+    /*
+     * This event is consumed by:
+     * admin/admin-live-notifications.js
+     */
+
+    window.dispatchEvent(
+      new CustomEvent("rubalia:push-received", {
+        detail: notification
       })
     );
   }
 
   /* -----------------------------------------------
-     LISTEN FOR FIREBASE PUSH EVENTS
+     SAFE NOTIFICATION URL
   ----------------------------------------------- */
 
-  function initialize() {
+  function getSafeNotificationURL(value) {
 
-    if (window.__rubaliaAdminPopupInitialized) {
+    if (typeof value !== "string" || !value.trim()) {
+      return WEBSITE_URL;
+    }
+
+    try {
+
+      const url = new URL(value);
+
+      if (
+        url.protocol === "https:" &&
+        url.origin === "https://rubalia.github.io" &&
+        url.pathname.startsWith("/Rubalia/")
+      ) {
+        return url.href;
+      }
+
+    } catch (_) {}
+
+    return WEBSITE_URL;
+  }
+
+  /* -----------------------------------------------
+     NOTIFICATION CLICK
+  ----------------------------------------------- */
+
+  function handleNotificationAction(action) {
+
+    console.log(
+      "[Rubalia Push] Notification opened:",
+      action
+    );
+
+    const notification =
+      action?.notification || {};
+
+    const targetURL = getSafeNotificationURL(
+      notification?.data?.url ||
+      notification?.data?.link ||
+      notification?.data?.notification_link
+    );
+
+    window.location.href = targetURL;
+  }
+
+  /* -----------------------------------------------
+     INITIALIZE PUSH NOTIFICATIONS
+  ----------------------------------------------- */
+
+  async function initialize() {
+
+    if (initialized || initializing) {
       return;
     }
 
-    window.__rubaliaAdminPopupInitialized = true;
+    if (!getAuthToken()) {
+      console.log(
+        "[Rubalia Push] Waiting for login."
+      );
 
-    addStyles();
-    getRoot();
+      return;
+    }
 
-    window.addEventListener(
-      "rubalia:push-received",
-      event => {
+    initializing = true;
 
-        if (!event.detail) return;
+    try {
 
-        showPopup(event.detail);
+      const coreModule = await import(
+        "https://esm.sh/@capacitor/core@7.4.3"
+      );
 
+      const Capacitor = coreModule.Capacitor;
+      const registerPlugin = coreModule.registerPlugin;
+
+      if (
+        !Capacitor ||
+        !Capacitor.isNativePlatform()
+      ) {
+        console.log(
+          "[Rubalia Push] Native app required."
+        );
+
+        return;
       }
-    );
 
-    console.log(
-      "RUBALIA Admin Live Notification Popup initialized."
-    );
+      if (Capacitor.getPlatform() !== "android") {
+        console.log(
+          "[Rubalia Push] Android platform required."
+        );
+
+        return;
+      }
+
+      PushNotifications =
+        registerPlugin("PushNotifications");
+
+      /* -------------------------------------------
+         REGISTER EVENT LISTENERS
+      ------------------------------------------- */
+
+      if (!listenersRegistered) {
+
+        await PushNotifications.addListener(
+          "registration",
+          async data => {
+
+            if (!data?.value) {
+              console.error(
+                "[Rubalia Push] Empty FCM token."
+              );
+
+              return;
+            }
+
+            try {
+
+              await registerDeviceToken(data.value);
+
+            } catch (error) {
+
+              console.error(
+                "[Rubalia Push] Token registration failed:",
+                error.message
+              );
+
+              window.dispatchEvent(
+                new CustomEvent("rubalia:push-error", {
+                  detail: {
+                    message: error.message
+                  }
+                })
+              );
+            }
+          }
+        );
+
+        await PushNotifications.addListener(
+          "registrationError",
+          error => {
+
+            console.error(
+              "[Rubalia Push] Registration error:",
+              error
+            );
+
+            window.dispatchEvent(
+              new CustomEvent("rubalia:push-error", {
+                detail: {
+                  message:
+                    error?.message ||
+                    "Firebase registration failed."
+                }
+              })
+            );
+          }
+        );
+
+        await PushNotifications.addListener(
+          "pushNotificationReceived",
+          handleNotificationReceived
+        );
+
+        await PushNotifications.addListener(
+          "pushNotificationActionPerformed",
+          handleNotificationAction
+        );
+
+        listenersRegistered = true;
+      }
+
+      /* -------------------------------------------
+         ANDROID NOTIFICATION CHANNEL
+      ------------------------------------------- */
+
+      try {
+
+        await PushNotifications.createChannel({
+          id: "rubalia_general",
+          name: "Rubalia Notifications",
+
+          description:
+            "Orders, payments, wallet and system notifications",
+
+          importance: 5,
+          visibility: 1,
+          sound: "default",
+          vibration: true
+        });
+
+      } catch (error) {
+
+        console.warn(
+          "[Rubalia Push] Notification channel:",
+          error.message
+        );
+      }
+
+      /* -------------------------------------------
+         PERMISSION
+      ------------------------------------------- */
+
+      const permission =
+        await PushNotifications.checkPermissions();
+
+      let receivePermission = permission.receive;
+
+      if (receivePermission !== "granted") {
+
+        const requested =
+          await PushNotifications.requestPermissions();
+
+        receivePermission = requested.receive;
+      }
+
+      if (receivePermission !== "granted") {
+
+        console.warn(
+          "[Rubalia Push] Notification permission denied."
+        );
+
+        window.dispatchEvent(
+          new CustomEvent(
+            "rubalia:push-permission-denied"
+          )
+        );
+
+        return;
+      }
+
+      initialized = true;
+
+      await PushNotifications.register();
+
+      console.log(
+        "[Rubalia Push] Firebase registration requested."
+      );
+
+    } catch (error) {
+
+      console.error(
+        "[Rubalia Push] Initialization failed:",
+        error
+      );
+
+      window.dispatchEvent(
+        new CustomEvent("rubalia:push-error", {
+          detail: {
+            message:
+              error?.message ||
+              "Push initialization failed."
+          }
+        })
+      );
+
+    } finally {
+
+      initializing = false;
+
+    }
   }
+
+  /* -----------------------------------------------
+     PUBLIC API
+  ----------------------------------------------- */
+
+  window.RubaliaPush = {
+
+    initialize,
+
+    removeDeviceToken,
+
+    getCurrentToken() {
+      return currentFCMToken;
+    },
+
+    isInitialized() {
+      return initialized;
+    }
+
+  };
 
   /* -----------------------------------------------
      START
