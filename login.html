@@ -90,6 +90,7 @@ a{text-decoration:none}
  background:#fff;color:var(--text);
  display:flex;align-items:center;justify-content:center;gap:10px
 }
+.google-btn:active{background:#f7f8fa}
 .google-icon{font-size:19px;font-weight:900;color:#4285f4}
 .login-btn:disabled,.google-btn:disabled{opacity:.6;cursor:wait}
 .divider{
@@ -119,6 +120,8 @@ a{text-decoration:none}
  *,*::before,*::after{animation:none!important;transition:none!important}
 }
 </style>
+
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 
 <body>
@@ -197,29 +200,12 @@ a{text-decoration:none}
 <div class="footer">© <span id="year"></span> RUBALIA NETWORK</div>
 </main>
 
-<script type="module">
+<script>
 "use strict";
 
-import { initializeApp }
- from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
-
-import {
- getAuth,
- GoogleAuthProvider,
- signInWithPopup,
- signOut
-} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-
-/* RUBALIA FIREBASE WEB CONFIGURATION */
-const firebaseConfig = {
- apiKey: "AIzaSyAIzge_NxJFFDROEPby8xpeCZ15_E8Va0",
- authDomain: "rubalianetwork.firebaseapp.com",
- projectId: "rubalianetwork",
- storageBucket: "rubalianetwork.firebasestorage.app",
- messagingSenderId: "1051801348543",
- appId: "1:1051801348543:web:828cfca9226de7ab65990a",
- measurementId: "G-0Z9J3YF1FT"
-};
+/* GOOGLE WEB OAUTH CLIENT */
+const GOOGLE_CLIENT_ID =
+ "1051801348543-retvtoqdq1vhofg6n6t0fej60eusg3rd.apps.googleusercontent.com";
 
 /* CLOUDFLARE WORKER API */
 const API_BASE =
@@ -233,14 +219,6 @@ const INACTIVITY_LIMIT = 24 * 60 * 60 * 1000;
 
 const $ = id => document.getElementById(id);
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const googleProvider = new GoogleAuthProvider();
-
-googleProvider.setCustomParameters({
- prompt: "select_account"
-});
-
 const form = $("loginForm");
 const emailInput = $("email");
 const passwordInput = $("password");
@@ -251,6 +229,8 @@ const message = $("message");
 
 let emailBusy = false;
 let googleBusy = false;
+let googleIntent = null;
+let googlePromptTimer = null;
 
 $("year").textContent = new Date().getFullYear();
 
@@ -378,6 +358,12 @@ async function verifyToken(token) {
  return user;
 }
 
+function setButtonsDisabled(disabled) {
+ loginBtn.disabled = disabled;
+ googleSignInBtn.disabled = disabled;
+ googleSignUpBtn.disabled = disabled;
+}
+
 /* PASSWORD VISIBILITY */
 $("showPassword").addEventListener("click", () => {
  const visible = passwordInput.type === "password";
@@ -444,112 +430,166 @@ form.addEventListener("submit", async event => {
  }
 });
 
-/* DISABLE BUTTONS DURING AUTHENTICATION */
-function setButtonsDisabled(disabled) {
- loginBtn.disabled = disabled;
- googleSignInBtn.disabled = disabled;
- googleSignUpBtn.disabled = disabled;
+/* GOOGLE ID TOKEN -> CLOUDFLARE WORKER */
+async function handleGoogleCredential(response, intent) {
+ if (!response || !response.credential) {
+  throw new Error("Google did not return an ID token. Please try again.");
+ }
+
+ const endpoint = intent === "signup"
+  ? "/auth/google/signup"
+  : "/auth/google/signin";
+
+ const data = await requestAPI(endpoint, {
+  method: "POST",
+  headers: {
+   "Content-Type": "application/json"
+  },
+  body: JSON.stringify({
+   idToken: response.credential
+  })
+ });
+
+ if (!data.token || !data.user) {
+  throw new Error("Cloudflare returned an incomplete Google login response.");
+ }
+
+ saveSession(data.token, data.user);
+
+ showMessage(
+  "success",
+  intent === "signup"
+   ? "Google account created successfully."
+   : "Google sign-in successful."
+ );
+
+ redirect(data.user);
 }
 
 /* GOOGLE SIGN IN / SIGN UP */
-async function googleAuthentication(intent) {
+function googleAuthentication(intent) {
  if (googleBusy || emailBusy) return;
 
  clearMessage();
 
+ if (
+  !window.google ||
+  !window.google.accounts ||
+  !window.google.accounts.id
+ ) {
+  showMessage(
+   "error",
+   "Google service is still loading. Please wait a moment and try again."
+  );
+  return;
+ }
+
  googleBusy = true;
+ googleIntent = intent;
  setButtonsDisabled(true);
 
  const button = intent === "signup"
   ? googleSignUpBtn
   : googleSignInBtn;
 
- const originalText = button.innerHTML;
-
  button.textContent = intent === "signup"
-  ? "CREATING ACCOUNT..."
-  : "CONNECTING TO GOOGLE...";
-
- let firebaseUser = null;
+  ? "OPENING GOOGLE SIGN UP..."
+  : "OPENING GOOGLE SIGN IN...";
 
  try {
-  /*
-   * Google account selection.
-   * Firebase verifies the Google identity.
-   */
-  const result = await signInWithPopup(auth, googleProvider);
-  firebaseUser = result.user;
+  window.google.accounts.id.initialize({
+   client_id: GOOGLE_CLIENT_ID,
 
-  if (!firebaseUser.email) {
-   throw new Error("Google account email was not provided.");
-  }
-
-  const idToken = await firebaseUser.getIdToken(true);
-
-  /*
-   * Send Firebase ID Token to Cloudflare Worker.
-   * Worker verifies token and creates/looks up D1 user.
-   */
-  const endpoint = intent === "signup"
-   ? "/auth/google/signup"
-   : "/auth/google/signin";
-
-  const data = await requestAPI(endpoint, {
-   method: "POST",
-   headers: {
-    "Content-Type": "application/json"
+   callback: async credentialResponse => {
+    try {
+     await handleGoogleCredential(
+      credentialResponse,
+      googleIntent
+     );
+    } catch (error) {
+     showMessage(
+      "error",
+      error.message || "Google authentication failed."
+     );
+    } finally {
+     googleBusy = false;
+     googleIntent = null;
+     setButtonsDisabled(false);
+     googleSignInBtn.innerHTML =
+      '<span class="google-icon">G</span> SIGN IN WITH GOOGLE';
+     googleSignUpBtn.innerHTML =
+      '<span class="google-icon">G</span> SIGN UP WITH GOOGLE';
+    }
    },
-   body: JSON.stringify({
-    idToken: idToken
-   })
+
+   auto_select: false,
+   cancel_on_tap_outside: true,
+   context: intent === "signup" ? "signup" : "signin"
   });
 
-  if (!data.token || !data.user) {
-   throw new Error("Cloudflare returned an incomplete Google login response.");
-  }
+  /*
+   * Google Identity Services One Tap prompt.
+   * The user must select and authorize their Google account.
+   */
+  window.google.accounts.id.prompt(notification => {
+   if (
+    notification.isNotDisplayed() ||
+    notification.isSkippedMoment()
+   ) {
+    if (googleBusy) {
+     googleBusy = false;
+     googleIntent = null;
+     setButtonsDisabled(false);
 
-  saveSession(data.token, data.user);
+     googleSignInBtn.innerHTML =
+      '<span class="google-icon">G</span> SIGN IN WITH GOOGLE';
 
-  showMessage(
-   "success",
-   intent === "signup"
-    ? "Google account created successfully."
-    : "Google sign-in successful."
-  );
+     googleSignUpBtn.innerHTML =
+      '<span class="google-icon">G</span> SIGN UP WITH GOOGLE';
 
-  redirect(data.user);
-
- } catch (error) {
-  let errorMessage = error.message || "Google authentication failed.";
-
-  if (error.code === "auth/popup-closed-by-user") {
-   errorMessage = "Google sign-in was cancelled.";
-  } else if (error.code === "auth/popup-blocked") {
-   errorMessage = "Popup blocked. Please allow popups and try again.";
-  } else if (error.code === "auth/unauthorized-domain") {
-   errorMessage = "This website domain is not authorized in Firebase Authentication.";
-  } else if (error.code === "auth/operation-not-allowed") {
-   errorMessage = "Google provider is not enabled in Firebase Authentication.";
-  } else if (error.code === "auth/network-request-failed") {
-   errorMessage = "Network error. Check your internet connection.";
-  }
-
-  showMessage("error", errorMessage);
+     showMessage(
+      "error",
+      "Google sign-in prompt could not be displayed. Check your browser settings and try again."
+     );
+    }
+   }
+  });
 
   /*
-   * Clear Firebase client login if Cloudflare rejected
-   * the account operation. This does not delete D1 users.
+   * Prevent a permanently disabled button if Google
+   * does not return a credential.
    */
-  if (firebaseUser) {
-   try {
-    await signOut(auth);
-   } catch {}
-  }
+  clearTimeout(googlePromptTimer);
 
- } finally {
+  googlePromptTimer = setTimeout(() => {
+   if (googleBusy) {
+    googleBusy = false;
+    googleIntent = null;
+    setButtonsDisabled(false);
+
+    googleSignInBtn.innerHTML =
+     '<span class="google-icon">G</span> SIGN IN WITH GOOGLE';
+
+    googleSignUpBtn.innerHTML =
+     '<span class="google-icon">G</span> SIGN UP WITH GOOGLE';
+   }
+  }, 60000);
+
+ } catch (error) {
   googleBusy = false;
+  googleIntent = null;
   setButtonsDisabled(false);
-  button.innerHTML = originalText;
+
+  googleSignInBtn.innerHTML =
+   '<span class="google-icon">G</span> SIGN IN WITH GOOGLE';
+
+  googleSignUpBtn.innerHTML =
+   '<span class="google-icon">G</span> SIGN UP WITH GOOGLE';
+
+  showMessage(
+   "error",
+   error.message || "Unable to start Google sign-in."
+  );
  }
 }
 
@@ -563,12 +603,16 @@ googleSignUpBtn.addEventListener("click", () => {
 
 /* RESTORE EXISTING CLOUDFLARE SESSION */
 (async function restoreSession() {
- const token = localStorage.getItem(TOKEN_KEY);
+ const token =
+  localStorage.getItem(TOKEN_KEY) ||
+  sessionStorage.getItem(TOKEN_KEY);
 
  if (!token) return;
 
  const lastActivity = Number(
-  localStorage.getItem(ACTIVITY_KEY) || 0
+  localStorage.getItem(ACTIVITY_KEY) ||
+  sessionStorage.getItem(ACTIVITY_KEY) ||
+  0
  );
 
  if (
