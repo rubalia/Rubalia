@@ -369,7 +369,6 @@ td{padding:14px 15px;border-top:1px solid var(--border);font-size:12px;vertical-
 
  <div id="pageMessage" class="message"></div>
 
- <!-- MAIN MENU: ONLY THESE THREE CARDS SHOW INITIALLY -->
  <div class="payment-shortcuts" id="paymentMenu">
 
   <button class="shortcut-card" type="button" data-screen="liveScreen">
@@ -419,7 +418,6 @@ td{padding:14px 15px;border-top:1px solid var(--border);font-size:12px;vertical-
 
  </div>
 
- <!-- LIVE PAYMENT SCREEN -->
  <div class="work-screen" id="liveScreen">
   <button class="back-menu" type="button" data-back>← Back to Payment Menu</button>
 
@@ -514,7 +512,6 @@ td{padding:14px 15px;border-top:1px solid var(--border);font-size:12px;vertical-
   </div>
  </div>
 
- <!-- WALLET DEPOSIT SCREEN -->
  <div class="work-screen" id="walletScreen">
   <button class="back-menu" type="button" data-back>← Back to Payment Menu</button>
 
@@ -574,7 +571,6 @@ td{padding:14px 15px;border-top:1px solid var(--border);font-size:12px;vertical-
   </div>
  </div>
 
- <!-- GATEWAY SETTINGS SCREEN -->
  <div class="work-screen" id="settingsScreen">
   <button class="back-menu" type="button" data-back>← Back to Payment Menu</button>
 
@@ -624,7 +620,8 @@ td{padding:14px 15px;border-top:1px solid var(--border);font-size:12px;vertical-
 <script>
 "use strict";
 
-const API_BASE="https://rubalia.onrender.com/api";
+/* CLOUDFLARE WORKER API */
+const API_BASE="https://rubalia-network-api.rubalialml.workers.dev/api";
 
 const GATEWAYS={
  bkash:"bKash",
@@ -698,9 +695,7 @@ function showToast(message){
  toastTimer=setTimeout(()=>toast.classList.remove("show"),3500);
 }
 
-/* =====================================================
-   CARD MENU NAVIGATION
-===================================================== */
+/* CARD MENU NAVIGATION */
 
 function openScreen(screenId){
  document.querySelectorAll(".work-screen").forEach(screen=>{
@@ -810,9 +805,7 @@ async function checkAdmin(){
  return true;
 }
 
-/* =====================================================
-   LIVE PAYMENT REQUESTS
-===================================================== */
+/* LIVE PAYMENT REQUESTS */
 
 async function loadPayments(){
  if(paymentRequestRunning)return;
@@ -1093,9 +1086,7 @@ async function rejectPayment(){
  }
 }
 
-/* =====================================================
-   PROFILE WALLET DEPOSIT REQUESTS
-===================================================== */
+/* PROFILE WALLET DEPOSIT REQUESTS */
 
 async function loadWalletDeposits(){
  if(walletDepositRequestRunning)return;
@@ -1333,9 +1324,7 @@ async function rejectWalletDeposit(){
  }
 }
 
-/* =====================================================
-   PAYMENT GATEWAY SETTINGS
-===================================================== */
+/* PAYMENT GATEWAY SETTINGS */
 
 async function loadSettings(){
  if(settingsRequestRunning)return;
@@ -1541,14 +1530,12 @@ async function initializePage(){
   const isAdmin=await checkAdmin();
   if(!isAdmin)return;
 
-  // Load counts/data in background while keeping the menu visible.
   await Promise.all([
    loadPayments(),
    loadWalletDeposits(),
    loadSettings()
   ]);
 
-  // Always start at the three-card menu.
   backToMenu();
 
  }catch(error){
