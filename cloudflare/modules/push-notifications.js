@@ -1,0 +1,795 @@
+
+"use strict";
+
+/**
+ * RUBALIA NETWORK
+ * Push Notification API
+ * Cloudflare Workers + D1
+ *
+ * Uses the currently created D1 schema:
+ * push_devices.device_token
+ * push_subscriptions.endpoint
+ * admin_push_messages.link
+ *
+ * Routes:
+ * POST   /api/push/device-token
+ * DELETE /api/push/device-token
+ *
+ * POST   /api/push/subscription
+ * DELETE /api/push/subscription
+ *
+ * GET    /api/push/messages
+ * POST   /api/push/messages
+ * PATCH  /api/push/messages/:id
+ * DELETE /api/push/messages/:id
+ *
+ * POST   /api/push/messages/:id/send
+ * POST   /api/push/broadcast
+ *
+ * Actual FCM/Web Push delivery is intentionally not
+ * reported as successful until delivery credentials
+ * and transport are configured.
+ */
+
+function json(data, status = 200, headers = {}) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
+      ...headers
+    }
+  });
+}
+
+function clean(value, max = 500) {
+  return typeof value === "string"
+    ? value.trim().slice(0, max)
+    : "";
+}
+
+function validId(value) {
+  return /^[1-9]\d{0,14}$/.test(String(value || ""));
+}
+
+async function readBody(request) {
+  try {
+    const length = Number(
+      request.headers.get("Content-Length") || 0
+    );
+
+    if (length > 20000) return null;
+
+    const body = await request.json();
+
+    if (
+      !body ||
+      typeof body !== "object" ||
+      Array.isArray(body)
+    ) {
+      return null;
+    }
+
+    return body;
+  } catch {
+    return null;
+  }
+}
+
+function isAdmin(user) {
+  return String(user?.role || "").toLowerCase() === "admin";
+}
+
+function validateNotification(body) {
+  const title = clean(body?.title, 100);
+  const message = clean(body?.message, 500);
+  const link = clean(body?.link, 2000);
+  const audience = clean(body?.audience || "all", 30).toLowerCase();
+  const category = clean(body?.category || "general", 50);
+  const priority = clean(body?.priority || "Medium", 20);
+
+  if (title.length < 2 || title.length > 100) {
+    return { error: "Title must contain 2 to 100 characters." };
+  }
+
+  if (message.length < 2 || message.length > 500) {
+    return { error: "Message must contain 2 to 500 characters." };
+  }
+
+  if (!["all", "partners", "customers"].includes(audience)) {
+    return { error: "Invalid notification audience." };
+  }
+
+  if (!["Critical", "High", "Medium", "Low"].includes(priority)) {
+    return { error: "Invalid notification priority." };
+  }
+
+  if (link) {
+    try {
+      const parsed = new URL(link);
+
+      if (parsed.protocol !== "https:") {
+        return { error: "Notification link must use HTTPS." };
+      }
+    } catch {
+      return { error: "Invalid notification link." };
+    }
+  }
+
+  return {
+    value: {
+      title,
+      message,
+      link: link || null,
+      audience,
+      category,
+      priority
+    }
+  };
+}
+
+async function requireAuth(request, env, authenticate) {
+  try {
+    const auth = await authenticate(request, env);
+
+    if (!auth || auth.error || !auth.user) {
+      return {
+        error: auth?.error || "Authentication required.",
+        status: auth?.status || 401
+      };
+    }
+
+    return { user: auth.user };
+  } catch (error) {
+    console.error("Push authentication failed:", error);
+
+    return {
+      error: "Authentication check failed.",
+      status: 500
+    };
+  }
+}
+
+async function registerDevice(request, env, headers, user) {
+  const body = await readBody(request);
+
+  if (!body) {
+    return json({
+      success: false,
+      message: "Invalid request."
+    }, 400, headers);
+  }
+
+  const token = clean(
+    body.token || body.device_token,
+    4096
+  );
+
+  const deviceInfo = clean(body.deviceInfo || "", 500);
+
+  if (token.length < 50) {
+    return json({
+      success: false,
+      message: "Invalid device token."
+    }, 400, headers);
+  }
+
+  try {
+    await env.DB.prepare(`
+      INSERT INTO push_devices (
+        user_id,
+        device_token,
+        platform,
+        device_info,
+        is_active,
+        created_at,
+        updated_at
+      )
+      VALUES (?, ?, 'android', ?, 1, datetime('now'), datetime('now'))
+      ON CONFLICT(device_token)
+      DO UPDATE SET
+        user_id = excluded.user_id,
+        device_info = excluded.device_info,
+        is_active = 1,
+        updated_at = datetime('now')
+    `).bind(
+      user.id,
+      token,
+      deviceInfo || null
+    ).run();
+
+    return json({
+      success: true,
+      message: "Device registered successfully."
+    }, 200, headers);
+
+  } catch (error) {
+    console.error("Device registration failed:", error);
+
+    return json({
+      success: false,
+      message: "Could not register device."
+    }, 500, headers);
+  }
+}
+
+async function removeDevice(request, env, headers, user) {
+  const body = await readBody(request);
+  const token = clean(
+    body?.token || body?.device_token,
+    4096
+  );
+
+  if (!token) {
+    return json({
+      success: false,
+      message: "Device token required."
+    }, 400, headers);
+  }
+
+  try {
+    await env.DB.prepare(`
+      DELETE FROM push_devices
+      WHERE user_id = ?
+        AND device_token = ?
+    `).bind(user.id, token).run();
+
+    return json({
+      success: true,
+      message: "Device removed."
+    }, 200, headers);
+
+  } catch (error) {
+    console.error("Device removal failed:", error);
+
+    return json({
+      success: false,
+      message: "Could not remove device."
+    }, 500, headers);
+  }
+}
+
+async function registerSubscription(request, env, headers, user) {
+  const body = await readBody(request);
+  const subscription = body?.subscription || body;
+
+  const endpoint = clean(subscription?.endpoint, 4000);
+  const p256dh = clean(
+    subscription?.keys?.p256dh || subscription?.p256dh,
+    500
+  );
+  const auth = clean(
+    subscription?.keys?.auth || subscription?.auth,
+    500
+  );
+
+  if (
+    !endpoint ||
+    !p256dh ||
+    !auth ||
+    !endpoint.startsWith("https://")
+  ) {
+    return json({
+      success: false,
+      message: "Invalid Web Push subscription."
+    }, 400, headers);
+  }
+
+  const expiration = subscription?.expirationTime;
+  const expirationTime =
+    Number.isFinite(expiration) ? Math.floor(expiration) : null;
+
+  const userAgent = clean(
+    request.headers.get("User-Agent") || "",
+    500
+  );
+
+  try {
+    await env.DB.prepare(`
+      INSERT INTO push_subscriptions (
+        user_id,
+        endpoint,
+        p256dh,
+        auth,
+        expiration_time,
+        is_active,
+        created_at,
+        updated_at
+      )
+      VALUES (?, ?, ?, ?, ?, 1, datetime('now'), datetime('now'))
+      ON CONFLICT(endpoint)
+      DO UPDATE SET
+        user_id = excluded.user_id,
+        p256dh = excluded.p256dh,
+        auth = excluded.auth,
+        expiration_time = excluded.expiration_time,
+        is_active = 1,
+        updated_at = datetime('now')
+    `).bind(
+      user.id,
+      endpoint,
+      p256dh,
+      auth,
+      expirationTime
+    ).run();
+
+    return json({
+      success: true,
+      message: "Web Push subscription saved."
+    }, 200, headers);
+
+  } catch (error) {
+    console.error("Subscription registration failed:", error);
+
+    return json({
+      success: false,
+      message: "Could not save Web Push subscription."
+    }, 500, headers);
+  }
+}
+
+async function removeSubscription(request, env, headers, user) {
+  const body = await readBody(request);
+  const endpoint = clean(
+    body?.endpoint || body?.subscription?.endpoint,
+    4000
+  );
+
+  if (!endpoint) {
+    return json({
+      success: false,
+      message: "Subscription endpoint required."
+    }, 400, headers);
+  }
+
+  try {
+    await env.DB.prepare(`
+      DELETE FROM push_subscriptions
+      WHERE user_id = ?
+        AND endpoint = ?
+    `).bind(user.id, endpoint).run();
+
+    return json({
+      success: true,
+      message: "Web Push subscription removed."
+    }, 200, headers);
+
+  } catch (error) {
+    console.error("Subscription removal failed:", error);
+
+    return json({
+      success: false,
+      message: "Could not remove subscription."
+    }, 500, headers);
+  }
+}
+
+async function listMessages(env, headers) {
+  try {
+    const result = await env.DB.prepare(`
+      SELECT
+        id,
+        title,
+        message,
+        link,
+        audience,
+        category,
+        priority,
+        status,
+        recipient_count,
+        device_count,
+        success_count,
+        failure_count,
+        created_by,
+        created_at,
+        updated_at,
+        sent_at
+      FROM admin_push_messages
+      ORDER BY created_at DESC
+      LIMIT 200
+    `).all();
+
+    return json({
+      success: true,
+      messages: result.results || []
+    }, 200, headers);
+
+  } catch (error) {
+    console.error("Push message list failed:", error);
+
+    return json({
+      success: false,
+      message: "Could not load notification messages."
+    }, 500, headers);
+  }
+}
+
+async function createDraft(request, env, headers, admin) {
+  const body = await readBody(request);
+  const validation = validateNotification(body);
+
+  if (validation.error) {
+    return json({
+      success: false,
+      message: validation.error
+    }, 400, headers);
+  }
+
+  const item = validation.value;
+
+  try {
+    const result = await env.DB.prepare(`
+      INSERT INTO admin_push_messages (
+        title,
+        message,
+        link,
+        audience,
+        category,
+        priority,
+        status,
+        created_by
+      )
+      VALUES (?, ?, ?, ?, ?, ?, 'draft', ?)
+    `).bind(
+      item.title,
+      item.message,
+      item.link,
+      item.audience,
+      item.category,
+      item.priority,
+      admin.id
+    ).run();
+
+    const id = result.meta?.last_row_id;
+
+    const saved = id
+      ? await env.DB.prepare(`
+          SELECT *
+          FROM admin_push_messages
+          WHERE id = ?
+          LIMIT 1
+        `).bind(id).first()
+      : null;
+
+    return json({
+      success: true,
+      message: "Notification draft saved.",
+      notification: saved
+    }, 201, headers);
+
+  } catch (error) {
+    console.error("Push draft creation failed:", error);
+
+    return json({
+      success: false,
+      message: "Could not save notification draft."
+    }, 500, headers);
+  }
+}
+
+async function updateDraft(request, env, headers, id) {
+  const body = await readBody(request);
+  const validation = validateNotification(body);
+
+  if (validation.error) {
+    return json({
+      success: false,
+      message: validation.error
+    }, 400, headers);
+  }
+
+  const item = validation.value;
+
+  try {
+    const result = await env.DB.prepare(`
+      UPDATE admin_push_messages
+      SET
+        title = ?,
+        message = ?,
+        link = ?,
+        audience = ?,
+        category = ?,
+        priority = ?,
+        updated_at = datetime('now')
+      WHERE id = ?
+        AND status = 'draft'
+    `).bind(
+      item.title,
+      item.message,
+      item.link,
+      item.audience,
+      item.category,
+      item.priority,
+      id
+    ).run();
+
+    if (!result.meta?.changes) {
+      return json({
+        success: false,
+        message: "Draft not found or already sent."
+      }, 404, headers);
+    }
+
+    const saved = await env.DB.prepare(`
+      SELECT *
+      FROM admin_push_messages
+      WHERE id = ?
+      LIMIT 1
+    `).bind(id).first();
+
+    return json({
+      success: true,
+      message: "Notification draft updated.",
+      notification: saved
+    }, 200, headers);
+
+  } catch (error) {
+    console.error("Push draft update failed:", error);
+
+    return json({
+      success: false,
+      message: "Could not update notification draft."
+    }, 500, headers);
+  }
+}
+
+async function deleteDraft(env, headers, id) {
+  try {
+    const result = await env.DB.prepare(`
+      DELETE FROM admin_push_messages
+      WHERE id = ?
+        AND status = 'draft'
+    `).bind(id).run();
+
+    if (!result.meta?.changes) {
+      return json({
+        success: false,
+        message: "Draft not found or already sent."
+      }, 404, headers);
+    }
+
+    return json({
+      success: true,
+      message: "Notification draft deleted."
+    }, 200, headers);
+
+  } catch (error) {
+    console.error("Push draft deletion failed:", error);
+
+    return json({
+      success: false,
+      message: "Could not delete notification draft."
+    }, 500, headers);
+  }
+}
+
+async function sendMessage(request, env, headers, id) {
+  /*
+   * Delivery is deliberately blocked here.
+   *
+   * FCM HTTP v1 credentials and Web Push VAPID
+   * encryption/delivery have not yet been configured.
+   *
+   * Do not mark a message as sent when no push
+   * provider has confirmed delivery.
+   */
+
+  const saved = await env.DB.prepare(`
+    SELECT id, status
+    FROM admin_push_messages
+    WHERE id = ?
+    LIMIT 1
+  `).bind(id).first();
+
+  if (!saved) {
+    return json({
+      success: false,
+      message: "Notification draft not found."
+    }, 404, headers);
+  }
+
+  if (saved.status !== "draft") {
+    return json({
+      success: false,
+      message: "Only draft notifications can be sent."
+    }, 409, headers);
+  }
+
+  return json({
+    success: false,
+    code: "PUSH_DELIVERY_NOT_CONFIGURED",
+    message:
+      "Push delivery is not configured yet. FCM service credentials and Web Push delivery must be connected before broadcasting.",
+    notification_id: id
+  }, 503, headers);
+}
+
+export async function handlePushRoutes(
+  request,
+  env,
+  headers,
+  authenticate
+) {
+  const url = new URL(request.url);
+  const path = url.pathname;
+  const method = request.method.toUpperCase();
+
+  if (
+    path !== "/api/push" &&
+    !path.startsWith("/api/push/")
+  ) {
+    return null;
+  }
+
+  if (!env.DB) {
+    return json({
+      success: false,
+      message: "Database unavailable."
+    }, 503, headers);
+  }
+
+  const auth = await requireAuth(
+    request,
+    env,
+    authenticate
+  );
+
+  if (auth.error) {
+    return json({
+      success: false,
+      message: auth.error
+    }, auth.status, headers);
+  }
+
+  const user = auth.user;
+
+  // ==========================================
+  // MEMBER DEVICE TOKEN
+  // ==========================================
+
+  if (
+    path === "/api/push/device-token" &&
+    method === "POST"
+  ) {
+    return registerDevice(
+      request,
+      env,
+      headers,
+      user
+    );
+  }
+
+  if (
+    path === "/api/push/device-token" &&
+    method === "DELETE"
+  ) {
+    return removeDevice(
+      request,
+      env,
+      headers,
+      user
+    );
+  }
+
+  // ==========================================
+  // MEMBER WEB PUSH SUBSCRIPTION
+  // ==========================================
+
+  if (
+    path === "/api/push/subscription" &&
+    method === "POST"
+  ) {
+    return registerSubscription(
+      request,
+      env,
+      headers,
+      user
+    );
+  }
+
+  if (
+    path === "/api/push/subscription" &&
+    method === "DELETE"
+  ) {
+    return removeSubscription(
+      request,
+      env,
+      headers,
+      user
+    );
+  }
+
+  // ==========================================
+  // ADMIN PUSH MESSAGE ROUTES
+  // ==========================================
+
+  if (!path.startsWith("/api/push/")) {
+    return null;
+  }
+
+  if (!isAdmin(user)) {
+    return json({
+      success: false,
+      message: "Administrator permission required."
+    }, 403, headers);
+  }
+
+  if (
+    path === "/api/push/messages" &&
+    method === "GET"
+  ) {
+    return listMessages(env, headers);
+  }
+
+  if (
+    path === "/api/push/messages" &&
+    method === "POST"
+  ) {
+    return createDraft(
+      request,
+      env,
+      headers,
+      user
+    );
+  }
+
+  if (
+    path === "/api/push/broadcast" &&
+    method === "POST"
+  ) {
+    return json({
+      success: false,
+      code: "PUSH_DELIVERY_NOT_CONFIGURED",
+      message:
+        "Broadcast is unavailable until FCM and Web Push delivery are configured."
+    }, 503, headers);
+  }
+
+  const match = path.match(
+    /^\/api\/push\/messages\/([1-9]\d*)(?:\/(send))?$/
+  );
+
+  if (match) {
+    const id = Number(match[1]);
+    const action = match[2] || null;
+
+    if (!Number.isSafeInteger(id)) {
+      return json({
+        success: false,
+        message: "Invalid notification ID."
+      }, 400, headers);
+    }
+
+    if (action === "send" && method === "POST") {
+      return sendMessage(
+        request,
+        env,
+        headers,
+        id
+      );
+    }
+
+    if (!action && method === "PATCH") {
+      return updateDraft(
+        request,
+        env,
+        headers,
+        id
+      );
+    }
+
+    if (!action && method === "DELETE") {
+      return deleteDraft(
+        env,
+        headers,
+        id
+      );
+    }
+  }
+
+  return json({
+    success: false,
+    message: "Push API endpoint not found."
+  }, 404, headers);
+}
