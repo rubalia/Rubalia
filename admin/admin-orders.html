@@ -10,29 +10,18 @@
 
 <style>
 :root{
- --navy:#071a35;
- --navy2:#102b50;
- --gold:#d6ad55;
- --bg:#f3f6fb;
- --white:#fff;
- --text:#18263c;
- --muted:#596a80;
- --border:#e5eaf1;
- --green:#16845b;
- --red:#c34b4b;
- --orange:#b7791f;
+ --navy:#071a35;--navy2:#102b50;--gold:#d6ad55;
+ --bg:#f3f6fb;--white:#fff;--text:#18263c;
+ --muted:#596a80;--border:#e5eaf1;
+ --green:#16845b;--red:#c34b4b;--orange:#b7791f;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:auto}
 body{
- margin:0;
- font-family:Arial,Helvetica,sans-serif;
- background:var(--bg);
- color:var(--text);
- font-size:14px;
- line-height:1.55;
- -webkit-font-smoothing:antialiased;
- text-rendering:optimizeLegibility;
+ margin:0;font-family:Arial,Helvetica,sans-serif;
+ background:var(--bg);color:var(--text);font-size:14px;
+ line-height:1.55;-webkit-font-smoothing:antialiased;
+ text-rendering:optimizeLegibility
 }
 button,input,select{font:inherit}
 button{cursor:pointer}
@@ -40,7 +29,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
 a{text-decoration:none;color:inherit}
 [hidden]{display:none!important}
 
-/* LOADING */
 .loading-screen,.error-screen{
  position:fixed;inset:0;z-index:1000;
  display:flex;align-items:center;justify-content:center;
@@ -57,10 +45,8 @@ a{text-decoration:none;color:inherit}
 }
 .spinner{
  width:30px;height:30px;margin:0 auto 15px;
- border:3px solid #e5eaf1;
- border-top-color:var(--gold);
- border-radius:50%;
- animation:spin .8s linear infinite
+ border:3px solid #e5eaf1;border-top-color:var(--gold);
+ border-radius:50%;animation:spin .8s linear infinite
 }
 @keyframes spin{to{transform:rotate(360deg)}}
 .error-screen{display:none}
@@ -70,8 +56,6 @@ a{text-decoration:none;color:inherit}
  background:var(--gold);color:var(--navy);
  border:0;border-radius:7px;font-size:13px;font-weight:bold
 }
-
-/* TOPBAR */
 .topbar{
  min-height:60px;background:var(--navy);color:white;
  display:flex;align-items:center;justify-content:space-between;
@@ -83,22 +67,17 @@ a{text-decoration:none;color:inherit}
 .top-actions{display:flex;align-items:center;gap:9px}
 .admin-label{
  font-size:11px;background:#ffffff15;color:#f3dfa9;
- padding:7px 10px;border-radius:20px;
- border:1px solid #d6ad5545
+ padding:7px 10px;border-radius:20px;border:1px solid #d6ad5545
 }
 .admin-avatar{
  width:32px;height:32px;border-radius:50%;
- display:grid;place-items:center;
- background:var(--gold);color:var(--navy);
- font-weight:bold;font-size:14px
+ display:grid;place-items:center;background:var(--gold);
+ color:var(--navy);font-weight:bold;font-size:14px
 }
 .menu-btn{
- display:none;background:transparent;
- border:1px solid #52647b;color:white;
- border-radius:7px;padding:7px 10px;font-size:17px
+ display:none;background:transparent;border:1px solid #52647b;
+ color:white;border-radius:7px;padding:7px 10px;font-size:17px
 }
-
-/* LAYOUT */
 .layout{
  display:grid;grid-template-columns:225px minmax(0,1fr);
  min-height:calc(100vh - 60px)
@@ -108,12 +87,10 @@ a{text-decoration:none;color:inherit}
  min-height:calc(100vh - 60px)
 }
 .admin-profile{
- padding:8px 10px 15px;
- border-bottom:1px solid #ffffff20;margin-bottom:12px
+ padding:8px 10px 15px;border-bottom:1px solid #ffffff20;
+ margin-bottom:12px
 }
-.admin-profile strong{
- display:block;font-size:14px;margin-bottom:5px
-}
+.admin-profile strong{display:block;font-size:14px;margin-bottom:5px}
 .admin-profile small{
  display:block;color:#d0dbea;font-size:12px;
  overflow-wrap:anywhere;line-height:1.6
@@ -130,65 +107,34 @@ a{text-decoration:none;color:inherit}
 .nav-link:hover,.nav-link.active,.logout:hover{
  background:#ffffff16;color:#f3dfa9
 }
-.logout{
- width:100%;background:transparent;
- border:0;text-align:left
-}
+.logout{width:100%;background:transparent;border:0;text-align:left}
 .main{min-width:0;width:100%}
-.content{
- padding:22px;width:100%;
- max-width:1500px;margin:auto
-}
-
-/* PAGE HEADING */
+.content{padding:22px;width:100%;max-width:1500px;margin:auto}
 .heading{
- display:flex;justify-content:space-between;
- align-items:center;flex-wrap:wrap;
- gap:12px;margin-bottom:17px
+ display:flex;justify-content:space-between;align-items:center;
+ flex-wrap:wrap;gap:12px;margin-bottom:17px
 }
-.heading h1{
- margin:0 0 6px;color:var(--navy);font-size:25px
-}
-.heading p{
- margin:0;color:var(--muted);font-size:14px;line-height:1.7
-}
+.heading h1{margin:0 0 6px;color:var(--navy);font-size:25px}
+.heading p{margin:0;color:var(--muted);font-size:14px;line-height:1.7}
 .refresh-btn{
- border:1px solid var(--border);background:white;
- color:var(--navy);padding:11px 15px;
- border-radius:8px;font-size:13px;font-weight:bold
+ border:1px solid var(--border);background:white;color:var(--navy);
+ padding:11px 15px;border-radius:8px;font-size:13px;font-weight:bold
 }
 .refresh-btn:disabled{opacity:.5}
-
-/* NOTICE */
 .notice{
- display:none;padding:13px 15px;
- border-radius:8px;margin-bottom:14px;
- font-size:13px;line-height:1.7
+ display:none;padding:13px 15px;border-radius:8px;
+ margin-bottom:14px;font-size:13px;line-height:1.7
 }
-.notice.error{
- display:block;background:#fff0f1;
- color:#a12b36;border:1px solid #f4cbd0
-}
-.notice.success{
- display:block;background:#effaf3;
- color:#17633b;border:1px solid #c6ead2
-}
+.notice.error{display:block;background:#fff0f1;color:#a12b36;border:1px solid #f4cbd0}
+.notice.success{display:block;background:#effaf3;color:#17633b;border:1px solid #c6ead2}
 .connection{
- display:inline-flex;align-items:center;gap:6px;
- padding:8px 12px;border-radius:20px;
- background:#fff0f0;border:1px solid #f2cccc;
+ display:inline-flex;align-items:center;gap:6px;padding:8px 12px;
+ border-radius:20px;background:#fff0f0;border:1px solid #f2cccc;
  color:#bd3c46;font-size:11px;font-weight:bold
 }
-.connection.online{
- background:#e7f7ef;border-color:#c7ead8;color:var(--green)
-}
-.dot{
- width:7px;height:7px;border-radius:50%;
- background:var(--red)
-}
+.connection.online{background:#e7f7ef;border-color:#c7ead8;color:var(--green)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--red)}
 .connection.online .dot{background:var(--green)}
-
-/* STATS */
 .stats{
  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
  gap:10px;margin-bottom:17px
@@ -197,30 +143,22 @@ a{text-decoration:none;color:inherit}
  background:white;border:1px solid var(--border);
  border-radius:10px;padding:16px;min-width:0
 }
-.stat small{
- color:#596a80;font-size:13px;font-weight:600
-}
+.stat small{color:#596a80;font-size:13px;font-weight:600}
 .stat strong{
- display:block;margin-top:9px;
- font-size:25px;color:var(--navy);
+ display:block;margin-top:9px;font-size:25px;color:var(--navy);
  overflow-wrap:anywhere
 }
-
-/* PANEL */
 .panel{
  background:white;border:1px solid var(--border);
  border-radius:11px;margin-bottom:16px;overflow:hidden
 }
 .panel-head{
  padding:16px;border-bottom:1px solid var(--border);
- display:flex;justify-content:space-between;
- align-items:center;gap:10px;flex-wrap:wrap
+ display:flex;justify-content:space-between;align-items:center;
+ gap:10px;flex-wrap:wrap
 }
 .panel-head h3{margin:0;font-size:16px;color:var(--navy)}
-.panel-head p{
- margin:4px 0 0;font-size:13px;color:var(--muted);
- line-height:1.6
-}
+.panel-head p{margin:4px 0 0;font-size:13px;color:var(--muted);line-height:1.6}
 .filters{
  display:grid;grid-template-columns:minmax(0,1fr) 180px 140px;
  gap:9px;padding:13px
@@ -230,19 +168,12 @@ a{text-decoration:none;color:inherit}
  border:1px solid var(--border);border-radius:7px;
  background:white;color:var(--text);outline:none;font-size:13px
 }
-.filters input:focus,.filters select:focus{
- border-color:var(--gold)
-}
-
-/* TABLE */
+.filters input:focus,.filters select:focus{border-color:var(--gold)}
 .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-table{
- width:100%;border-collapse:collapse;min-width:820px
-}
+table{width:100%;border-collapse:collapse;min-width:820px}
 th{
  text-align:left;background:#f0f3f8;color:#42536a;
- padding:15px 12px;font-size:12px;
- white-space:nowrap;text-transform:uppercase
+ padding:15px 12px;font-size:12px;white-space:nowrap;text-transform:uppercase
 }
 td{
  padding:15px 12px;border-bottom:1px solid #edf0f5;
@@ -250,9 +181,8 @@ td{
 }
 td strong{color:var(--navy);font-size:13px}
 .status,.payment-badge{
- display:inline-block;padding:6px 10px;
- border-radius:20px;font-size:11px;
- font-weight:bold;text-transform:capitalize;white-space:nowrap
+ display:inline-block;padding:6px 10px;border-radius:20px;
+ font-size:11px;font-weight:bold;text-transform:capitalize;white-space:nowrap
 }
 .status.pending{background:#fff2dc;color:#895800}
 .status.confirmed{background:#e8efff;color:#315a9b}
@@ -262,190 +192,81 @@ td strong{color:var(--navy);font-size:13px}
 .status.cancelled{background:#fceaea;color:#c34b4b}
 .payment-badge.paid{background:#e7f7ef;color:#16845b}
 .payment-badge.pending{background:#fff2dc;color:#895800}
-.payment-badge.failed{background:#fceaea;color:#c34b4b}
-.payment-badge.refunded{background:#fceaea;color:#c34b4b}
+.payment-badge.failed,.payment-badge.refunded{background:#fceaea;color:#c34b4b}
 .payment-badge.unverified{background:#eef2f7;color:#526176}
 .view-btn{
- border:0;background:var(--navy);color:white;
- padding:10px 12px;border-radius:7px;
- font-size:12px;font-weight:bold;white-space:nowrap
+ border:0;background:var(--navy);color:white;padding:10px 12px;
+ border-radius:7px;font-size:12px;font-weight:bold;white-space:nowrap
 }
 .view-btn:hover{background:var(--navy2)}
-.empty{
- text-align:center;padding:28px 14px;
- color:var(--muted);font-size:13px;line-height:1.8
-}
-.table-foot{
- padding:13px 15px;color:var(--muted);
- font-size:12px;border-top:1px solid var(--border)
-}
-
-/* MODAL */
+.empty{text-align:center;padding:28px 14px;color:var(--muted);font-size:13px;line-height:1.8}
+.table-foot{padding:13px 15px;color:var(--muted);font-size:12px;border-top:1px solid var(--border)}
 .modal{
  display:none;position:fixed;inset:0;z-index:100;
  background:rgba(5,15,30,.65);padding:12px;
  overflow-y:auto;align-items:flex-start;justify-content:center
 }
 .modal.show{display:flex}
-.modal-card{
- width:100%;max-width:680px;background:white;
- border-radius:12px;margin:18px auto;overflow:hidden
-}
+.modal-card{width:100%;max-width:680px;background:white;border-radius:12px;margin:18px auto;overflow:hidden}
 .modal-head{
  background:var(--navy);color:white;padding:17px 19px;
  display:flex;justify-content:space-between;align-items:center
 }
 .modal-head h2{margin:0;font-size:19px}
-.close-btn{
- background:transparent;border:0;color:white;font-size:27px;
- padding:0 5px
-}
+.close-btn{background:transparent;border:0;color:white;font-size:27px;padding:0 5px}
 .modal-body{padding:18px}
-.detail-grid{
- display:grid;grid-template-columns:1fr 1fr;gap:9px
-}
-.detail{
- border:1px solid var(--border);
- border-radius:8px;padding:13px;min-width:0
-}
-.detail small{
- display:block;color:#586a80;
- font-size:12px;margin-bottom:7px
-}
-.detail strong{
- font-size:14px;color:var(--navy);
- overflow-wrap:anywhere;line-height:1.55
-}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.detail{border:1px solid var(--border);border-radius:8px;padding:13px;min-width:0}
+.detail small{display:block;color:#586a80;font-size:12px;margin-bottom:7px}
+.detail strong{font-size:14px;color:var(--navy);overflow-wrap:anywhere;line-height:1.55}
 .modal-section{margin-top:20px}
-.modal-section h3{
- font-size:16px;color:var(--navy);margin:0 0 11px
-}
-.shipping-box{
- background:#f7f9fc;padding:14px;border-radius:8px;
- font-size:14px;line-height:1.8;overflow-wrap:anywhere
-}
+.modal-section h3{font-size:16px;color:var(--navy);margin:0 0 11px}
+.shipping-box{background:#f7f9fc;padding:14px;border-radius:8px;font-size:14px;line-height:1.8;overflow-wrap:anywhere}
 .item-row{
  display:flex;justify-content:space-between;gap:10px;
- border-bottom:1px solid var(--border);
- padding:13px 0;font-size:13px;line-height:1.6
+ border-bottom:1px solid var(--border);padding:13px 0;font-size:13px;line-height:1.6
 }
 .item-row strong{color:var(--navy);font-size:14px}
 .item-meta{color:var(--muted);margin-top:4px;font-size:12px}
-.total-row{
- display:flex;justify-content:space-between;
- padding:15px 0;font-weight:bold;color:var(--navy);
- font-size:15px
-}
-.status-control{
- display:flex;gap:8px;margin-top:12px;flex-wrap:wrap
-}
+.total-row{display:flex;justify-content:space-between;padding:15px 0;font-weight:bold;color:var(--navy);font-size:15px}
+.status-control{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .status-control select{
- flex:1;min-width:140px;height:45px;
- border:1px solid var(--border);border-radius:7px;
- padding:0 9px;font-size:13px
+ flex:1;min-width:140px;height:45px;border:1px solid var(--border);
+ border-radius:7px;padding:0 9px;font-size:13px
 }
 .update-btn{
- border:0;border-radius:7px;background:var(--gold);
- color:var(--navy);font-weight:bold;padding:0 17px;
- min-height:45px;font-size:13px
+ border:0;border-radius:7px;background:var(--gold);color:var(--navy);
+ font-weight:bold;padding:0 17px;min-height:45px;font-size:13px
 }
 .update-btn:disabled{opacity:.5;cursor:not-allowed}
-.modal-message{
- margin-top:10px;font-size:13px;
- line-height:1.7;color:var(--muted)
-}
-
-/* ORDER GPS LOCATION */
-.location-box{
- background:#f7f9fc;
- border:1px solid var(--border);
- border-radius:9px;
- padding:15px;
-}
+.modal-message{margin-top:10px;font-size:13px;line-height:1.7;color:var(--muted)}
+.location-box{background:#f7f9fc;border:1px solid var(--border);border-radius:9px;padding:15px}
 .location-status{
- display:inline-block;
- padding:7px 11px;
- border-radius:20px;
- background:#fff2dc;
- color:#895800;
- font-size:12px;
- font-weight:bold;
- margin-bottom:10px;
+ display:inline-block;padding:7px 11px;border-radius:20px;
+ background:#fff2dc;color:#895800;font-size:12px;font-weight:bold;margin-bottom:10px
 }
-.location-status.available{
- background:#e7f7ef;
- color:#16845b;
-}
-.location-status.missing{
- background:#eef2f7;
- color:#526176;
-}
-.location-grid{
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:9px;
- margin-bottom:12px;
-}
-.location-item{
- background:white;
- border:1px solid var(--border);
- border-radius:7px;
- padding:13px;
- min-width:0;
-}
-.location-item small{
- display:block;
- color:#586a80;
- font-size:12px;
- margin-bottom:7px;
-}
-.location-item strong{
- display:block;
- color:var(--navy);
- font-size:14px;
- overflow-wrap:anywhere;
- line-height:1.6;
-}
+.location-status.available{background:#e7f7ef;color:#16845b}
+.location-status.missing{background:#eef2f7;color:#526176}
+.location-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}
+.location-item{background:white;border:1px solid var(--border);border-radius:7px;padding:13px;min-width:0}
+.location-item small{display:block;color:#586a80;font-size:12px;margin-bottom:7px}
+.location-item strong{display:block;color:var(--navy);font-size:14px;overflow-wrap:anywhere;line-height:1.6}
 .map-link{
- display:inline-flex;
- align-items:center;
- justify-content:center;
- gap:7px;
- padding:12px 15px;
- border-radius:7px;
- background:var(--navy);
- color:white;
- font-size:13px;
- font-weight:bold;
+ display:inline-flex;align-items:center;justify-content:center;gap:7px;
+ padding:12px 15px;border-radius:7px;background:var(--navy);
+ color:white;font-size:13px;font-weight:bold
 }
 .map-link:hover{background:var(--navy2)}
-.location-note{
- margin-top:9px;
- color:#586a80;
- font-size:12px;
- line-height:1.8;
-}
-
-.footer{
- text-align:center;padding:18px;color:#78869a;font-size:12px
-}
-
-/* TABLET */
-@media(max-width:1000px){
- .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
+.location-note{margin-top:9px;color:#586a80;font-size:12px;line-height:1.8}
+.footer{text-align:center;padding:18px;color:#78869a;font-size:12px}
+@media(max-width:1000px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:800px){
  .layout{grid-template-columns:1fr}
- .sidebar{
-  display:none;position:fixed;top:60px;left:0;bottom:0;
-  width:270px;min-height:0;overflow-y:auto;z-index:45
- }
+ .sidebar{display:none;position:fixed;top:60px;left:0;bottom:0;width:270px;min-height:0;overflow-y:auto;z-index:45}
  .sidebar.open{display:block}
  .menu-btn{display:block}
  .content{padding:17px}
 }
-
-/* MOBILE */
 @media(max-width:550px){
  .topbar{min-height:55px;padding:0 11px}
  .sidebar{top:55px}
@@ -455,27 +276,17 @@ td strong{color:var(--navy);font-size:13px}
  .heading h1{font-size:22px}
  .heading p{font-size:13px}
  .refresh-btn{font-size:12px;padding:10px 12px}
-
  .stats{gap:8px}
  .stat{padding:13px}
  .stat small{font-size:12px}
  .stat strong{font-size:22px}
-
- .filters{
-  grid-template-columns:1fr 1fr;
-  gap:7px;padding:10px
- }
+ .filters{grid-template-columns:1fr 1fr;gap:7px;padding:10px}
  .filters input{grid-column:1/-1}
  .filters input,.filters select{font-size:12px;height:44px}
-
- .detail-grid{
-  grid-template-columns:1fr 1fr;
-  gap:9px
- }
+ .detail-grid{grid-template-columns:1fr 1fr;gap:9px}
  .detail{padding:12px}
  .detail small{font-size:11px}
  .detail strong{font-size:13px}
-
  .modal{padding:6px}
  .modal-card{margin:8px auto}
  .modal-body{padding:12px}
@@ -483,25 +294,18 @@ td strong{color:var(--navy);font-size:13px}
  .panel-head{padding:12px}
  .panel-head h3{font-size:15px}
  .panel-head p{font-size:12px}
-
  .location-grid{grid-template-columns:1fr 1fr}
  .location-item{padding:12px}
  .location-item small{font-size:11px}
  .location-item strong{font-size:13px}
- .location-status{font-size:11px}
- .location-note{font-size:11px}
+ .location-status,.location-note{font-size:11px}
  .map-link{width:100%;font-size:13px}
-
  .modal-section h3{font-size:15px}
  .shipping-box{font-size:13px}
  .item-row{font-size:12px}
  .item-row strong{font-size:13px}
  .modal-message{font-size:12px}
-
- .nav-link,.logout{
-  font-size:14px;
-  padding:13px 11px
- }
+ .nav-link,.logout{font-size:14px;padding:13px 11px}
 }
 @media(max-width:350px){
  .stat strong{font-size:20px}
@@ -531,13 +335,11 @@ td strong{color:var(--navy);font-size:13px}
 </div>
 
 <div id="adminApp" hidden>
-
 <header class="topbar">
  <div class="top-left">
   <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu">☰</button>
   <div class="brand">RUBALIA <span>NETWORK</span></div>
  </div>
-
  <div class="top-actions">
   <span class="admin-label">ADMIN PANEL</span>
   <div class="admin-avatar" id="adminAvatar">A</div>
@@ -545,17 +347,13 @@ td strong{color:var(--navy);font-size:13px}
 </header>
 
 <div class="layout">
-
 <aside class="sidebar" id="sidebar">
-
  <div class="admin-profile">
   <strong id="adminName">Administrator</strong>
   <small id="adminEmail">Loading...</small>
  </div>
-
  <div class="side-heading">Main Menu</div>
  <a class="nav-link" href="../admin-dashboard.html">▦ Dashboard</a>
-
  <div class="side-heading">Management</div>
  <a class="nav-link" href="admin-users.html">👥 Users</a>
  <a class="nav-link" href="admin-partners.html">🤝 Partners</a>
@@ -563,36 +361,29 @@ td strong{color:var(--navy);font-size:13px}
  <a class="nav-link" href="admin-products.html">📦 Products</a>
  <a class="nav-link" href="admin-packages.html">🎁 Packages</a>
  <a class="nav-link active" href="admin-orders.html">🛒 Orders Management</a>
-
  <div class="side-heading">Finance</div>
  <a class="nav-link" href="admin-payments.html">💳 Payment Records</a>
  <a class="nav-link" href="admin-withdrawals.html">💸 Withdrawals</a>
  <a class="nav-link" href="admin-commissions.html">💰 Commissions</a>
-
  <div class="side-heading">Communication</div>
  <a class="nav-link" href="admin-announcements.html">📢 Announcements</a>
  <a class="nav-link" href="admin-support.html">🎧 Support</a>
-
  <div class="side-heading">System</div>
  <a class="nav-link" href="admin-settings.html">⚙️ Settings</a>
  <a class="nav-link" href="../index.html">🌐 Visit Website</a>
-
  <button class="logout" id="logoutBtn" type="button">↪ Logout</button>
 </aside>
 
 <main class="main">
 <section class="content">
-
  <div class="heading">
   <div>
    <h1>Orders Management</h1>
    <p>Review customer orders and manage verified orders.</p>
   </div>
-
   <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
    <span class="connection" id="connection">
-    <span class="dot"></span>
-    <span id="connectionText">CHECKING</span>
+    <span class="dot"></span><span id="connectionText">CHECKING</span>
    </span>
    <button class="refresh-btn" id="refreshBtn" type="button">↻ Refresh Orders</button>
   </div>
@@ -601,38 +392,19 @@ td strong{color:var(--navy);font-size:13px}
  <div class="notice" id="notice" role="status"></div>
 
  <section class="stats">
-  <div class="stat">
-   <small>Loaded Orders</small>
-   <strong id="totalOrders">—</strong>
-  </div>
-  <div class="stat">
-   <small>Pending Orders</small>
-   <strong id="pendingOrders">—</strong>
-  </div>
-  <div class="stat">
-   <small>Confirmed Orders</small>
-   <strong id="confirmedOrders">—</strong>
-  </div>
-  <div class="stat">
-   <small>Delivered Orders</small>
-   <strong id="deliveredOrders">—</strong>
-  </div>
+  <div class="stat"><small>Loaded Orders</small><strong id="totalOrders">—</strong></div>
+  <div class="stat"><small>Pending Orders</small><strong id="pendingOrders">—</strong></div>
+  <div class="stat"><small>Confirmed Orders</small><strong id="confirmedOrders">—</strong></div>
+  <div class="stat"><small>Delivered Orders</small><strong id="deliveredOrders">—</strong></div>
  </section>
 
  <section class="panel">
   <div class="panel-head">
-   <div>
-    <h3>Search & Filter Orders</h3>
-    <p>Find orders by customer, order number or payment status.</p>
-   </div>
+   <div><h3>Search & Filter Orders</h3><p>Find orders by customer, order number or payment status.</p></div>
    <button class="refresh-btn" id="resetFilters" type="button">Reset</button>
   </div>
-
   <div class="filters">
-   <input id="searchInput" type="search"
-    placeholder="Search order number, customer, email or phone..."
-    autocomplete="off">
-
+   <input id="searchInput" type="search" placeholder="Search order number, customer, email or phone..." autocomplete="off">
    <select id="statusFilter">
     <option value="">All Order Statuses</option>
     <option value="pending">Pending</option>
@@ -642,7 +414,6 @@ td strong{color:var(--navy);font-size:13px}
     <option value="delivered">Delivered</option>
     <option value="cancelled">Cancelled</option>
    </select>
-
    <select id="paymentFilter">
     <option value="">All Payments</option>
     <option value="paid">Paid</option>
@@ -656,57 +427,35 @@ td strong{color:var(--navy);font-size:13px}
 
  <section class="panel">
   <div class="panel-head">
-   <div>
-    <h3>Customer Orders</h3>
-    <p id="resultCount">Waiting for order data...</p>
-   </div>
+   <div><h3>Customer Orders</h3><p id="resultCount">Waiting for order data...</p></div>
   </div>
-
   <div class="table-wrap">
    <table>
-    <thead>
-     <tr>
-      <th>ORDER NUMBER</th>
-      <th>CUSTOMER</th>
-      <th>AMOUNT</th>
-      <th>PAYMENT</th>
-      <th>ORDER STATUS</th>
-      <th>DATE</th>
-      <th>ACTION</th>
-     </tr>
-    </thead>
+    <thead><tr>
+     <th>ORDER NUMBER</th><th>CUSTOMER</th><th>AMOUNT</th>
+     <th>PAYMENT</th><th>ORDER STATUS</th><th>DATE</th><th>ACTION</th>
+    </tr></thead>
     <tbody id="ordersBody">
      <tr><td colspan="7" class="empty">Checking orders...</td></tr>
     </tbody>
    </table>
   </div>
-
-  <div class="table-foot" id="tableFoot">
-   Orders are loaded from the backend.
-  </div>
+  <div class="table-foot" id="tableFoot">Orders are loaded from the backend.</div>
  </section>
-
 </section>
 </main>
 </div>
 
-<footer class="footer">
- © <span id="year"></span> RUBALIA NETWORK — Orders Management
-</footer>
-
+<footer class="footer">© <span id="year"></span> RUBALIA NETWORK — Orders Management</footer>
 </div>
 
-<!-- ORDER DETAILS MODAL -->
 <div class="modal" id="orderModal">
  <div class="modal-card">
-
   <div class="modal-head">
    <h2 id="modalTitle">Order Details</h2>
    <button class="close-btn" id="closeModal" type="button" aria-label="Close">×</button>
   </div>
-
   <div class="modal-body">
-
    <div class="detail-grid">
     <div class="detail"><small>Customer Name</small><strong id="dCustomer">—</strong></div>
     <div class="detail"><small>Email</small><strong id="dEmail">—</strong></div>
@@ -723,66 +472,29 @@ td strong{color:var(--navy);font-size:13px}
     <div class="shipping-box" id="dAddress">—</div>
    </div>
 
-   <!-- ORDER GPS LOCATION -->
    <div class="modal-section">
     <h3>Order GPS Location</h3>
-
-    <div class="location-box" id="dLocation">
-     <span class="location-status missing" id="dLocationStatus">
-      GPS LOCATION NOT PROVIDED
-     </span>
-
+    <div class="location-box">
+     <span class="location-status missing" id="dLocationStatus">GPS LOCATION NOT PROVIDED</span>
      <div class="location-grid" id="dLocationGrid" hidden>
-      <div class="location-item">
-       <small>Latitude</small>
-       <strong id="dLatitude">—</strong>
-      </div>
-
-      <div class="location-item">
-       <small>Longitude</small>
-       <strong id="dLongitude">—</strong>
-      </div>
-
-      <div class="location-item">
-       <small>GPS Accuracy</small>
-       <strong id="dAccuracy">—</strong>
-      </div>
-
-      <div class="location-item">
-       <small>Captured At</small>
-       <strong id="dCapturedAt">—</strong>
-      </div>
+      <div class="location-item"><small>Latitude</small><strong id="dLatitude">—</strong></div>
+      <div class="location-item"><small>Longitude</small><strong id="dLongitude">—</strong></div>
+      <div class="location-item"><small>GPS Accuracy</small><strong id="dAccuracy">—</strong></div>
+      <div class="location-item"><small>Captured At</small><strong id="dCapturedAt">—</strong></div>
      </div>
-
-     <a
-      id="dMapLink"
-      class="map-link"
-      href="#"
-      target="_blank"
-      rel="noopener noreferrer"
-      hidden
-     >
-      📍 Open Location in Google Maps
-     </a>
-
-     <div class="location-note" id="dLocationNote">
-      Customer did not provide GPS location during checkout. Delivery address is available above.
-     </div>
+     <a id="dMapLink" class="map-link" href="#" target="_blank" rel="noopener noreferrer" hidden>📍 Open Location in Google Maps</a>
+     <div class="location-note" id="dLocationNote">Customer did not provide GPS location during checkout. Delivery address is available above.</div>
     </div>
    </div>
 
    <div class="modal-section">
     <h3>Ordered Items</h3>
     <div id="dItems"></div>
-    <div class="total-row">
-     <span>Total Amount</span>
-     <strong id="dTotal">৳—</strong>
-    </div>
+    <div class="total-row"><span>Total Amount</span><strong id="dTotal">৳—</strong></div>
    </div>
 
    <div class="modal-section">
     <h3>Update Order Status</h3>
-
     <div class="status-control">
      <select id="newStatus">
       <option value="pending">Pending</option>
@@ -792,17 +504,10 @@ td strong{color:var(--navy);font-size:13px}
       <option value="delivered">Delivered</option>
       <option value="cancelled">Cancelled</option>
      </select>
-
-     <button class="update-btn" id="updateStatusBtn" type="button">
-      Update Status
-     </button>
+     <button class="update-btn" id="updateStatusBtn" type="button">Update Status</button>
     </div>
-
-    <div class="modal-message" id="modalMessage">
-     Payment verification is required before processing an order.
-    </div>
+    <div class="modal-message" id="modalMessage">Payment verification is required before processing an order.</div>
    </div>
-
   </div>
  </div>
 </div>
@@ -810,7 +515,8 @@ td strong{color:var(--navy);font-size:13px}
 <script>
 "use strict";
 
-const API_BASE="https://rubalia.onrender.com/api";
+/* CLOUDFLARE WORKER API */
+const API_BASE="https://rubalia-network-api.rubalialml.workers.dev/api";
 const TOKEN_KEY="rubalia_token";
 const USER_KEY="rubalia_user";
 
@@ -822,10 +528,6 @@ let updatingOrder=false;
 
 const $=id=>document.getElementById(id);
 
-// ========================================
-// HELPERS
-// ========================================
-
 function text(value,fallback="—"){
  if(value===null||value===undefined||value==="")return fallback;
  return String(value);
@@ -835,10 +537,8 @@ function money(value){
  if(value===null||value===undefined||value==="")return "—";
  const number=Number(value);
  if(!Number.isFinite(number))return "—";
-
  return "৳"+number.toLocaleString("en-BD",{
-  minimumFractionDigits:2,
-  maximumFractionDigits:2
+  minimumFractionDigits:2,maximumFractionDigits:2
  });
 }
 
@@ -846,13 +546,9 @@ function dateText(value){
  if(!value)return "—";
  const date=new Date(value);
  if(Number.isNaN(date.getTime()))return "—";
-
  return date.toLocaleString("en-GB",{
-  day:"2-digit",
-  month:"short",
-  year:"numeric",
-  hour:"2-digit",
-  minute:"2-digit"
+  day:"2-digit",month:"short",year:"numeric",
+  hour:"2-digit",minute:"2-digit"
  });
 }
 
@@ -890,38 +586,27 @@ function logout(){
  window.location.replace("../login.html");
 }
 
-// ========================================
-// FETCH WITH TIMEOUT
-// ========================================
-
 async function fetchWithTimeout(url,options={},timeout=20000){
  const controller=new AbortController();
  const timer=setTimeout(()=>controller.abort(),timeout);
-
  try{
-  return await fetch(url,{
-   ...options,
-   signal:controller.signal
-  });
+  return await fetch(url,{...options,signal:controller.signal});
  }finally{
   clearTimeout(timer);
  }
 }
 
 async function apiRequest(path,options={}){
- const response=await fetchWithTimeout(
-  API_BASE+path,
-  {
-   method:options.method||"GET",
-   headers:{
-    "Authorization":"Bearer "+token,
-    "Accept":"application/json",
-    ...(options.body?{"Content-Type":"application/json"}:{})
-   },
-   body:options.body?JSON.stringify(options.body):undefined,
-   cache:"no-store"
-  }
- );
+ const response=await fetchWithTimeout(API_BASE+path,{
+  method:options.method||"GET",
+  headers:{
+   "Authorization":"Bearer "+token,
+   "Accept":"application/json",
+   ...(options.body?{"Content-Type":"application/json"}:{})
+  },
+  body:options.body?JSON.stringify(options.body):undefined,
+  cache:"no-store"
+ });
 
  const data=await response.json().catch(()=>({}));
 
@@ -929,21 +614,14 @@ async function apiRequest(path,options={}){
   logout();
   throw new Error("Your session has expired.");
  }
-
  if(response.status===403){
-  throw new Error("Administrator permission required.");
+  throw new Error(data.message||"Administrator permission required.");
  }
-
  if(!response.ok||data.success===false){
   throw new Error(data.message||("Server error: "+response.status));
  }
-
  return data;
 }
-
-// ========================================
-// PAYMENT STATUS
-// ========================================
 
 function paymentStatus(order){
  return normalize(order.payment_status||"unverified");
@@ -951,73 +629,41 @@ function paymentStatus(order){
 
 function paymentName(value){
  const names={
-  wallet:"Rubalia Wallet",
-  bkash:"bKash",
-  nagad:"Nagad",
-  rocket:"Rocket",
-  upay:"Upay",
-  usdt_bep20:"USDT BEP20",
-  sslcommerz:"Payment Gateway"
+  wallet:"Rubalia Wallet",bkash:"bKash",nagad:"Nagad",
+  rocket:"Rocket",upay:"Upay",usdt_bep20:"USDT BEP20",
+  sslcommerz:"Payment Gateway",redotpay:"RedotPay",
+  binance:"Binance",bank_transfer:"Bank Transfer"
  };
-
  const key=normalize(value);
  return names[key]||text(value,"Unknown");
 }
 
 function safeStatus(value){
  const allowed=[
-  "pending","confirmed","processing",
-  "shipped","delivered","cancelled",
-  "paid","failed","refunded","unverified"
+  "pending","confirmed","processing","shipped","delivered",
+  "cancelled","paid","failed","refunded","unverified"
  ];
-
  const key=normalize(value);
  return allowed.includes(key)?key:"unverified";
 }
 
 function canProcessOrder(order){
  const paid=paymentStatus(order)==="paid";
- const refunded=paymentStatus(order)==="refunded";
  const refundStatus=normalize(order.refund_status);
-
- const refundCompleted=[
-  "completed","refunded","approved"
- ].includes(refundStatus);
-
- return paid&&!refunded&&!refundCompleted;
+ return paid&&refundStatus!=="completed"&&paymentStatus(order)!=="refunded";
 }
 
-// ========================================
-// CUSTOMER DETAILS
-// ========================================
-
 function customerName(order){
- return (
-  order.shipping_name||
-  order.customer_name||
-  order.full_name||
-  order.user_name||
-  order.name||
-  "Customer"
- );
+ return order.shipping_name||order.customer_name||
+  order.full_name||order.user_name||order.name||"Customer";
 }
 
 function customerEmail(order){
- return (
-  order.customer_email||
-  order.email||
-  order.user_email||
-  ""
- );
+ return order.customer_email||order.email||order.user_email||"";
 }
 
 function customerPhone(order){
- return (
-  order.shipping_phone||
-  order.customer_phone||
-  order.phone||
-  ""
- );
+ return order.shipping_phone||order.customer_phone||order.phone||"";
 }
 
 function orderNumber(order){
@@ -1032,10 +678,6 @@ function orderAmount(order){
  return order.total_amount??order.total??order.amount;
 }
 
-// ========================================
-// ORDER GPS LOCATION DISPLAY
-// ========================================
-
 function renderOrderLocation(order){
  const latitude=order.order_location_latitude;
  const longitude=order.order_location_longitude;
@@ -1048,7 +690,6 @@ function renderOrderLocation(order){
  const mapLink=$("dMapLink");
  const note=$("dLocationNote");
 
- // Reset previous order's location.
  grid.hidden=true;
  mapLink.hidden=true;
  mapLink.removeAttribute("href");
@@ -1070,62 +711,37 @@ function renderOrderLocation(order){
  if(!validCoordinates){
   status.className="location-status missing";
   status.textContent="GPS LOCATION NOT PROVIDED";
-  note.textContent=
-   "Customer did not provide GPS location during checkout. Delivery address is available above.";
+  note.textContent="Customer did not provide GPS location during checkout. Delivery address is available above.";
   return;
  }
 
  status.className="location-status available";
  status.textContent="GPS LOCATION AVAILABLE";
-
  grid.hidden=false;
 
  $("dLatitude").textContent=lat.toFixed(7);
  $("dLongitude").textContent=lng.toFixed(7);
 
  const accuracyNumber=Number(accuracy);
-
  $("dAccuracy").textContent=
-  accuracy!==null&&accuracy!==undefined&&
-  accuracy!==""&&Number.isFinite(accuracyNumber)
-   ?accuracyNumber.toLocaleString("en-BD")+" meters"
-   :"Not available";
+  accuracy!==null&&accuracy!==undefined&&accuracy!==""&&Number.isFinite(accuracyNumber)
+   ?accuracyNumber.toLocaleString("en-BD")+" meters":"Not available";
 
- $("dCapturedAt").textContent=
-  capturedAt?dateText(capturedAt):"Not available";
+ $("dCapturedAt").textContent=capturedAt?dateText(capturedAt):"Not available";
 
- const mapUrl=
-  "https://www.google.com/maps?q="+
-  encodeURIComponent(lat+","+lng);
-
- mapLink.href=mapUrl;
+ mapLink.href="https://www.google.com/maps?q="+encodeURIComponent(lat+","+lng);
  mapLink.hidden=false;
 
- note.textContent=
-  "Source: "+(source==="gps"?"GPS":"Recorded location")+
+ note.textContent="Source: "+(source==="gps"?"GPS":"Recorded location")+
   ". This is the one-time location captured during checkout, not live tracking.";
 }
 
-// ========================================
-// STATISTICS
-// ========================================
-
 function updateStats(){
  $("totalOrders").textContent=orders.length.toLocaleString();
-
- $("pendingOrders").textContent=
-  orders.filter(o=>normalize(o.status)==="pending").length.toLocaleString();
-
- $("confirmedOrders").textContent=
-  orders.filter(o=>normalize(o.status)==="confirmed").length.toLocaleString();
-
- $("deliveredOrders").textContent=
-  orders.filter(o=>normalize(o.status)==="delivered").length.toLocaleString();
+ $("pendingOrders").textContent=orders.filter(o=>normalize(o.status)==="pending").length.toLocaleString();
+ $("confirmedOrders").textContent=orders.filter(o=>normalize(o.status)==="confirmed").length.toLocaleString();
+ $("deliveredOrders").textContent=orders.filter(o=>normalize(o.status)==="delivered").length.toLocaleString();
 }
-
-// ========================================
-// ORDER FILTERS
-// ========================================
 
 function getFilteredOrders(){
  const query=normalize($("searchInput").value);
@@ -1134,31 +750,19 @@ function getFilteredOrders(){
 
  return orders.filter(order=>{
   const searchable=[
-   orderNumber(order),
-   order.id,
-   customerName(order),
-   customerEmail(order),
-   customerPhone(order)
+   orderNumber(order),order.id,customerName(order),
+   customerEmail(order),customerPhone(order)
   ].join(" ").toLowerCase();
 
-  const currentPayment=paymentStatus(order);
-
-  const matchesPayment=!payment||currentPayment===payment;
-  const matchesStatus=!status||normalize(order.status)===status;
-  const matchesSearch=!query||searchable.includes(query);
-
-  return matchesPayment&&matchesStatus&&matchesSearch;
+  return (!payment||paymentStatus(order)===payment)&&
+   (!status||normalize(order.status)===status)&&
+   (!query||searchable.includes(query));
  });
 }
-
-// ========================================
-// RENDER ORDERS
-// ========================================
 
 function renderOrders(){
  const body=$("ordersBody");
  body.replaceChildren();
-
  const filtered=getFilteredOrders();
 
  $("resultCount").textContent=
@@ -1169,10 +773,7 @@ function renderOrders(){
   const cell=document.createElement("td");
   cell.colSpan=7;
   cell.className="empty";
-  cell.textContent=orders.length
-   ?"No matching orders found."
-   :"No orders are available.";
-
+  cell.textContent=orders.length?"No matching orders found.":"No orders are available.";
   row.appendChild(cell);
   body.appendChild(row);
   return;
@@ -1180,13 +781,9 @@ function renderOrders(){
 
  filtered.forEach(order=>{
   const row=document.createElement("tr");
-
   const cells=[
-   orderNumber(order),
-   customerName(order),
-   money(orderAmount(order)),
-   paymentName(order.payment_method),
-   text(order.status,"pending"),
+   orderNumber(order),customerName(order),money(orderAmount(order)),
+   paymentName(order.payment_method),text(order.status,"pending"),
    dateText(orderDate(order))
   ];
 
@@ -1210,30 +807,20 @@ function renderOrders(){
    }else{
     cell.textContent=text(value);
    }
-
    row.appendChild(cell);
   });
 
   const actionCell=document.createElement("td");
   const button=document.createElement("button");
-
   button.type="button";
   button.className="view-btn";
   button.textContent="View / Manage";
-
-  button.addEventListener("click",()=>{
-   openOrder(order.id);
-  });
-
+  button.addEventListener("click",()=>openOrder(order.id));
   actionCell.appendChild(button);
   row.appendChild(actionCell);
   body.appendChild(row);
  });
 }
-
-// ========================================
-// ORDER ITEMS
-// ========================================
 
 function loadItems(items){
  const container=$("dItems");
@@ -1250,16 +837,10 @@ function loadItems(items){
  items.forEach(item=>{
   const row=document.createElement("div");
   row.className="item-row";
-
   const left=document.createElement("div");
 
   const name=document.createElement("strong");
-  name.textContent=text(
-   item.productName||
-   item.product_name||
-   item.name,
-   "Product"
-  );
+  name.textContent=text(item.productName||item.product_name||item.name,"Product");
 
   const quantity=item.quantity??1;
   const unitPrice=item.unitPrice??item.unit_price??item.price;
@@ -1267,31 +848,21 @@ function loadItems(items){
   const meta=document.createElement("div");
   meta.className="item-meta";
   meta.textContent="Qty: "+quantity+" × "+money(unitPrice);
-
   left.append(name,meta);
 
   const right=document.createElement("strong");
-  right.textContent=money(
-   item.subtotal??item.total??(Number(unitPrice)*Number(quantity))
-  );
-
+  right.textContent=money(item.subtotal??item.total??(Number(unitPrice)*Number(quantity)));
   row.append(left,right);
   container.appendChild(row);
  });
 }
 
-// ========================================
-// OPEN ORDER DETAILS
-// ========================================
-
 function openOrder(id){
  const order=orders.find(item=>String(item.id)===String(id));
  if(!order)return;
-
  selectedOrder=order;
 
  $("modalTitle").textContent="Order "+orderNumber(order);
-
  $("dCustomer").textContent=customerName(order);
  $("dEmail").textContent=customerEmail(order)||"—";
  $("dPhone").textContent=customerPhone(order)||"—";
@@ -1301,17 +872,9 @@ function openOrder(id){
  $("dRefund").textContent=text(order.refund_status);
  $("dCommission").textContent=text(order.commission_status);
 
- $("dAddress").textContent=text(
-  order.shipping_address||
-  order.delivery_address||
-  order.address
- );
-
- // Display the one-time GPS location for this order.
+ $("dAddress").textContent=text(order.shipping_address||order.delivery_address||order.address);
  renderOrderLocation(order);
-
  $("dTotal").textContent=money(orderAmount(order));
-
  loadItems(order.items);
 
  const currentStatus=normalize(order.status||"pending");
@@ -1322,16 +885,11 @@ function openOrder(id){
  $("newStatus").disabled=!eligible||terminal;
  $("updateStatusBtn").disabled=!eligible||terminal;
 
- if(!eligible){
-  $("modalMessage").textContent=
-   "Payment is not verified as PAID, or the order has been refunded. Status updates are blocked.";
- }else if(terminal){
-  $("modalMessage").textContent=
-   "Cancelled orders cannot be reopened from this page.";
- }else{
-  $("modalMessage").textContent=
-   "Payment is verified as PAID. Select a new status and update the order.";
- }
+ $("modalMessage").textContent=!eligible
+  ?"Payment is not verified as PAID, or the order has been refunded. Status updates are blocked."
+  :terminal
+   ?"Cancelled orders cannot be reopened from this page."
+   :"Payment is verified as PAID. Select a new status and update the order.";
 
  $("orderModal").classList.add("show");
 }
@@ -1341,10 +899,6 @@ function closeModal(){
  selectedOrder=null;
 }
 
-// ========================================
-// UPDATE ORDER STATUS
-// ========================================
-
 async function updateOrderStatus(){
  if(!selectedOrder||updatingOrder)return;
 
@@ -1353,61 +907,41 @@ async function updateOrderStatus(){
  const currentStatus=normalize(order.status);
 
  if(!canProcessOrder(order)){
-  $("modalMessage").textContent=
-   "This order cannot be updated because payment is not verified.";
+  $("modalMessage").textContent="This order cannot be updated because payment is not verified.";
   return;
  }
-
  if(currentStatus==="cancelled"){
-  $("modalMessage").textContent=
-   "Cancelled orders cannot be reopened.";
+  $("modalMessage").textContent="Cancelled orders cannot be reopened.";
   return;
  }
-
  if(!newStatus){
   $("modalMessage").textContent="Please select an order status.";
   return;
  }
-
  if(newStatus===currentStatus){
   $("modalMessage").textContent="The order already has this status.";
   return;
  }
 
- const confirmed=window.confirm(
-  "Update order "+orderNumber(order)+" to "+newStatus+"?"
- );
-
- if(!confirmed)return;
+ if(!window.confirm("Update order "+orderNumber(order)+" to "+newStatus+"?"))return;
 
  updatingOrder=true;
-
  const button=$("updateStatusBtn");
  button.disabled=true;
  button.textContent="Updating...";
 
  try{
-  const result=await apiRequest(
-   "/orders/"+encodeURIComponent(order.id)+"/status",
-   {
-    method:"PATCH",
-    body:{status:newStatus}
-   }
-  );
+  const result=await apiRequest("/orders/"+encodeURIComponent(order.id)+"/status",{
+   method:"PATCH",body:{status:newStatus}
+  });
 
   closeModal();
-
-  showNotice(
-   "success",
-   result.message||"Order status updated successfully."
-  );
-
+  showNotice("success",result.message||"Order status updated successfully.");
   await loadOrders();
 
  }catch(error){
   $("modalMessage").textContent=error.message;
   showNotice("error",error.message);
-
  }finally{
   updatingOrder=false;
   button.disabled=false;
@@ -1415,43 +949,31 @@ async function updateOrderStatus(){
  }
 }
 
-// ========================================
-// LOAD ORDERS
-// ========================================
-
 async function loadOrders(){
  if(loadingOrders)return;
-
  loadingOrders=true;
-
  clearNotice();
 
  $("refreshBtn").disabled=true;
  $("refreshBtn").textContent="Loading...";
-
  setConnection(false,"CONNECTING");
 
  try{
   const data=await apiRequest("/orders/admin/all");
 
   if(!Array.isArray(data.orders)){
-   throw new Error(
-    "Unexpected API response. Expected an orders array."
-   );
+   throw new Error("Unexpected API response. Expected an orders array.");
   }
 
   orders=data.orders;
-
   updateStats();
   renderOrders();
-
   setConnection(true,"API CONNECTED");
 
   $("tableFoot").textContent=
    "Successfully loaded "+orders.length+" orders from backend.";
 
  }catch(error){
-
   if(error.message.includes("session has expired"))return;
 
   if(error.message.includes("Administrator permission")){
@@ -1462,18 +984,14 @@ async function loadOrders(){
   orders=[];
   updateStats();
   renderOrders();
-
   setConnection(false,"API NOT CONNECTED");
-
   $("tableFoot").textContent="Unable to load orders.";
 
-  showNotice(
-   "error",
+  showNotice("error",
    error.name==="AbortError"
     ?"The server took too long to respond. Please try again."
     :error.message
   );
-
   console.error("Orders API error:",error);
 
  }finally{
@@ -1482,10 +1000,6 @@ async function loadOrders(){
   $("refreshBtn").textContent="↻ Refresh Orders";
  }
 }
-
-// ========================================
-// ADMIN AUTHENTICATION
-// ========================================
 
 async function verifyAdmin(){
  token=sessionStorage.getItem(TOKEN_KEY)||"";
@@ -1499,9 +1013,7 @@ async function verifyAdmin(){
   const data=await apiRequest("/auth/me");
   const user=data.user||data.profile;
 
-  if(!user){
-   throw new Error("Account information was not returned.");
-  }
+  if(!user)throw new Error("Account information was not returned.");
 
   if(normalize(user.role)!=="admin"){
    window.location.replace("../dashboard.html");
@@ -1509,38 +1021,21 @@ async function verifyAdmin(){
   }
 
   const name=user.full_name||user.fullName||"Administrator";
-
   $("adminName").textContent=name;
   $("adminEmail").textContent=user.email||"";
   $("adminAvatar").textContent=name.charAt(0).toUpperCase()||"A";
-
   return true;
 
  }catch(error){
-
   if(error.message.includes("session has expired"))return false;
-
-  showFatalError(
-   "Unable to Verify Administrator",
-   error.message
-  );
-
+  showFatalError("Unable to Verify Administrator",error.message);
   return false;
  }
 }
 
-// ========================================
-// EVENTS
-// ========================================
-
-$("menuBtn").addEventListener("click",()=>{
- $("sidebar").classList.toggle("open");
-});
-
+$("menuBtn").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
 $("logoutBtn").addEventListener("click",logout);
-
 $("refreshBtn").addEventListener("click",loadOrders);
-
 $("searchInput").addEventListener("input",renderOrders);
 $("statusFilter").addEventListener("change",renderOrders);
 $("paymentFilter").addEventListener("change",renderOrders);
@@ -1553,7 +1048,6 @@ $("resetFilters").addEventListener("click",()=>{
 });
 
 $("updateStatusBtn").addEventListener("click",updateOrderStatus);
-
 $("closeModal").addEventListener("click",closeModal);
 
 $("orderModal").addEventListener("click",event=>{
@@ -1565,25 +1059,19 @@ document.addEventListener("keydown",event=>{
 });
 
 document.querySelectorAll(".sidebar a").forEach(link=>{
- link.addEventListener("click",()=>{
-  $("sidebar").classList.remove("open");
- });
+ link.addEventListener("click",()=>$("sidebar").classList.remove("open"));
 });
 
 document.addEventListener("click",event=>{
  if(
-  window.innerWidth<=800 &&
-  $("sidebar").classList.contains("open") &&
-  !$("sidebar").contains(event.target) &&
+  window.innerWidth<=800&&
+  $("sidebar").classList.contains("open")&&
+  !$("sidebar").contains(event.target)&&
   !$("menuBtn").contains(event.target)
  ){
   $("sidebar").classList.remove("open");
  }
 });
-
-// ========================================
-// INITIALIZE
-// ========================================
 
 async function initialize(){
  $("year").textContent=new Date().getFullYear();
@@ -1593,12 +1081,10 @@ async function initialize(){
 
  $("loadingScreen").style.display="none";
  $("adminApp").hidden=false;
-
  await loadOrders();
 }
 
 initialize();
-
 </script>
 </body>
 </html>
