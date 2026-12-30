@@ -56,8 +56,14 @@ async function readJson(request) {
   }
 }
 
+function normalize(value) {
+  return String(value || "").trim().toLowerCase();
+}
+
 /**
  * GET /api/orders/admin/all
+ *
+ * Returns orders and their item details.
  */
 async function handleGetAll(env, headers) {
   const result = await env.DB.prepare(`
@@ -82,6 +88,7 @@ async function handleGetAll(env, headers) {
 
   const itemsByOrder = new Map();
 
+  // Process in chunks to stay within SQLite bind limits.
   for (let start = 0; start < orders.length; start += 400) {
     const batch = orders.slice(start, start + 400);
     const ids = batch.map(order => order.id);
@@ -135,11 +142,12 @@ async function handleGetAll(env, headers) {
  * PATCH /api/orders/:id/status
  *
  * ONLINE:
- * Payment must be paid before processing.
+ * - Payment must be paid before order processing.
+ * - Unpaid online orders may be cancelled.
  *
  * CASH ON DELIVERY:
- * Can be processed while payment is pending.
- * Payment is confirmed separately after delivery.
+ * - Orders may proceed while payment is pending.
+ * - Payment is confirmed separately after delivery.
  */
 async function handleUpdateStatus(
   request,
@@ -156,9 +164,7 @@ async function handleUpdateStatus(
     }, 400, headers);
   }
 
-  const newStatus = String(body.status || "")
-    .trim()
-    .toLowerCase();
+  const newStatus = normalize(body.status);
 
   if (!ORDER_STATUSES.includes(newStatus)) {
     return json({
@@ -172,7 +178,7 @@ async function handleUpdateStatus(
       id,
       status,
       payment_method,
-      payment_collection,
+      COALESCE(payment_collection, 'online') AS payment_collection,
       payment_status,
       refund_status
     FROM orders
@@ -187,14 +193,19 @@ async function handleUpdateStatus(
     }, 404, headers);
   }
 
-  if (existing.status === "cancelled") {
+  const currentStatus = normalize(existing.status);
+  const currentPaymentStatus = normalize(existing.payment_status);
+  const refundStatus = normalize(existing.refund_status);
+  const collection = normalize(existing.payment_collection);
+
+  if (currentStatus === "cancelled") {
     return json({
       success: false,
       message: "Cancelled orders cannot be reopened."
     }, 409, headers);
   }
 
-  if (existing.status === newStatus) {
+  if (currentStatus === newStatus) {
     return json({
       success: false,
       message: "Order already has this status."
@@ -202,8 +213,8 @@ async function handleUpdateStatus(
   }
 
   if (
-    existing.refund_status === "completed" ||
-    existing.payment_status === "refunded"
+    refundStatus === "completed" ||
+    currentPaymentStatus === "refunded"
   ) {
     return json({
       success: false,
@@ -211,14 +222,15 @@ async function handleUpdateStatus(
     }, 409, headers);
   }
 
-  const collection =
-    existing.payment_collection || "online";
-
   const isCOD = collection === "cash_on_delivery";
 
-  // Online orders must have verified payment.
-  // COD orders can proceed with pending payment.
-  if (!isCOD && existing.payment_status !== "paid") {
+  // Online orders require verified payment before processing.
+  // Cancellation is allowed even if online payment is pending.
+  if (
+    !isCOD &&
+    newStatus !== "cancelled" &&
+    currentPaymentStatus !== "paid"
+  ) {
     return json({
       success: false,
       message:
@@ -226,12 +238,8 @@ async function handleUpdateStatus(
     }, 409, headers);
   }
 
-  // IMPORTANT:
-  // COD orders are allowed to become delivered
-  // while payment_status is still pending.
-  // Cash confirmation happens through the separate
-  // payment-status endpoint after delivery.
-
+  // Do not allow a COD order to be marked paid through
+  // the order-status endpoint. Use payment-status endpoint.
   const updateResult = await env.DB.prepare(`
     UPDATE orders
     SET
@@ -250,24 +258,33 @@ async function handleUpdateStatus(
         strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
 
     WHERE id = ?
+      AND status = ?
+      AND payment_status = ?
+      AND COALESCE(payment_collection, 'online') = ?
       AND status != 'cancelled'
-      AND refund_status != 'completed'
+      AND COALESCE(refund_status, 'not_requested') != 'completed'
       AND payment_status != 'refunded'
       AND (
-        payment_collection = 'cash_on_delivery'
+        ? = 'cancelled'
+        OR ? = 'cash_on_delivery'
         OR payment_status = 'paid'
       )
   `).bind(
     newStatus,
     newStatus,
-    id
+    id,
+    existing.status,
+    existing.payment_status,
+    collection,
+    newStatus,
+    collection
   ).run();
 
   if (!updateResult.meta?.changes) {
     return json({
       success: false,
       message:
-        "Order could not be updated. Please reload and check its current status."
+        "Order could not be updated. Its status may have changed. Reload and try again."
     }, 409, headers);
   }
 
@@ -288,8 +305,10 @@ async function handleUpdateStatus(
 /**
  * PATCH /api/orders/:id/payment-status
  *
- * Admin can confirm COD payment only after
- * the order has reached delivered status.
+ * COD payment can only be confirmed:
+ * - After delivery.
+ * - When current payment_status is pending.
+ * - When order is not refunded.
  */
 async function handleUpdatePaymentStatus(
   request,
@@ -306,9 +325,7 @@ async function handleUpdatePaymentStatus(
     }, 400, headers);
   }
 
-  const newPaymentStatus = String(body.payment_status || "")
-    .trim()
-    .toLowerCase();
+  const newPaymentStatus = normalize(body.payment_status);
 
   if (newPaymentStatus !== "paid") {
     return json({
@@ -321,7 +338,7 @@ async function handleUpdatePaymentStatus(
     SELECT
       id,
       status,
-      payment_collection,
+      COALESCE(payment_collection, 'online') AS payment_collection,
       payment_status,
       refund_status
     FROM orders
@@ -337,7 +354,8 @@ async function handleUpdatePaymentStatus(
   }
 
   if (
-    existing.payment_collection !== "cash_on_delivery"
+    normalize(existing.payment_collection) !==
+    "cash_on_delivery"
   ) {
     return json({
       success: false,
@@ -346,7 +364,7 @@ async function handleUpdatePaymentStatus(
     }, 409, headers);
   }
 
-  if (existing.status !== "delivered") {
+  if (normalize(existing.status) !== "delivered") {
     return json({
       success: false,
       message:
@@ -355,19 +373,29 @@ async function handleUpdatePaymentStatus(
   }
 
   if (
-    existing.refund_status === "completed" ||
-    existing.payment_status === "refunded"
+    normalize(existing.refund_status) === "completed" ||
+    normalize(existing.payment_status) === "refunded"
   ) {
     return json({
       success: false,
-      message: "Refunded orders cannot receive payment confirmation."
+      message:
+        "Refunded orders cannot receive payment confirmation."
     }, 409, headers);
   }
 
-  if (existing.payment_status === "paid") {
+  if (normalize(existing.payment_status) === "paid") {
     return json({
       success: false,
       message: "Payment is already confirmed."
+    }, 409, headers);
+  }
+
+  // COD must be pending before cash confirmation.
+  if (normalize(existing.payment_status) !== "pending") {
+    return json({
+      success: false,
+      message:
+        "COD payment must be pending before it can be confirmed."
     }, 409, headers);
   }
 
@@ -377,19 +405,19 @@ async function handleUpdatePaymentStatus(
       payment_status = 'paid',
       updated_at =
         strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+
     WHERE id = ?
-      AND payment_collection = 'cash_on_delivery'
       AND status = 'delivered'
-      AND payment_status != 'paid'
-      AND payment_status != 'refunded'
-      AND refund_status != 'completed'
+      AND payment_collection = 'cash_on_delivery'
+      AND payment_status = 'pending'
+      AND COALESCE(refund_status, 'not_requested') != 'completed'
   `).bind(id).run();
 
   if (!result.meta?.changes) {
     return json({
       success: false,
       message:
-        "Payment confirmation failed. Reload the order and try again."
+        "Payment confirmation failed. Reload the order and check its current status."
     }, 409, headers);
   }
 
@@ -421,7 +449,7 @@ export async function handleAdminOrders(
 
   if (
     !adminUser ||
-    String(adminUser.role || "").toLowerCase() !== "admin"
+    normalize(adminUser.role) !== "admin"
   ) {
     return json({
       success: false,
