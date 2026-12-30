@@ -3,16 +3,12 @@
 
 /**
  * RUBALIA NETWORK
- * Admin Orders API Module
+ * Admin Orders API
  * Cloudflare Workers + D1
  *
- * Routes:
  * GET   /api/orders/admin/all
  * PATCH /api/orders/:id/status
- *
- * Checkout, wallet, payment verification,
- * refund and commission processing are
- * intentionally handled separately.
+ * PATCH /api/orders/:id/payment-status
  */
 
 const ORDER_STATUSES = [
@@ -66,42 +62,15 @@ async function readJson(request) {
 
 /**
  * GET /api/orders/admin/all
- *
- * Returns orders with customer and item details.
  */
 async function handleGetAll(env, headers) {
   const result = await env.DB.prepare(`
     SELECT
-      o.id,
-      o.user_id,
-      o.order_number,
-      o.total_amount,
-      o.shipping_name,
-      o.shipping_phone,
-      o.shipping_address,
-      o.status,
-      o.payment_method,
-      o.payment_status,
-      o.delivered_at,
-      o.refund_period_ends_at,
-      o.commission_status,
-      o.refund_status,
-      o.refund_requested_at,
-      o.refund_confirmed_at,
-      o.refund_confirmed_by,
-      o.refund_admin_note,
-      o.order_location_latitude,
-      o.order_location_longitude,
-      o.order_location_accuracy,
-      o.order_location_captured_at,
-      o.order_location_source,
-      o.created_at,
-      o.updated_at,
+      o.*,
       u.full_name AS customer_name,
       u.email AS customer_email
     FROM orders o
-    LEFT JOIN users u
-      ON u.id = o.user_id
+    LEFT JOIN users u ON u.id = o.user_id
     ORDER BY o.id DESC
     LIMIT 5000
   `).all();
@@ -117,11 +86,9 @@ async function handleGetAll(env, headers) {
 
   const itemsByOrder = new Map();
 
-  // Fetch item records in safe-sized batches.
   for (let start = 0; start < orders.length; start += 400) {
     const batch = orders.slice(start, start + 400);
     const ids = batch.map(order => order.id);
-
     const placeholders = ids.map(() => "?").join(",");
 
     const itemResult = await env.DB.prepare(`
@@ -157,22 +124,25 @@ async function handleGetAll(env, headers) {
     }
   }
 
-  const responseOrders = orders.map(order => ({
-    ...order,
-    items: itemsByOrder.get(Number(order.id)) || []
-  }));
-
   return json({
     success: true,
-    orders: responseOrders
+    orders: orders.map(order => ({
+      ...order,
+      payment_collection:
+        order.payment_collection || "online",
+      items: itemsByOrder.get(Number(order.id)) || []
+    }))
   }, 200, headers);
 }
 
 /**
  * PATCH /api/orders/:id/status
  *
- * Only paid and non-refunded orders can be processed.
- * Cancelled orders cannot be reopened.
+ * Online:
+ * Requires payment_status = paid.
+ *
+ * Cash on Delivery:
+ * Can be processed while payment_status = pending.
  */
 async function handleUpdateStatus(
   request,
@@ -205,6 +175,7 @@ async function handleUpdateStatus(
       id,
       status,
       payment_method,
+      payment_collection,
       payment_status,
       refund_status
     FROM orders
@@ -233,13 +204,6 @@ async function handleUpdateStatus(
     }, 400, headers);
   }
 
-  if (existing.payment_status !== "paid") {
-    return json({
-      success: false,
-      message: "Order payment must be verified as paid before processing."
-    }, 409, headers);
-  }
-
   if (
     existing.refund_status === "completed" ||
     existing.payment_status === "refunded"
@@ -247,6 +211,33 @@ async function handleUpdateStatus(
     return json({
       success: false,
       message: "Refunded orders cannot be processed."
+    }, 409, headers);
+  }
+
+  const collection =
+    existing.payment_collection || "online";
+
+  const isCOD = collection === "cash_on_delivery";
+
+  if (!isCOD && existing.payment_status !== "paid") {
+    return json({
+      success: false,
+      message:
+        "Online payment must be verified before processing this order."
+    }, 409, headers);
+  }
+
+  // Prevent a COD order from being marked delivered
+  // while payment is still pending.
+  if (
+    isCOD &&
+    newStatus === "delivered" &&
+    existing.payment_status !== "paid"
+  ) {
+    return json({
+      success: false,
+      message:
+        "Confirm COD payment collection before marking this order delivered."
     }, 409, headers);
   }
 
@@ -269,8 +260,12 @@ async function handleUpdateStatus(
 
     WHERE id = ?
       AND status != 'cancelled'
-      AND payment_status = 'paid'
-      AND refund_status NOT IN ('completed')
+      AND refund_status != 'completed'
+      AND payment_status != 'refunded'
+      AND (
+        payment_collection = 'cash_on_delivery'
+        OR payment_status = 'paid'
+      )
   `).bind(
     newStatus,
     newStatus,
@@ -280,19 +275,13 @@ async function handleUpdateStatus(
   if (!updateResult.meta?.changes) {
     return json({
       success: false,
-      message: "Order could not be updated. Its status or payment may have changed."
+      message:
+        "Order could not be updated. Please reload and check its current status."
     }, 409, headers);
   }
 
   const updated = await env.DB.prepare(`
-    SELECT
-      id,
-      order_number,
-      status,
-      payment_status,
-      refund_status,
-      delivered_at,
-      updated_at
+    SELECT *
     FROM orders
     WHERE id = ?
     LIMIT 1
@@ -301,6 +290,128 @@ async function handleUpdateStatus(
   return json({
     success: true,
     message: "Order status updated successfully.",
+    order: updated
+  }, 200, headers);
+}
+
+/**
+ * PATCH /api/orders/:id/payment-status
+ *
+ * Admin can confirm COD payment only after
+ * the order has reached delivered status.
+ */
+async function handleUpdatePaymentStatus(
+  request,
+  env,
+  headers,
+  id
+) {
+  const body = await readJson(request);
+
+  if (!body) {
+    return json({
+      success: false,
+      message: "Invalid request body."
+    }, 400, headers);
+  }
+
+  const newPaymentStatus = String(body.payment_status || "")
+    .trim()
+    .toLowerCase();
+
+  if (newPaymentStatus !== "paid") {
+    return json({
+      success: false,
+      message: "Only payment confirmation is supported here."
+    }, 400, headers);
+  }
+
+  const existing = await env.DB.prepare(`
+    SELECT
+      id,
+      status,
+      payment_collection,
+      payment_status,
+      refund_status
+    FROM orders
+    WHERE id = ?
+    LIMIT 1
+  `).bind(id).first();
+
+  if (!existing) {
+    return json({
+      success: false,
+      message: "Order not found."
+    }, 404, headers);
+  }
+
+  if (
+    existing.payment_collection !== "cash_on_delivery"
+  ) {
+    return json({
+      success: false,
+      message:
+        "This endpoint is only for Cash on Delivery orders."
+    }, 409, headers);
+  }
+
+  if (existing.status !== "delivered") {
+    return json({
+      success: false,
+      message:
+        "COD payment can only be confirmed after delivery."
+    }, 409, headers);
+  }
+
+  if (
+    existing.refund_status === "completed" ||
+    existing.payment_status === "refunded"
+  ) {
+    return json({
+      success: false,
+      message: "Refunded orders cannot receive payment confirmation."
+    }, 409, headers);
+  }
+
+  if (existing.payment_status === "paid") {
+    return json({
+      success: false,
+      message: "Payment is already confirmed."
+    }, 409, headers);
+  }
+
+  const result = await env.DB.prepare(`
+    UPDATE orders
+    SET
+      payment_status = 'paid',
+      updated_at =
+        strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+    WHERE id = ?
+      AND payment_collection = 'cash_on_delivery'
+      AND status = 'delivered'
+      AND payment_status != 'paid'
+      AND payment_status != 'refunded'
+      AND refund_status != 'completed'
+  `).bind(id).run();
+
+  if (!result.meta?.changes) {
+    return json({
+      success: false,
+      message:
+        "Payment confirmation failed. Reload the order and try again."
+    }, 409, headers);
+  }
+
+  const updated = await env.DB.prepare(`
+    SELECT *
+    FROM orders
+    WHERE id = ?
+    LIMIT 1
+  `).bind(id).first();
+
+  return json({
+    success: true,
+    message: "COD payment confirmed successfully.",
     order: updated
   }, 200, headers);
 }
@@ -339,7 +450,7 @@ export async function handleAdminOrders(
       return await handleGetAll(env, headers);
     }
 
-    const match = path.match(
+    let match = path.match(
       /^\/api\/orders\/([1-9]\d{0,14})\/status$/
     );
 
@@ -352,17 +463,24 @@ export async function handleAdminOrders(
       );
     }
 
-    if (
-      path === "/api/orders" ||
-      path.startsWith("/api/orders/")
-    ) {
-      return json({
-        success: false,
-        message: "Orders API endpoint not found or method not allowed."
-      }, 404, headers);
+    match = path.match(
+      /^\/api\/orders\/([1-9]\d{0,14})\/payment-status$/
+    );
+
+    if (match && method === "PATCH") {
+      return await handleUpdatePaymentStatus(
+        request,
+        env,
+        headers,
+        match[1]
+      );
     }
 
-    return null;
+    return json({
+      success: false,
+      message:
+        "Orders API endpoint not found or method not allowed."
+    }, 404, headers);
 
   } catch (error) {
     console.error("Admin orders API error:", error);
