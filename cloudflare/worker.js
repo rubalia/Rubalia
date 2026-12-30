@@ -6,6 +6,7 @@ import { handleMemberWalletRoutes } from "./modules/withdrawals.js";
 import { handleMemberProfileRoutes } from "./modules/profile.js";
 import { handleTeamRoutes } from "./modules/team.js";
 import { handleCommissionRoutes } from "./modules/commission.js";
+import { handlePublicPackages } from "./modules/public-packages.js";
 
 /**
  * RUBALIA NETWORK
@@ -15,6 +16,7 @@ import { handleCommissionRoutes } from "./modules/commission.js";
  * Member Profile + Referral
  * Team Management
  * Member Commission Summary
+ * Public Packages API
  */
 
 const CONFIG = {
@@ -1551,6 +1553,25 @@ export default {
 
     if (method === "GET" && path === "/api/health") {
       return health(env, headers);
+    }
+
+    // =====================================================
+    // PUBLIC PACKAGES ROUTE
+    // GET /api/packages
+    //
+    // Public endpoint. No login required.
+    // Returns active packages only.
+    // =====================================================
+
+    const publicPackagesResponse =
+      await handlePublicPackages(
+        request,
+        env,
+        headers
+      );
+
+    if (publicPackagesResponse) {
+      return publicPackagesResponse;
     }
 
     if (method === "POST" && path === "/api/auth/register") {
