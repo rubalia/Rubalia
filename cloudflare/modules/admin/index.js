@@ -6,13 +6,14 @@ import { handleAdminUsers } from "./users.js";
 import { handleAdminProducts } from "./products.js";
 import { handleAdminPackages } from "./packages.js";
 import { handleAdminOrders } from "./orders.js";
+import { handleAdminPayments } from "./payments.js";
 
 /**
  * RUBALIA NETWORK
  * Admin API Router
  * Cloudflare Workers + D1
  *
- * All admin routes require an authenticated admin session.
+ * All routes require an authenticated Admin session.
  */
 
 function json(data, status = 200, headers = {}) {
@@ -52,11 +53,21 @@ export async function handleAdminRoutes(
     path === "/api/orders" ||
     path.startsWith("/api/orders/");
 
+  const isPaymentRoute =
+    path === "/api/payment" ||
+    path.startsWith("/api/payment/");
+
+  const isWalletRoute =
+    path === "/api/wallet" ||
+    path.startsWith("/api/wallet/");
+
   if (
     !isAdminRoute &&
     !isProductRoute &&
     !isPackageRoute &&
-    !isOrderRoute
+    !isOrderRoute &&
+    !isPaymentRoute &&
+    !isWalletRoute
   ) {
     return null;
   }
@@ -96,6 +107,13 @@ export async function handleAdminRoutes(
       success: false,
       message: "Administrator permission required."
     }, 403, headers);
+  }
+
+  if (!env.DB) {
+    return json({
+      success: false,
+      message: "Database connection is unavailable."
+    }, 503, headers);
   }
 
   // ==========================================
@@ -160,6 +178,19 @@ export async function handleAdminRoutes(
 
   if (isOrderRoute) {
     return handleAdminOrders(
+      request,
+      env,
+      headers,
+      auth.user
+    );
+  }
+
+  // ==========================================
+  // ADMIN PAYMENTS & WALLET
+  // ==========================================
+
+  if (isPaymentRoute || isWalletRoute) {
+    return handleAdminPayments(
       request,
       env,
       headers,
