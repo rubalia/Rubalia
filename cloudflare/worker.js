@@ -39,6 +39,10 @@ function json(data, status = 200, headers = {}) {
   });
 }
 
+// =====================================================
+// CORS
+// =====================================================
+
 function cors(request, env) {
   const origin = request.headers.get("Origin");
 
@@ -66,8 +70,14 @@ function cors(request, env) {
 
   return {
     "Access-Control-Allow-Origin": origin,
-    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Authorization, Content-Type",
+
+    // Products management requires PUT and DELETE.
+    "Access-Control-Allow-Methods":
+      "GET, POST, PUT, PATCH, DELETE, OPTIONS",
+
+    "Access-Control-Allow-Headers":
+      "Authorization, Content-Type",
+
     "Access-Control-Max-Age": "86400",
     "Vary": "Origin"
   };
@@ -91,7 +101,10 @@ function bytesToBase64Url(input) {
 }
 
 function base64UrlToBytes(value) {
-  const normalized = value.replace(/-/g, "+").replace(/_/g, "/");
+  const normalized = value
+    .replace(/-/g, "+")
+    .replace(/_/g, "/");
+
   const padded = normalized.padEnd(
     Math.ceil(normalized.length / 4) * 4,
     "="
@@ -134,6 +147,7 @@ function validEmail(email) {
 function bearer(request) {
   const value = request.headers.get("Authorization") || "";
   const match = value.match(/^Bearer\s+(.+)$/i);
+
   return match ? match[1].trim() : null;
 }
 
@@ -408,7 +422,6 @@ async function verifyGoogleToken(idToken, env) {
   let keys = await getGoogleKeys();
   let jwk = keys.find(key => key.kid === header.kid);
 
-  // Refresh keys once if Google rotated signing keys.
   if (!jwk) {
     googleKeys = null;
     googleKeysExpiry = 0;
@@ -441,6 +454,7 @@ async function verifyGoogleToken(idToken, env) {
 
   const now = Math.floor(Date.now() / 1000);
   const audience = payload.aud;
+
   const audienceValid =
     audience === env.GOOGLE_CLIENT_ID ||
     (
