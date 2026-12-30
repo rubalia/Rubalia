@@ -1,9 +1,11 @@
+
 "use strict";
 
 import { handleAdminRoutes } from "./modules/admin/index.js";
 import { handleMemberWalletRoutes } from "./modules/withdrawals.js";
 import { handleMemberProfileRoutes } from "./modules/profile.js";
 import { handleTeamRoutes } from "./modules/team.js";
+import { handleCommissionRoutes } from "./modules/commission.js";
 
 /**
  * RUBALIA NETWORK
@@ -12,6 +14,7 @@ import { handleTeamRoutes } from "./modules/team.js";
  * Member Wallet + Withdrawal
  * Member Profile + Referral
  * Team Management
+ * Member Commission Summary
  */
 
 const CONFIG = {
@@ -1629,6 +1632,26 @@ export default {
 
     if (teamResponse) {
       return teamResponse;
+    }
+
+    // =====================================================
+    // MEMBER COMMISSION ROUTES
+    // GET /api/commission/me
+    //
+    // Commission processing POST is disabled inside
+    // commission.js until order cost_snapshot is verified.
+    // =====================================================
+
+    const commissionResponse =
+      await handleCommissionRoutes(
+        request,
+        env,
+        headers,
+        authenticate
+      );
+
+    if (commissionResponse) {
+      return commissionResponse;
     }
 
     // =====================================================
