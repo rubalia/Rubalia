@@ -405,7 +405,7 @@ tbody tr:hover{background:#F4F9FD}
 
     <div class="form-group">
      <label for="accountName">Account Holder Name</label>
-     <input type="text" id="accountName" maxlength="150"
+     <input type="text" id="accountName" maxlength="120"
       autocomplete="name" placeholder="Enter account holder name" required>
     </div>
 
@@ -500,7 +500,7 @@ tbody tr:hover{background:#F4F9FD}
    CONFIGURATION
 ===================================================== */
 
-const API = "https://rubalia.onrender.com/api";
+const API = "https://rubalia-network-api.rubalialml.workers.dev/api";
 
 const token = sessionStorage.getItem("rubalia_token");
 
@@ -524,7 +524,6 @@ const withdrawForm = $("withdrawForm");
 let currentBalance = null;
 let walletLoaded = false;
 let isSubmitting = false;
-let historyItems = [];
 
 
 /* =====================================================
@@ -545,22 +544,15 @@ function money(value){
  });
 }
 
-
-/*
- Convert decimal text to integer cents.
- Avoid floating point errors such as 0.29 * 100.
-*/
-
 function parseAmountCents(value){
 
  const text = String(value || "").trim();
 
- if(!/^\d{1,12}(\.\d{1,2})?$/.test(text)){
+ if(!/^\d{1,10}(\.\d{1,2})?$/.test(text)){
   return null;
  }
 
  const parts = text.split(".");
-
  const whole = Number(parts[0]);
  const decimal = Number((parts[1] || "").padEnd(2,"0"));
 
@@ -618,7 +610,6 @@ function escapeHTML(value){
 
 /* =====================================================
    IDEMPOTENCY KEY
-   Prevent duplicate withdrawal requests.
 ===================================================== */
 
 function getIdempotencyKey(payload){
@@ -641,10 +632,9 @@ function getIdempotencyKey(payload){
   }
 
   const randomPart =
-   Math.random().toString(36).slice(2,14);
+   crypto.randomUUID().replace(/-/g,"");
 
-  const key =
-   "rubalia-withdraw-" + Date.now() + "-" + randomPart;
+  const key = "rubalia-withdraw-" + randomPart;
 
   sessionStorage.setItem(storageKey,JSON.stringify({
    fingerprint,
@@ -656,19 +646,15 @@ function getIdempotencyKey(payload){
  }catch(error){
 
   return "rubalia-withdraw-" +
-   Date.now() + "-" +
-   Math.random().toString(36).slice(2,14);
+   crypto.randomUUID().replace(/-/g,"");
  }
 }
-
 
 function clearIdempotencyKey(){
 
  try{
   sessionStorage.removeItem("rubalia_withdraw_attempt");
- }catch(error){
-  // Storage may be unavailable.
- }
+ }catch(error){}
 }
 
 
@@ -679,6 +665,7 @@ function clearIdempotencyKey(){
 async function apiRequest(path,options={}){
 
  if(!token){
+  location.replace("login.html");
   throw new Error("Please log in to continue.");
  }
 
@@ -687,7 +674,8 @@ async function apiRequest(path,options={}){
   headers:{
    "Authorization":"Bearer " + token,
    ...(options.headers || {})
-  }
+  },
+  cache:"no-store"
  });
 
  let data = {};
@@ -704,11 +692,9 @@ async function apiRequest(path,options={}){
   sessionStorage.removeItem("rubalia_user");
   clearIdempotencyKey();
 
-  location.href = "login.html";
+  location.replace("login.html");
 
-  throw new Error(
-   "Your session has expired. Please log in again."
-  );
+  throw new Error("Your session has expired. Please log in again.");
  }
 
  if(!response.ok || data.success === false){
@@ -729,13 +715,11 @@ async function apiRequest(path,options={}){
 async function checkAuth(){
 
  if(!token){
-
   location.replace("login.html");
   return false;
  }
 
  const data = await apiRequest("/auth/me");
-
  const user = data.user || data.profile || {};
 
  if(String(user.role || "").toLowerCase() === "admin"){
@@ -756,10 +740,7 @@ async function checkAuth(){
   return false;
  }
 
- sessionStorage.setItem(
-  "rubalia_user",
-  JSON.stringify(user)
- );
+ sessionStorage.setItem("rubalia_user",JSON.stringify(user));
 
  $("memberInfo").textContent =
   user.memberId
@@ -777,7 +758,6 @@ async function checkAuth(){
 async function loadWallet(){
 
  const data = await apiRequest("/wallet");
-
  const wallet = data.wallet;
 
  if(!wallet){
@@ -820,7 +800,6 @@ function statusClass(status){
  return allowed.includes(value) ? value : "";
 }
 
-
 function formatDate(value){
 
  if(!value){
@@ -842,21 +821,16 @@ function formatDate(value){
  });
 }
 
-
 function renderHistory(items){
 
  if(!Array.isArray(items)){
   throw new Error("Invalid withdrawal history received.");
  }
 
- historyItems = items;
-
  if(!items.length){
 
   historyBody.innerHTML =
-   '<tr><td colspan="7" class="empty">' +
-   'No withdrawal requests found.' +
-   '</td></tr>';
+   '<tr><td colspan="7" class="empty">No withdrawal requests found.</td></tr>';
 
   pendingAmount.textContent = money(0);
   totalWithdrawn.textContent = money(0);
@@ -871,7 +845,6 @@ function renderHistory(items){
 
   const amount = Number(item.amount || 0);
   const net = Number(item.net_amount || 0);
-
   const status = String(item.status || "").toLowerCase();
 
   if(
@@ -892,39 +865,26 @@ function renderHistory(items){
  historyBody.innerHTML = items.map(item=>{
 
   const status = String(item.status || "unknown").toLowerCase();
-
-  const reference =
-   item.request_reference || ("#" + item.id);
+  const reference = item.request_reference || ("#" + item.id);
 
   return `
    <tr>
-
-    <td>
-     <strong>${escapeHTML(reference)}</strong>
-    </td>
-
+    <td><strong>${escapeHTML(reference)}</strong></td>
     <td>${escapeHTML(item.payment_method || "—")}</td>
-
     <td>${escapeHTML(money(item.amount))}</td>
-
     <td>${escapeHTML(money(item.fee))}</td>
-
     <td>${escapeHTML(money(item.net_amount))}</td>
-
     <td>
      <span class="status ${statusClass(status)}">
       ${escapeHTML(status)}
      </span>
     </td>
-
     <td>${escapeHTML(formatDate(item.requested_at))}</td>
-
    </tr>
   `;
 
  }).join("");
 }
-
 
 async function loadHistory(){
 
@@ -956,12 +916,6 @@ function updateAmountSummary(){
  }
 
  summaryAmount.textContent = money(cents / 100);
-
- /*
- Fee and receive amount are controlled by backend.
- Do not guess them on frontend.
- */
-
  summaryFee.textContent = "Server calculated";
  summaryReceive.textContent = "Server calculated";
 }
@@ -994,26 +948,15 @@ withdrawForm.addEventListener("submit",async function(e){
  }
 
  const method = $("method").value;
-
  const amountCents = parseAmountCents(amountInput.value);
-
  const accountName = $("accountName").value.trim();
  const accountNumber = $("accountNumber").value.trim();
 
- const validMethods = [
-  "bkash",
-  "nagad",
-  "rocket",
-  "bank"
- ];
+ const validMethods = ["bkash","nagad","rocket","bank"];
 
  if(!validMethods.includes(method)){
 
-  showNotice(
-   "Please select a valid withdrawal method.",
-   "error"
-  );
-
+  showNotice("Please select a valid withdrawal method.","error");
   return;
  }
 
@@ -1029,23 +972,23 @@ withdrawForm.addEventListener("submit",async function(e){
 
  const amount = amountCents / 100;
 
- if(accountName.length < 2 || accountName.length > 150){
+ if(accountName.length < 2 || accountName.length > 120){
 
   showNotice(
-   "Please enter a valid account holder name.",
+   "Account holder name must be between 2 and 120 characters.",
    "error"
   );
 
   return;
  }
 
- if(accountNumber.length < 5 || accountNumber.length > 100){
+ if(
+  accountNumber.length < 5 ||
+  accountNumber.length > 100 ||
+  /[\r\n]/.test(accountNumber)
+ ){
 
-  showNotice(
-   "Please enter a valid account number.",
-   "error"
-  );
-
+  showNotice("Please enter a valid account number.","error");
   return;
  }
 
@@ -1080,7 +1023,6 @@ withdrawForm.addEventListener("submit",async function(e){
  }
 
  isSubmitting = true;
-
  submitBtn.disabled = true;
  submitBtn.textContent = "Submitting...";
 
@@ -1099,11 +1041,6 @@ withdrawForm.addEventListener("submit",async function(e){
 
    body:JSON.stringify(payload)
   });
-
-  /*
-   Request accepted by backend.
-   Clear the retry key only after confirmed success.
-  */
 
   clearIdempotencyKey();
 
@@ -1142,12 +1079,6 @@ withdrawForm.addEventListener("submit",async function(e){
    "success"
   );
 
-  /*
-   Refresh wallet and history separately.
-   A refresh error must not falsely report that
-   the withdrawal submission failed.
-  */
-
   const refreshResults = await Promise.allSettled([
    loadWallet(),
    loadHistory()
@@ -1169,13 +1100,6 @@ withdrawForm.addEventListener("submit",async function(e){
   }
 
  }catch(error){
-
-  /*
-   Keep the same idempotency key.
-   If the server processed the request but the response
-   was lost, retrying the same details will not create
-   a second withdrawal request.
-  */
 
   showNotice(
    error.message ||
@@ -1204,28 +1128,23 @@ const sidebar = $("sidebar");
 const overlay = $("drawerOverlay");
 const menuBtn = $("menuBtn");
 
-
 function openMenu(){
 
  sidebar.classList.add("open");
  overlay.classList.add("show");
-
  document.body.classList.add("menu-open");
 
  menuBtn.setAttribute("aria-expanded","true");
 }
 
-
 function closeMenu(){
 
  sidebar.classList.remove("open");
  overlay.classList.remove("show");
-
  document.body.classList.remove("menu-open");
 
  menuBtn.setAttribute("aria-expanded","false");
 }
-
 
 menuBtn.addEventListener("click",()=>{
 
@@ -1234,10 +1153,8 @@ menuBtn.addEventListener("click",()=>{
   : openMenu();
 });
 
-
 $("closeMenu").addEventListener("click",closeMenu);
 overlay.addEventListener("click",closeMenu);
-
 
 document.addEventListener("keydown",e=>{
 
@@ -1245,7 +1162,6 @@ document.addEventListener("keydown",e=>{
   closeMenu();
  }
 });
-
 
 document.querySelectorAll(".menu a").forEach(link=>{
 
@@ -1288,12 +1204,6 @@ async function initialize(){
   if(!authenticated){
    return;
   }
-
-  /*
-   Both requests are independent.
-   A history error will not hide a successfully
-   loaded wallet balance.
-  */
 
   const results = await Promise.allSettled([
    loadWallet(),
@@ -1364,7 +1274,6 @@ async function initialize(){
    '</td></tr>';
  }
 }
-
 
 initialize();
 
