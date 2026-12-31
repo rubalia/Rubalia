@@ -9,6 +9,7 @@ import { handleAdminOrders } from "./orders.js";
 import { handleAdminPayments } from "./payments.js";
 import { handleAdminWithdrawals } from "./withdrawals.js";
 import { handleAdminActivityMonitor } from "./activity-monitor.js";
+import { handleAdminAnnouncements } from "./announcements.js";
 import { logActivity } from "../activity-logger.js";
 
 /**
@@ -184,7 +185,6 @@ export async function handleAdminRoutes(
 
   // ==========================================
   // ADMIN ACTIVITY MONITOR
-  // GET /api/admin/activity-monitor
   // ==========================================
 
   if (path === "/api/admin/activity-monitor") {
@@ -207,6 +207,32 @@ export async function handleAdminRoutes(
       headers,
       auth.user,
       () => handleAdminDashboard(
+        request,
+        env,
+        headers,
+        auth.user
+      )
+    );
+  }
+
+  // ==========================================
+  // ADMIN ANNOUNCEMENTS
+  //
+  // GET  /api/admin/messages
+  // POST /api/admin/messages
+  // POST /api/admin/messages/disable
+  // ==========================================
+
+  if (
+    path === "/api/admin/messages" ||
+    path === "/api/admin/messages/disable"
+  ) {
+    return runAdminHandler(
+      request,
+      env,
+      headers,
+      auth.user,
+      () => handleAdminAnnouncements(
         request,
         env,
         headers,
