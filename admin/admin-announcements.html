@@ -31,9 +31,7 @@ body{
   min-height:100vh;
 }
 
-button,input,textarea{
-  font:inherit;
-}
+button,input,textarea{font:inherit}
 
 .header{
   padding:18px 20px;
@@ -68,9 +66,7 @@ button,input,textarea{
   padding:22px 15px 40px;
 }
 
-.page-heading{
-  margin-bottom:22px;
-}
+.page-heading{margin-bottom:22px}
 
 .page-heading h1{
   font-size:25px;
@@ -125,9 +121,7 @@ button,input,textarea{
   margin:0 0 17px;
 }
 
-.field{
-  margin-bottom:16px;
-}
+.field{margin-bottom:16px}
 
 .field label{
   display:block;
@@ -275,6 +269,7 @@ textarea:focus{
   font-size:13px;
   line-height:1.7;
   overflow-wrap:anywhere;
+  white-space:pre-wrap;
 }
 
 .status{
@@ -330,6 +325,7 @@ footer{
   <div class="brand">
     RUBALIA <span>NETWORK</span>
   </div>
+
   <a class="back-btn" href="admin-dashboard.html">
     ← Admin Dashboard
   </a>
@@ -363,7 +359,7 @@ footer{
 
     <h2 class="card-heading">✍️ Create Running Message</h2>
 
-    <div id="notice" class="notice"></div>
+    <div id="notice" class="notice" role="status" aria-live="polite"></div>
 
     <form id="announcementForm">
 
@@ -390,13 +386,15 @@ footer{
       </div>
 
       <div class="actions">
+
         <button class="btn publish" id="publishBtn" type="submit">
           🚀 Publish Announcement
         </button>
 
-        <button class="btn refresh" type="button" onclick="loadMessages()">
+        <button class="btn refresh" id="refreshBtn" type="button">
           ↻ Refresh
         </button>
+
       </div>
 
     </form>
@@ -411,13 +409,15 @@ footer{
   <section class="card">
 
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:17px">
+
       <h2 class="card-heading" style="margin:0">
         📋 Announcement History
       </h2>
 
-      <button class="btn refresh" onclick="loadMessages()" type="button">
+      <button class="btn refresh" id="historyRefreshBtn" type="button">
         Refresh
       </button>
+
     </div>
 
     <div id="messageList" class="message-list">
@@ -425,9 +425,11 @@ footer{
     </div>
 
     <div class="actions" style="margin-top:18px">
+
       <button class="btn disable" id="disableBtn" type="button">
         ⛔ Disable Running Message
       </button>
+
     </div>
 
   </section>
@@ -445,7 +447,8 @@ footer{
    CONFIGURATION
 ================================== */
 
-const API_BASE = "https://rubalia.onrender.com/api";
+const API_BASE =
+  "https://rubalia-network-api.rubalialml.workers.dev/api";
 
 const ENDPOINTS = {
   me: "/auth/me",
@@ -458,20 +461,28 @@ const $ = id => document.getElementById(id);
 let token = sessionStorage.getItem("rubalia_token");
 let messages = [];
 let busy = false;
+let loading = false;
 
 /* ==================================
    NOTICE
 ================================== */
 
 function showNotice(type,message){
+
   const box = $("notice");
+
   box.className = "notice " + type;
   box.textContent = message;
+
 }
 
 function clearNotice(){
-  $("notice").className = "notice";
-  $("notice").textContent = "";
+
+  const box = $("notice");
+
+  box.className = "notice";
+  box.textContent = "";
+
 }
 
 /* ==================================
@@ -480,35 +491,64 @@ function clearNotice(){
 
 async function apiRequest(path,options={}){
 
+  if(!token){
+    throw new Error("Authentication required. Please login again.");
+  }
+
   const headers = {
     "Accept":"application/json",
     "Authorization":"Bearer " + token,
-    ...(options.body ? {"Content-Type":"application/json"} : {}),
+    ...(options.body !== undefined
+      ? {"Content-Type":"application/json"}
+      : {}),
     ...(options.headers || {})
   };
 
-  const response = await fetch(API_BASE + path,{
-    ...options,
-    headers,
-    cache:"no-store"
-  });
+  let response;
+
+  try{
+
+    response = await fetch(API_BASE + path,{
+      ...options,
+      headers,
+      cache:"no-store"
+    });
+
+  }catch(error){
+
+    throw new Error(
+      "Unable to connect to the server. Please check your internet connection."
+    );
+
+  }
 
   const data = await response.json().catch(()=>({}));
 
   if(response.status === 401 || response.status === 403){
+
     sessionStorage.removeItem("rubalia_token");
     sessionStorage.removeItem("rubalia_user");
+
+    token = null;
+
     location.replace("login.html");
+
     throw new Error("Admin access denied. Please login again.");
+
   }
 
   if(!response.ok || data.success === false){
+
     throw new Error(
-      data.message || data.error || "Server request failed."
+      data.message ||
+      data.error ||
+      "Server request failed."
     );
+
   }
 
   return data;
+
 }
 
 /* ==================================
@@ -518,8 +558,10 @@ async function apiRequest(path,options={}){
 async function verifyAdmin(){
 
   if(!token){
+
     location.replace("login.html");
     return false;
+
   }
 
   const data = await apiRequest(ENDPOINTS.me);
@@ -527,22 +569,34 @@ async function verifyAdmin(){
   const user = data.user || data.profile;
 
   if(!user){
+
     throw new Error("Unable to verify admin account.");
+
   }
 
   if(String(user.role || "").toLowerCase() !== "admin"){
+
     location.replace("dashboard.html");
     return false;
+
   }
 
-  if(user.status && String(user.status).toLowerCase() !== "active"){
+  if(
+    user.status &&
+    String(user.status).toLowerCase() !== "active"
+  ){
+
     sessionStorage.removeItem("rubalia_token");
     sessionStorage.removeItem("rubalia_user");
+
     location.replace("login.html");
+
     return false;
+
   }
 
   return true;
+
 }
 
 /* ==================================
@@ -561,7 +615,7 @@ $("message").addEventListener("input",function(){
 });
 
 /* ==================================
-   RENDER MESSAGES
+   FORMAT DATE
 ================================== */
 
 function formatDate(value){
@@ -570,13 +624,20 @@ function formatDate(value){
 
   const date = new Date(value);
 
-  if(Number.isNaN(date.getTime())) return "Date unavailable";
+  if(Number.isNaN(date.getTime())){
+    return "Date unavailable";
+  }
 
   return date.toLocaleString("en-BD",{
     dateStyle:"medium",
     timeStyle:"short"
   });
+
 }
+
+/* ==================================
+   RENDER MESSAGES
+================================== */
 
 function renderMessages(){
 
@@ -586,41 +647,60 @@ function renderMessages(){
 
   $("totalCount").textContent = messages.length;
 
-  const active = messages.filter(item => item.active === true);
+  const active = messages.filter(
+    item => item.active === true
+  );
 
   $("activeCount").textContent = active.length;
+
+  $("disableBtn").disabled =
+    active.length === 0 || busy;
 
   if(!messages.length){
 
     const empty = document.createElement("div");
+
     empty.className = "empty";
     empty.textContent = "No announcements published yet.";
 
     list.appendChild(empty);
+
     return;
+
   }
 
   messages.forEach(function(item){
 
     const card = document.createElement("article");
+
     card.className = "message-item";
 
     const top = document.createElement("div");
+
     top.className = "message-top";
 
     const status = document.createElement("span");
-    status.className = "status " + (item.active ? "on" : "off");
-    status.textContent = item.active ? "● ACTIVE" : "● INACTIVE";
+
+    status.className =
+      "status " + (item.active ? "on" : "off");
+
+    status.textContent =
+      item.active ? "● ACTIVE" : "● INACTIVE";
 
     const date = document.createElement("span");
+
     date.className = "message-date";
+
     date.textContent = formatDate(item.updated_at);
 
     const text = document.createElement("div");
+
     text.className = "message-text";
+
     text.textContent = item.text || "";
 
     top.append(status,date);
+
     card.append(top,text);
 
     list.appendChild(card);
@@ -634,6 +714,10 @@ function renderMessages(){
 ================================== */
 
 async function loadMessages(){
+
+  if(loading) return;
+
+  loading = true;
 
   const list = $("messageList");
 
@@ -649,11 +733,19 @@ async function loadMessages(){
 
     renderMessages();
 
+    return true;
+
   }catch(error){
 
     list.textContent = error.message;
 
     showNotice("error",error.message);
+
+    return false;
+
+  }finally{
+
+    loading = false;
 
   }
 
@@ -663,114 +755,211 @@ async function loadMessages(){
    PUBLISH ANNOUNCEMENT
 ================================== */
 
-$("announcementForm").addEventListener("submit",async function(event){
+$("announcementForm").addEventListener(
+  "submit",
+  async function(event){
 
-  event.preventDefault();
+    event.preventDefault();
 
-  if(busy) return;
+    if(busy || loading) return;
 
-  const message = $("message").value.trim();
+    clearNotice();
 
-  if(!message){
-    showNotice("error","Please write an announcement message.");
-    return;
+    const message = $("message").value.trim();
+
+    if(!message){
+
+      showNotice(
+        "error",
+        "Please write an announcement message."
+      );
+
+      return;
+
+    }
+
+    if(message.length > 300){
+
+      showNotice(
+        "error",
+        "Maximum 300 characters allowed."
+      );
+
+      return;
+
+    }
+
+    if(!confirm(
+      "Publish this announcement to the dashboard?"
+    )){
+
+      return;
+
+    }
+
+    busy = true;
+
+    const button = $("publishBtn");
+
+    button.disabled = true;
+
+    button.textContent = "Publishing...";
+
+    $("disableBtn").disabled = true;
+
+    try{
+
+      const data = await apiRequest(
+        ENDPOINTS.messages,
+        {
+          method:"POST",
+          body:JSON.stringify({
+            text:message
+          })
+        }
+      );
+
+      $("message").value = "";
+
+      $("charCount").textContent = "0";
+
+      $("previewText").textContent =
+        "Your announcement will appear here...";
+
+      showNotice(
+        "success",
+        data.message ||
+        "Announcement published successfully."
+      );
+
+      await loadMessages();
+
+    }catch(error){
+
+      showNotice("error",error.message);
+
+    }finally{
+
+      busy = false;
+
+      button.disabled = false;
+
+      button.textContent =
+        "🚀 Publish Announcement";
+
+      $("disableBtn").disabled =
+        !messages.some(item => item.active === true);
+
+    }
+
   }
-
-  if(message.length > 300){
-    showNotice("error","Maximum 300 characters allowed.");
-    return;
-  }
-
-  if(!confirm("Publish this announcement to the dashboard?")){
-    return;
-  }
-
-  busy = true;
-
-  const button = $("publishBtn");
-
-  button.disabled = true;
-  button.textContent = "Publishing...";
-
-  try{
-
-    const data = await apiRequest(ENDPOINTS.messages,{
-      method:"POST",
-      body:JSON.stringify({
-        text:message
-      })
-    });
-
-    $("message").value = "";
-    $("charCount").textContent = "0";
-    $("previewText").textContent =
-      "Your announcement will appear here...";
-
-    showNotice(
-      "success",
-      data.message || "Announcement published successfully."
-    );
-
-    await loadMessages();
-
-  }catch(error){
-
-    showNotice("error",error.message);
-
-  }finally{
-
-    busy = false;
-    button.disabled = false;
-    button.textContent = "🚀 Publish Announcement";
-
-  }
-
-});
+);
 
 /* ==================================
    DISABLE ANNOUNCEMENT
 ================================== */
 
-$("disableBtn").addEventListener("click",async function(){
+$("disableBtn").addEventListener(
+  "click",
+  async function(){
 
-  const active = messages.some(item => item.active === true);
+    if(busy || loading) return;
 
-  if(!active){
-    showNotice("info","There is no active announcement.");
-    return;
-  }
-
-  if(!confirm("Are you sure you want to stop the running announcement?")){
-    return;
-  }
-
-  this.disabled = true;
-
-  try{
-
-    const data = await apiRequest(ENDPOINTS.disable,{
-      method:"POST",
-      body:JSON.stringify({})
-    });
-
-    showNotice(
-      "success",
-      data.message || "Announcement disabled successfully."
+    const active = messages.some(
+      item => item.active === true
     );
+
+    if(!active){
+
+      showNotice(
+        "info",
+        "There is no active announcement."
+      );
+
+      return;
+
+    }
+
+    if(!confirm(
+      "Are you sure you want to stop the running announcement?"
+    )){
+
+      return;
+
+    }
+
+    busy = true;
+
+    this.disabled = true;
+
+    this.textContent = "Disabling...";
+
+    $("publishBtn").disabled = true;
+
+    try{
+
+      const data = await apiRequest(
+        ENDPOINTS.disable,
+        {
+          method:"POST",
+          body:JSON.stringify({})
+        }
+      );
+
+      showNotice(
+        "success",
+        data.message ||
+        "Announcement disabled successfully."
+      );
+
+      await loadMessages();
+
+    }catch(error){
+
+      showNotice("error",error.message);
+
+    }finally{
+
+      busy = false;
+
+      this.textContent =
+        "⛔ Disable Running Message";
+
+      $("publishBtn").disabled = false;
+
+      this.disabled =
+        !messages.some(item => item.active === true);
+
+    }
+
+  }
+);
+
+/* ==================================
+   REFRESH BUTTONS
+================================== */
+
+$("refreshBtn").addEventListener(
+  "click",
+  async function(){
+
+    clearNotice();
 
     await loadMessages();
 
-  }catch(error){
+  }
+);
 
-    showNotice("error",error.message);
+$("historyRefreshBtn").addEventListener(
+  "click",
+  async function(){
 
-  }finally{
+    clearNotice();
 
-    this.disabled = false;
+    await loadMessages();
 
   }
-
-});
+);
 
 /* ==================================
    INITIALIZE
