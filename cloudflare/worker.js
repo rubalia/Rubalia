@@ -10,6 +10,7 @@ import { handlePublicPackages } from "./modules/public-packages.js";
 import { handlePushRoutes } from "./modules/push-notifications.js";
 import { logActivity } from "./modules/activity-logger.js";
 import { handleCloudinaryUpload } from "./modules/cloudinary-upload.js";
+import { handlePublicAdminMessage } from "./modules/admin/announcements.js";
 
 /**
  * RUBALIA NETWORK
@@ -23,6 +24,7 @@ import { handleCloudinaryUpload } from "./modules/cloudinary-upload.js";
  * Push Notification API
  * Activity Monitor
  * Cloudinary Image Upload
+ * Public Admin Announcement
  */
 
 const CONFIG = {
@@ -1689,6 +1691,28 @@ export default {
       return publicPackagesResponse;
     }
 
+    // =====================================================
+    // PUBLIC ADMIN ANNOUNCEMENT ROUTE
+    // GET /api/public/admin-message
+    //
+    // Must run before authentication-protected routes.
+    // =====================================================
+
+    const publicAnnouncementResponse =
+      await handlePublicAdminMessage(
+        request,
+        env,
+        headers
+      );
+
+    if (publicAnnouncementResponse) {
+      return publicAnnouncementResponse;
+    }
+
+    // =====================================================
+    // EMAIL AUTHENTICATION
+    // =====================================================
+
     if (method === "POST" && path === "/api/auth/register") {
       return registerEmail(request, env, headers);
     }
@@ -1696,6 +1720,10 @@ export default {
     if (method === "POST" && path === "/api/auth/login") {
       return loginEmail(request, env, headers);
     }
+
+    // =====================================================
+    // GOOGLE AUTHENTICATION
+    // =====================================================
 
     if (method === "POST" && path === "/api/auth/google/signup") {
       return googleAuth(request, env, headers, "signup");
@@ -1705,6 +1733,10 @@ export default {
       return googleAuth(request, env, headers, "signin");
     }
 
+    // =====================================================
+    // PASSWORD RESET
+    // =====================================================
+
     if (method === "POST" && path === "/api/auth/forgot-password") {
       return forgotPassword(request, env, headers);
     }
@@ -1713,9 +1745,17 @@ export default {
       return resetPassword(request, env, headers);
     }
 
+    // =====================================================
+    // CURRENT USER
+    // =====================================================
+
     if (method === "GET" && path === "/api/auth/me") {
       return currentUser(request, env, headers);
     }
+
+    // =====================================================
+    // LOGOUT
+    // =====================================================
 
     if (method === "POST" && path === "/api/auth/logout") {
       return logout(request, env, headers);
@@ -1803,6 +1843,9 @@ export default {
 
     // =====================================================
     // ADMIN MODULE ROUTES
+    //
+    // Admin announcements are handled inside
+    // modules/admin/index.js after Admin authorization.
     // =====================================================
 
     const adminResponse = await handleAdminRoutes(
