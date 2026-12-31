@@ -174,6 +174,7 @@ textarea:focus{
   font-size:13px;
   line-height:1.6;
   overflow-wrap:anywhere;
+  white-space:pre-wrap;
 }
 
 .actions{
@@ -313,8 +314,15 @@ footer{
 
 @media(min-width:700px){
   .container{padding-top:32px}
-  .stats{grid-template-columns:repeat(2,1fr)}
   .card{padding:25px}
+}
+
+@media(max-width:420px){
+  .header{padding:15px}
+  .brand{font-size:16px}
+  .back-btn{font-size:11px;padding:9px}
+  .container{padding:18px 11px 30px}
+  .card{padding:14px}
 }
 </style>
 </head>
@@ -326,7 +334,8 @@ footer{
     RUBALIA <span>NETWORK</span>
   </div>
 
-  <a class="back-btn" href="admin-dashboard.html">
+  <!-- ROOT DASHBOARD -->
+  <a class="back-btn" href="../admin-dashboard.html">
     ← Admin Dashboard
   </a>
 </header>
@@ -450,6 +459,9 @@ footer{
 const API_BASE =
   "https://rubalia-network-api.rubalialml.workers.dev/api";
 
+const LOGIN_URL = "../login.html";
+const DASHBOARD_URL = "../dashboard.html";
+
 const ENDPOINTS = {
   me: "/auth/me",
   messages: "/admin/messages",
@@ -458,10 +470,41 @@ const ENDPOINTS = {
 
 const $ = id => document.getElementById(id);
 
-let token = sessionStorage.getItem("rubalia_token");
+let token =
+  localStorage.getItem("rubalia_token") ||
+  sessionStorage.getItem("rubalia_token") ||
+  "";
+
 let messages = [];
 let busy = false;
 let loading = false;
+
+/* ==================================
+   SESSION
+================================== */
+
+function clearSession(){
+
+  [
+    "rubalia_token",
+    "rubalia_user",
+    "rubalia_last_activity",
+    "token"
+  ].forEach(key => {
+    localStorage.removeItem(key);
+    sessionStorage.removeItem(key);
+  });
+
+  token = "";
+
+}
+
+function redirectToLogin(){
+
+  clearSession();
+  location.replace(LOGIN_URL);
+
+}
 
 /* ==================================
    NOTICE
@@ -492,7 +535,8 @@ function clearNotice(){
 async function apiRequest(path,options={}){
 
   if(!token){
-    throw new Error("Authentication required. Please login again.");
+    redirectToLogin();
+    throw new Error("Authentication required.");
   }
 
   const headers = {
@@ -524,16 +568,19 @@ async function apiRequest(path,options={}){
 
   const data = await response.json().catch(()=>({}));
 
-  if(response.status === 401 || response.status === 403){
+  if(response.status === 401){
 
-    sessionStorage.removeItem("rubalia_token");
-    sessionStorage.removeItem("rubalia_user");
+    redirectToLogin();
 
-    token = null;
+    throw new Error("Session expired. Please login again.");
 
-    location.replace("login.html");
+  }
 
-    throw new Error("Admin access denied. Please login again.");
+  if(response.status === 403){
+
+    throw new Error(
+      data.message || "You do not have administrator permission."
+    );
 
   }
 
@@ -559,7 +606,7 @@ async function verifyAdmin(){
 
   if(!token){
 
-    location.replace("login.html");
+    redirectToLogin();
     return false;
 
   }
@@ -576,7 +623,7 @@ async function verifyAdmin(){
 
   if(String(user.role || "").toLowerCase() !== "admin"){
 
-    location.replace("dashboard.html");
+    location.replace(DASHBOARD_URL);
     return false;
 
   }
@@ -586,11 +633,7 @@ async function verifyAdmin(){
     String(user.status).toLowerCase() !== "active"
   ){
 
-    sessionStorage.removeItem("rubalia_token");
-    sessionStorage.removeItem("rubalia_user");
-
-    location.replace("login.html");
-
+    redirectToLogin();
     return false;
 
   }
@@ -672,11 +715,9 @@ function renderMessages(){
   messages.forEach(function(item){
 
     const card = document.createElement("article");
-
     card.className = "message-item";
 
     const top = document.createElement("div");
-
     top.className = "message-top";
 
     const status = document.createElement("span");
@@ -688,21 +729,15 @@ function renderMessages(){
       item.active ? "● ACTIVE" : "● INACTIVE";
 
     const date = document.createElement("span");
-
     date.className = "message-date";
-
     date.textContent = formatDate(item.updated_at);
 
     const text = document.createElement("div");
-
     text.className = "message-text";
-
     text.textContent = item.text || "";
 
     top.append(status,date);
-
     card.append(top,text);
-
     list.appendChild(card);
 
   });
@@ -715,7 +750,7 @@ function renderMessages(){
 
 async function loadMessages(){
 
-  if(loading) return;
+  if(loading) return false;
 
   loading = true;
 
@@ -802,7 +837,6 @@ $("announcementForm").addEventListener(
     const button = $("publishBtn");
 
     button.disabled = true;
-
     button.textContent = "Publishing...";
 
     $("disableBtn").disabled = true;
@@ -820,7 +854,6 @@ $("announcementForm").addEventListener(
       );
 
       $("message").value = "";
-
       $("charCount").textContent = "0";
 
       $("previewText").textContent =
@@ -891,7 +924,6 @@ $("disableBtn").addEventListener(
     busy = true;
 
     this.disabled = true;
-
     this.textContent = "Disabling...";
 
     $("publishBtn").disabled = true;
@@ -927,7 +959,7 @@ $("disableBtn").addEventListener(
 
       $("publishBtn").disabled = false;
 
-      this.disabled =
+      $("disableBtn").disabled =
         !messages.some(item => item.active === true);
 
     }
@@ -944,7 +976,6 @@ $("refreshBtn").addEventListener(
   async function(){
 
     clearNotice();
-
     await loadMessages();
 
   }
@@ -955,7 +986,6 @@ $("historyRefreshBtn").addEventListener(
   async function(){
 
     clearNotice();
-
     await loadMessages();
 
   }
